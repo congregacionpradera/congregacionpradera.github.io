@@ -18,6 +18,8 @@
   main { max-width:900px; margin:0 auto; padding:16px; }
   .estado { text-align:center; font-size:.85em; color:var(--gris); margin:0 0 12px; min-height:1.2em; }
   .estado.ok { color:var(--verde); font-weight:600; }
+  .invita { text-align:center; color:var(--verde); font-size:1.35em; margin:4px 0 14px; }
+  .invita span { display:block; color:#333; font-size:.75em; margin-top:4px; }
   #buscar { width:100%; padding:14px 16px; font-size:1.05em; border:2px solid #cfd8d3; border-radius:12px; outline:none; }
   #buscar:focus { border-color:var(--verde); }
   .lista { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
@@ -53,6 +55,7 @@
   <p class="estado" id="estado"></p>
 
   <section id="inicio">
+    <h2 class="invita">¿Listo para buscar tu territorio?<span>Aquí lo tendrás. ¡Jehová te bendiga!</span></h2>
     <input id="buscar" type="search" inputmode="search" autocomplete="off"
            placeholder="Busca por número o barrio (ej.: 19 o Floresta)">
     <ul class="lista" id="lista"></ul>
