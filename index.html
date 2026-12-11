@@ -26,6 +26,10 @@
     background:linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)), url("fondo.webp") 48% 22% / cover no-repeat; }
   @media (min-width:700px) { #inicio { margin:0; border-radius:14px; } }
   #inicio .invita { background:rgba(255,255,255,.7); }
+  /* El botón de administrador va entre la imagen y el pie, solo en el inicio */
+  .zona-admin { padding:14px 0 0; }
+  .zona-admin .btn-admin { margin:0 auto; }
+  #inicio[style*="none"] + .zona-admin { display:none; }
   #inicio #buscar { background:rgba(255,255,255,.75); }
 
   /* Encabezado */
@@ -166,8 +170,10 @@
     </div>
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 28 o Ciudad Jardín">
     <ul class="lista" id="lista"></ul>
-    <button class="btn-admin" style="margin-top:18px" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Acceso solo administrador</button>
   </section>
+  <div class="zona-admin">
+    <button class="btn-admin" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Acceso solo administrador</button>
+  </div>
 
   <section id="visor">
     <div class="barra">
@@ -625,7 +631,7 @@ $("edTarjeta").innerHTML = TARJETAS.map(t => `<option value="${t.n}">${dos(t.n)}
 function ajustarEscena() {
   const ini = $("inicio"); if (!ini.offsetParent) return;
   const arriba = ini.getBoundingClientRect().top + scrollY;
-  ini.style.minHeight = Math.max(420, innerHeight - arriba - document.querySelector("footer").offsetHeight) + "px";
+  ini.style.minHeight = Math.max(420, innerHeight - arriba - document.querySelector("footer").offsetHeight - document.querySelector(".zona-admin").offsetHeight) + "px";
 }
 addEventListener("load", ajustarEscena); addEventListener("resize", ajustarEscena); setTimeout(ajustarEscena, 1500);
 window.addEventListener("online", enviarPendientes);
