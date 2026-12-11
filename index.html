@@ -126,7 +126,7 @@
   .btn-admin svg { width:18px; height:18px; }
   #admin { font-size:1.12em; }
   #admin .gris { font-size:.95em; color:#46525a; }
-  #clave { width:100%; text-align:center; font-size:2em; letter-spacing:.5em; padding:10px; border:2px solid var(--acento); border-radius:12px; }
+  #clave { width:100%; text-align:center; font-size:2em; letter-spacing:.2em; padding:10px; border:2px solid var(--acento); border-radius:12px; }
 </style>
 </head>
 <body>
@@ -206,8 +206,8 @@
 
     <div class="panel" id="entrada">
       <h3>Entrar</h3>
-      <p class="sub">Escribe la clave de 2 números.</p>
-      <div class="fila"><input id="clave" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="••"></div>
+      <p class="sub">Escribe la clave (números y letras).</p>
+      <div class="fila"><input id="clave" type="password" maxlength="12" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Clave"></div>
       <button class="guardar" onclick="entrarAdmin()">Entrar</button>
       <p class="aviso-guardar" id="avisoClave"></p>
     </div>
@@ -396,7 +396,7 @@ function abrirAdmin(empujar = true) {
 }
 function salirAdmin() { volver(); }
 function entrarAdmin() {
-  const c = $("clave").value;
+  const c = $("clave").value.trim().toLowerCase();
   if (!c) { $("avisoClave").textContent = "Escribe la clave."; return; }
   sessionStorage.setItem("claveAdmin", c);
   cargarAdmin();
@@ -525,8 +525,8 @@ $("capitan").value = localStorage.getItem("capitan") || "";
 $("grupo").value = localStorage.getItem("grupo") || "";
 if (URL_HOJA) $("abrirHoja").href = URL_HOJA; else $("abrirHoja").style.display = "none";
 window.addEventListener("online", enviarPendientes);
-// Al escribir los 2 números entra solo
-$("clave").addEventListener("input", e => { if (e.target.value.length === 2) entrarAdmin(); });
+// Con la tecla Enter del teclado también entra
+$("clave").addEventListener("keydown", e => { if (e.key === "Enter") entrarAdmin(); });
 enviarPendientes();
 
 pintarLista();
