@@ -76,8 +76,9 @@
   .reporte h3 { font-family:var(--serif); color:var(--azul); margin:0 0 4px; font-size:1.15em; }
   .reporte .sub { margin:0 0 10px; color:var(--gris); font-size:.9em; }
   .manzanas { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
-  .manzanas button { min-width:48px; height:44px; padding:0 12px; border-radius:10px; border:2px solid var(--acento); background:#fff; color:var(--acento); font-size:1.05em; font-weight:700; cursor:pointer; }
-  .manzanas button.on { background:var(--acento); color:#fff; }
+  .manzanas button { min-width:48px; height:42px; padding:0 14px; border-radius:999px; border:1.5px solid #c9d6dc; background:#f4f7f8; color:var(--azul); font-size:1.05em; font-weight:700; cursor:pointer; }
+  .manzanas button.on { background:var(--acento-claro); border-color:var(--acento); color:var(--azul); }
+  .manzanas button.on::before { content:"✓ "; color:#1f8f4e; }
   .fila { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 12px; }
   .fila label { color:var(--gris); font-size:.9em; }
   .fila input { padding:8px 10px; border:1px solid var(--borde); border-radius:8px; font-size:1em; }
