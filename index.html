@@ -21,10 +21,12 @@
   body::before { content:""; position:fixed; inset:0; z-index:-1;
     background:linear-gradient(#eef3f5, #e3ebe4); }
   /* La imagen se ve completa debajo del buscador */
-  /* Imagen grande bajo el buscador: de borde a borde y hasta el final de la pantalla */
-  .escena { display:block; width:calc(100% + 32px); margin:18px -16px 0; height:62vh; min-height:240px;
-    object-fit:cover; object-position:48% 22%; opacity:.8; }
-  @media (min-width:700px) { .escena { width:100%; margin:18px 0 0; border-radius:14px; } }
+  /* La imagen cubre todo el inicio; el título y el buscador son semitransparentes para que se vea a Jesús */
+  #inicio { margin:0 -16px; padding:18px 16px 24px; min-height:520px;
+    background:linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)), url("fondo.webp") 48% 22% / cover no-repeat; }
+  @media (min-width:700px) { #inicio { margin:0; border-radius:14px; } }
+  #inicio .invita { background:rgba(255,255,255,.7); }
+  #inicio #buscar { background:rgba(255,255,255,.75); }
 
   /* Encabezado */
   header { background:var(--azul); color:#fff; padding:22px 16px 20px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.18); }
@@ -165,7 +167,6 @@
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 28 o Ciudad Jardín">
     <ul class="lista" id="lista"></ul>
     <button class="btn-admin" style="margin-top:18px" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Acceso solo administrador</button>
-      <img class="escena" id="escena" src="fondo.webp" alt="Jesús enseñando a sus discípulos">
   </section>
 
   <section id="visor">
@@ -620,11 +621,11 @@ $("grupo").value = localStorage.getItem("grupo") || "";
 if (URL_HOJA) $("abrirHoja").href = URL_HOJA; else $("abrirHoja").style.display = "none";
 $("filtroTarjeta").innerHTML = `<option value="">Todas</option>` + TARJETAS.map(t => `<option value="${t.n}">${dos(t.n)} · ${esc(t.b)}</option>`).join("");
 $("edTarjeta").innerHTML = TARJETAS.map(t => `<option value="${t.n}">${dos(t.n)} · ${esc(t.b)}</option>`).join("");
-// La imagen llena lo que queda de pantalla bajo el botón de administrador
+// La imagen del inicio llena la pantalla hasta abajo
 function ajustarEscena() {
-  const img = $("escena"); if (!img || !img.offsetParent || $("lista").children.length) return;
-  const arriba = img.getBoundingClientRect().top + scrollY;
-  img.style.height = Math.max(240, innerHeight - arriba - document.querySelector("footer").offsetHeight) + "px";
+  const ini = $("inicio"); if (!ini.offsetParent) return;
+  const arriba = ini.getBoundingClientRect().top + scrollY;
+  ini.style.minHeight = Math.max(420, innerHeight - arriba - document.querySelector("footer").offsetHeight) + "px";
 }
 addEventListener("load", ajustarEscena); addEventListener("resize", ajustarEscena); setTimeout(ajustarEscena, 1500);
 window.addEventListener("online", enviarPendientes);
