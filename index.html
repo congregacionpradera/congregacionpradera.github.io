@@ -148,13 +148,13 @@
   </div>
 
   <section id="inicio">
-    <button class="btn-admin" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Acceso solo administrador</button>
     <div class="invita">
       <h2>¿Listo para buscar tu territorio?</h2>
       <p>Aquí lo tendrás. ¡Jehová te bendiga!</p>
     </div>
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 28 o Ciudad Jardín">
     <ul class="lista" id="lista"></ul>
+    <button class="btn-admin" style="margin-top:18px" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Acceso solo administrador</button>
   </section>
 
   <section id="visor">
@@ -278,6 +278,7 @@ let actual = null, marcadas = new Set();
 
 function pintarLista(filtro = "") {
   const f = limpiar(filtro);
+  if (!f) { $("lista").innerHTML = ""; return; }
   const res = TARJETAS.filter(t => !f ||
     (/^\d+$/.test(f) ? t.n === Number(f) || dos(t.n).startsWith(f) : limpiar(t.b).includes(f)));
   $("lista").innerHTML = res.length ? res.map(t =>
