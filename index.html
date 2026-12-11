@@ -168,7 +168,7 @@
       <h2>¿Listo para buscar tu territorio?</h2>
       <p>Aquí lo tendrás. ¡Jehová te bendiga!</p>
     </div>
-    <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 28 o Ciudad Jardín">
+    <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 27 o Ciudad Jardín">
     <ul class="lista" id="lista"></ul>
   </section>
   <div class="zona-admin">
@@ -296,17 +296,17 @@ const GRUPOS = ["Grupo 1", "Grupo 2", "Grupo 3", "Grupo 4", "Grupo 5", "Grupo 6"
 
 // [número, barrio, letras de las manzanas]  — "" = la tarjeta no tiene letras
 const TARJETAS = [
-  [1,"Altos del Portón - Villa Beatriz","ABCD"],[2,"Alameda - Altos del Portón","ABCDE"],
-  [3,"Alameda - Altos del Portón","FGHI"],[4,"Mirador de las Lomas",""],[5,"Popular","ABCD"],
-  [6,"Nuevos Horizontes","ABCDE"],[7,"Nuevos Horizontes","FGHI"],[8,"Nuevos Horizontes","ABCD"],
-  [9,"Nuevos Horizontes","EFGH"],[10,"Altos del Portón","AB"],[11,"Albores de la Villa",""],
-  [12,"Altos del Portón","ABC"],[13,"Bosques de la Pradera","ABCD"],[14,"San Martín","ABC"],
-  [15,"Bosques de la Pradera","ABC"],[16,"Bosques de la Pradera","ABDE"],[17,"Bosques de la Pradera","CFG"],
-  [18,"Vía El Bombazo - El Descache",""],[19,"El Descache - Floresta II - Vipa","ABCDE"],
-  [20,"Vía El Descache - Alquería - Mandalay","AB"],[21,"Vía Mandalay - Llanitos",""],
-  [22,"La Floresta","ABCD"],[23,"La Floresta","EFG"],[24,"La Floresta","ABCDEF"],[25,"La Floresta","GHIJKL"],
-  [26,"La Floresta","ABCD"],[27,"La Floresta","EFG"],[28,"Ciudad Jardín","ABCDEF"],[29,"Ciudad Jardín","GHIJK"],
-  [30,"La Pradera","ABCKLM"],[31,"La Pradera","JNOPQR"],[32,"La Pradera","DEFGHI"]
+  [1,"Altos del Portón - Villa Beatriz","ABCD"],[2,"Alameda - Altos del Portón","ABCDE"],[3,"Alameda - Altos del Portón","FGHI"],
+  [4,"Altos del Portón","AB"],[5,"Altos del Portón","ABC"],[6,"Popular","ABCD"],
+  [7,"Nuevos Horizontes","ABCDE"],[8,"Nuevos Horizontes","FGHI"],[9,"Nuevos Horizontes","ABCD"],
+  [10,"Nuevos Horizontes","EFGH"],[11,"Albores de la Villa",""],[12,"Bosques de la Pradera","ABCD"],
+  [13,"Bosques de la Pradera","ABC"],[14,"Bosques de la Pradera","ABDE"],[15,"Bosques de la Pradera","CFG"],
+  [16,"San Martín","ABC"],[17,"Vía El Bombazo - El Descache",""],[18,"El Descache - Floresta II - Vipa","ABCDE"],
+  [19,"Vía El Descache - Alquería - Mandalay","AB"],[20,"Vía Mandalay - Llanitos",""],[21,"La Floresta","ABCD"],
+  [22,"La Floresta","EFG"],[23,"La Floresta","ABCDEF"],[24,"La Floresta","GHIJKL"],
+  [25,"La Floresta","ABCD"],[26,"La Floresta","EFG"],[27,"Ciudad Jardín","ABCDEF"],
+  [28,"Ciudad Jardín","GHIJK"],[29,"La Pradera","ABCKLM"],[30,"La Pradera","JNOPQR"],
+  [31,"La Pradera","DEFGHI"]
 ].map(([n,b,l]) => ({ n, b, letras:[...l], img:`tarjetas/tarjeta-${String(n).padStart(2,"0")}.jpg` }));
 
 const dos = n => String(n).padStart(2,"0");
