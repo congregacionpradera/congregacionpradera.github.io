@@ -122,7 +122,11 @@
 
   footer { text-align:center; color:var(--gris); font-size:.85em; padding:24px 16px 32px; }
   footer span { background:rgba(255,255,255,.9); border-radius:10px; padding:6px 12px; display:inline-block; }
-  footer a { display:block; margin-top:10px; color:var(--gris); font-size:.9em; }
+  .btn-admin { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:0 0 14px; padding:13px; border:2px solid #b8913a; border-radius:12px; background:#f3dc9b; color:#3a2a05; font-size:1.15em; font-weight:700; cursor:pointer; }
+  .btn-admin svg { width:22px; height:22px; }
+  #admin { font-size:1.12em; }
+  #admin .gris { font-size:.95em; color:#46525a; }
+  #clave { width:100%; text-align:center; font-size:2em; letter-spacing:.5em; padding:10px; border:2px solid var(--acento); border-radius:12px; }
 </style>
 </head>
 <body>
@@ -144,6 +148,7 @@
   </div>
 
   <section id="inicio">
+    <button class="btn-admin" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Administrador</button>
     <div class="texto-biblico">
       <q>Predica la palabra; hazlo con urgencia</q>
       <cite>2 Timoteo 4:2</cite>
@@ -205,8 +210,8 @@
 
     <div class="panel" id="entrada">
       <h3>Entrar</h3>
-      <p class="sub">Escribe la clave del administrador.</p>
-      <div class="fila"><input id="clave" type="password" autocomplete="current-password" placeholder="Clave" style="flex:1;padding:10px;border:1px solid var(--borde);border-radius:8px;font-size:1em"></div>
+      <p class="sub">Escribe la clave de 2 números.</p>
+      <div class="fila"><input id="clave" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="••"></div>
       <button class="guardar" onclick="entrarAdmin()">Entrar</button>
       <p class="aviso-guardar" id="avisoClave"></p>
     </div>
@@ -244,7 +249,7 @@
   </section>
 </main>
 
-<footer><span>Congregación La Pradera · Uso interno de los capitanes</span><a href="#admin" onclick="abrirAdmin(); return false;">Administrador</a></footer>
+<footer><span>Congregación La Pradera · Uso interno de los capitanes</span></footer>
 
 <script>
 // ===== Configuración del registro =====
@@ -253,7 +258,7 @@ const URL_REGISTRO = "";
 // Enlace para abrir la hoja de cálculo desde la sección de administrador.
 const URL_HOJA = "";
 // Grupos de la congregación, tal como aparecerán para elegir.
-const GRUPOS = ["Grupo 1", "Grupo 2", "Grupo 3", "Grupo 4"];
+const GRUPOS = ["Grupo 1", "Grupo 2", "Grupo 3", "Grupo 4", "Grupo 5", "Grupo 6"];
 
 // [número, barrio, letras de las manzanas]  — "" = la tarjeta no tiene letras
 const TARJETAS = [
@@ -523,6 +528,8 @@ $("capitan").value = localStorage.getItem("capitan") || "";
 $("grupo").value = localStorage.getItem("grupo") || "";
 if (URL_HOJA) $("abrirHoja").href = URL_HOJA; else $("abrirHoja").style.display = "none";
 window.addEventListener("online", enviarPendientes);
+// Al escribir los 2 números entra solo
+$("clave").addEventListener("input", e => { if (e.target.value.length === 2) entrarAdmin(); });
 enviarPendientes();
 
 pintarLista();
