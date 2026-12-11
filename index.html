@@ -19,7 +19,9 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#eef3f5; color:var(--texto); line-height:1.45; }
   body::before { content:""; position:fixed; inset:0; z-index:-1;
-    background:linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.65)), url("fondo.webp") center / cover no-repeat; }
+    background:linear-gradient(#eef3f5, #e3ebe4); }
+  /* La imagen se ve completa debajo del buscador */
+  .escena { display:block; width:100%; margin:22px 0 6px; border-radius:14px; box-shadow:0 3px 14px rgba(0,0,0,.18); }
 
   /* Encabezado */
   header { background:var(--azul); color:#fff; padding:22px 16px 20px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.18); }
@@ -160,6 +162,7 @@
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 28 o Ciudad Jardín">
     <ul class="lista" id="lista"></ul>
     <button class="btn-admin" style="margin-top:18px" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Acceso solo administrador</button>
+      <img class="escena" src="fondo.webp" alt="Jesús enseñando a sus discípulos">
   </section>
 
   <section id="visor">
