@@ -1,6 +1,6 @@
 // Guarda la página y las 32 tarjetas en el celular para usarlas sin internet.
 // Si cambias una tarjeta, sube el número de VERSION para que todos la reciban.
-const VERSION = "pradera-v11";
+const VERSION = "pradera-v12";
 const ARCHIVOS = [
   "./", "index.html", "manifest.webmanifest", "icono-192.png", "icono-512.png", "fondo.webp",
   "tarjetas/tarjeta-01.jpg",
@@ -46,6 +46,17 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  // La página: primero internet (para ver siempre lo último); sin señal, la copia guardada.
+  if (e.request.mode === "navigate") {
+    e.respondWith(
+      fetch(e.request).then(r => {
+        const copia = r.clone();
+        caches.open(VERSION).then(c => c.put("index.html", copia));
+        return r;
+      }).catch(() => caches.match("index.html"))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(r => r ||
       fetch(e.request).catch(() => caches.match("index.html")))

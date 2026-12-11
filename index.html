@@ -267,7 +267,13 @@ $("instalarBtn").addEventListener("click", async () => {
 
 // Modo sin internet
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => {
+  // Cuando llega una versión nueva, recarga una vez para mostrarla.
+  let recargado = false;
+  const habiaVersion = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (recargado || !habiaVersion) return; recargado = true; location.reload();
+  });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(() => navigator.serviceWorker.ready).then(() => {
     $("estado").textContent = "✓ Lista para usar sin internet";
   }).catch(() => {});
 }
