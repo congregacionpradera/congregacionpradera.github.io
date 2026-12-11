@@ -4,66 +4,121 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Territorios · La Pradera</title>
-<meta name="theme-color" content="#1f7a48">
+<meta name="theme-color" content="#1f3b4d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
 <style>
-  :root { --verde:#1f7a48; --verde-claro:#e8f3ec; --texto:#222; --gris:#666; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#d9f0f7; color:var(--texto); }
-  body::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.6)), url("fondo.webp") center / cover no-repeat; }
-  header { position:relative; z-index:1; box-shadow:0 2px 8px rgba(0,0,0,.15); }
-  .invita { background:rgba(255,255,255,.88); border-radius:14px; padding:12px 10px; }
-  .estado:not(:empty) { background:rgba(255,255,255,.85); border-radius:10px; padding:4px 10px; display:table; margin:0 auto 12px; }
-  #buscar { box-shadow:0 2px 8px rgba(0,0,0,.08); }
-  .lista button { box-shadow:0 1px 4px rgba(0,0,0,.08); }
-  header { background:var(--verde); color:#fff; padding:20px 16px 18px; text-align:center; }
-  header h1 { margin:0 0 6px; font-size:1.6em; letter-spacing:.5px; }
-  header p { margin:6px auto; max-width:640px; font-size:1.05em; line-height:1.45; font-weight:700; }
+  :root {
+    --azul:#1f3b4d;        /* encabezado: azul pizarra */
+    --acento:#2a6f85;      /* botones y números */
+    --acento-claro:#e6f0f3;
+    --texto:#1f2a30; --gris:#5b6770; --borde:#d9e2e6;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#eef3f5; color:var(--texto); line-height:1.45; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1;
+    background:linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.65)), url("fondo.webp") center / cover no-repeat; }
+
+  /* Encabezado */
+  header { background:var(--azul); color:#fff; padding:22px 16px 20px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.18); }
+  header h1 { font-family:var(--serif); font-weight:700; font-size:1.7em; letter-spacing:.5px; margin:0 0 8px; }
+  header p { margin:6px auto; max-width:640px; font-size:1em; opacity:.95; }
+  .recordatorio { max-width:640px; margin:12px auto 0; background:rgba(255,255,255,.1); border-left:4px solid #d9b45a; border-radius:8px; padding:10px 14px; text-align:left; font-size:.95em; }
+  .recordatorio b { color:#f1d48a; letter-spacing:.5px; }
+
   main { max-width:900px; margin:0 auto; padding:16px; }
-  .estado { text-align:center; font-size:.85em; color:var(--gris); margin:0 0 12px; min-height:1.2em; }
-  .estado.ok { color:var(--verde); font-weight:600; }
-  .invita { text-align:center; color:var(--verde); font-size:1.35em; margin:4px 0 14px; }
-  .invita span { display:block; color:#333; font-size:.75em; margin-top:4px; }
-  #buscar { width:100%; padding:14px 16px; font-size:1.05em; border:2px solid #cfd8d3; border-radius:12px; outline:none; }
-  #buscar:focus { border-color:var(--verde); }
+
+  /* Texto bíblico */
+  .texto-biblico { background:rgba(255,255,255,.92); border-radius:14px; padding:14px 16px; text-align:center; margin:0 0 14px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  .texto-biblico q { font-family:var(--serif); font-style:italic; font-size:1.15em; color:var(--azul); quotes:"«" "»"; }
+  .texto-biblico cite { display:block; font-style:normal; color:var(--gris); font-size:.85em; margin-top:4px; }
+
+  .estado { text-align:center; font-size:.85em; margin:0 auto 12px; min-height:1.2em; }
+  .estado:not(:empty) { background:rgba(255,255,255,.9); color:var(--acento); font-weight:600; border-radius:10px; padding:4px 10px; display:table; }
+
+  /* Instalar */
+  #instalar { display:none; align-items:center; gap:10px; background:#fff; border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:0 0 14px; font-size:.92em; }
+  #instalar span { flex:1; }
+  #instalar button { border:none; background:var(--acento); color:#fff; border-radius:8px; padding:8px 12px; font-size:.95em; cursor:pointer; }
+  #instalar .cerrar { background:none; color:var(--gris); padding:4px 8px; font-size:1.2em; }
+
+  /* Búsqueda */
+  .invita { text-align:center; margin:0 0 14px; background:rgba(255,255,255,.92); border-radius:14px; padding:12px 10px; }
+  .invita h2 { font-family:var(--serif); color:var(--azul); font-size:1.35em; margin:0; }
+  .invita p { margin:4px 0 0; color:var(--gris); }
+  #buscar { width:100%; padding:14px 16px; font-size:1.05em; border:2px solid var(--borde); border-radius:12px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+  #buscar:focus { border-color:var(--acento); }
   .lista { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
-  .lista button { width:100%; display:flex; align-items:center; gap:12px; padding:12px; background:#fff; border:1px solid #e1e7e3; border-radius:12px; font-size:1.05em; font-weight:700; text-align:left; cursor:pointer; color:var(--texto); }
-  .lista button:active { background:var(--verde-claro); }
-  .num { flex:none; width:46px; height:36px; border-radius:8px; background:var(--verde); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:1.05em; }
-  .vacio { text-align:center; color:var(--gris); padding:20px; }
+  .lista button { width:100%; display:flex; align-items:center; gap:12px; padding:12px; background:#fff; border:1px solid var(--borde); border-radius:12px; font-size:1.02em; text-align:left; cursor:pointer; color:var(--texto); box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .lista button:active { background:var(--acento-claro); }
+  .num { flex:none; width:46px; height:36px; border-radius:8px; background:var(--acento); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .vacio { text-align:center; color:var(--gris); padding:20px; background:#fff; border-radius:12px; }
+
   /* Visor */
   #visor { display:none; }
   .barra { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
-  .barra button { padding:10px 14px; font-size:1em; border:none; border-radius:10px; background:var(--verde); color:#fff; cursor:pointer; }
-  .barra button.sec { background:#fff; color:var(--verde); border:2px solid var(--verde); }
+  .barra button { padding:10px 14px; font-size:1em; border:none; border-radius:10px; background:var(--acento); color:#fff; cursor:pointer; }
+  .barra button.sec { background:#fff; color:var(--acento); border:2px solid var(--acento); }
   .barra button:disabled { opacity:.35; }
   .barra .esp { flex:1; }
-  #titulo { margin:0 0 10px; font-size:1.2em; }
-  #titulo small { display:block; color:#333; font-weight:700; font-size:.85em; margin-top:2px; }
-  .marco { background:#fff; border-radius:12px; overflow:auto; border:1px solid #e1e7e3; touch-action: pan-x pan-y pinch-zoom; }
+  .tarjeta-tit { background:rgba(255,255,255,.92); border-radius:12px; padding:10px 14px; margin:0 0 10px; }
+  .tarjeta-tit h2 { font-family:var(--serif); color:var(--azul); margin:0; font-size:1.3em; }
+  .tarjeta-tit p { margin:2px 0 0; color:var(--gris); }
+  .marco { background:#fff; border-radius:12px; overflow:auto; border:1px solid var(--borde); }
   .marco img { display:block; width:100%; height:auto; }
   .marco.zoom img { width:220%; max-width:none; }
-  .ayuda { text-align:center; color:var(--gris); font-size:.85em; margin-top:8px; }
-  footer { text-align:center; color:#fff; font-weight:700; font-size:.85em; padding:24px 16px 32px; text-shadow:0 1px 3px rgba(0,0,0,.6); }
-  footer a { color:var(--verde); }
+  .ayuda { text-align:center; color:var(--gris); font-size:.85em; margin:6px 0 14px; }
+
+  /* Reporte */
+  .reporte { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:14px; }
+  .reporte h3 { font-family:var(--serif); color:var(--azul); margin:0 0 4px; font-size:1.15em; }
+  .reporte .sub { margin:0 0 10px; color:var(--gris); font-size:.9em; }
+  .manzanas { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+  .manzanas button { min-width:48px; height:44px; padding:0 12px; border-radius:10px; border:2px solid var(--acento); background:#fff; color:var(--acento); font-size:1.05em; font-weight:700; cursor:pointer; }
+  .manzanas button.on { background:var(--acento); color:#fff; }
+  .fila { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 12px; }
+  .fila label { color:var(--gris); font-size:.9em; }
+  .fila input { padding:8px 10px; border:1px solid var(--borde); border-radius:8px; font-size:1em; }
+  .vista { background:var(--acento-claro); border-radius:10px; padding:10px 12px; font-size:.95em; white-space:pre-line; margin:0 0 12px; }
+  .acciones { display:flex; gap:8px; flex-wrap:wrap; }
+  .acciones button { flex:1; min-width:150px; padding:12px; border:none; border-radius:10px; font-size:1em; font-weight:600; cursor:pointer; }
+  .wa { background:#1f8f4e; color:#fff; }
+  .copiar { background:#fff; color:var(--acento); border:2px solid var(--acento) !important; }
+
+  footer { text-align:center; color:var(--gris); font-size:.85em; padding:24px 16px 32px; }
+  footer span { background:rgba(255,255,255,.9); border-radius:10px; padding:6px 12px; display:inline-block; }
 </style>
 </head>
 <body>
 <header>
-  <h1>BIENVENIDO, QUERIDO CAPITÁN</h1>
+  <h1>Bienvenido, querido capitán</h1>
   <p>Si estás aquí es porque Jehová ha visto tu capacidad para ayudar a dirigir a su pueblo (Hechos 5:42).</p>
-  <p>RECORDATORIO: Con el fin de imitar el orden de Jehová, por favor reporta siempre el número de la tarjeta y la letra de la manzana que fue hecha.</p>
+  <div class="recordatorio">
+    <b>RECORDATORIO:</b> con el fin de imitar el orden de Jehová, por favor reporta siempre el número de la tarjeta y la letra de la manzana que fue hecha.
+  </div>
 </header>
 
 <main>
   <p class="estado" id="estado"></p>
 
+  <div id="instalar">
+    <span id="instalarTexto">Agrégala a tu pantalla de inicio para tenerla como app.</span>
+    <button id="instalarBtn" hidden>Instalar</button>
+    <button class="cerrar" onclick="cerrarInstalar()" aria-label="Cerrar">×</button>
+  </div>
+
   <section id="inicio">
-    <h2 class="invita">¿Listo para buscar tu territorio?<span>Aquí lo tendrás. ¡Jehová te bendiga!</span></h2>
-    <input id="buscar" type="search" inputmode="search" autocomplete="off"
-           placeholder="Ej.: 28 o Ciudad Jardín">
+    <div class="texto-biblico">
+      <q>Predica la palabra; hazlo con urgencia</q>
+      <cite>2 Timoteo 4:2</cite>
+    </div>
+    <div class="invita">
+      <h2>¿Listo para buscar tu territorio?</h2>
+      <p>Aquí lo tendrás. ¡Jehová te bendiga!</p>
+    </div>
+    <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 28 o Ciudad Jardín">
     <ul class="lista" id="lista"></ul>
   </section>
 
@@ -74,33 +129,49 @@
       <button id="ant" onclick="mover(-1)" aria-label="Tarjeta anterior">◀</button>
       <button id="sig" onclick="mover(1)" aria-label="Tarjeta siguiente">▶</button>
     </div>
-    <h2 id="titulo"></h2>
+    <div class="tarjeta-tit"><h2 id="titulo"></h2><p id="barrio"></p></div>
     <div class="marco" id="marco"><img id="imagen" alt=""></div>
     <p class="ayuda">Toca la tarjeta para acercar o alejar.</p>
+
+    <div class="reporte">
+      <h3>Reportar territorio</h3>
+      <p class="sub" id="subReporte">Marca las manzanas que se hicieron hoy:</p>
+      <div class="manzanas" id="manzanas"></div>
+      <div class="fila">
+        <label for="fecha">Fecha:</label>
+        <input id="fecha" type="date">
+      </div>
+      <div class="vista" id="vista"></div>
+      <div class="acciones">
+        <button class="wa" onclick="enviarWhatsApp()">Enviar por WhatsApp</button>
+        <button class="copiar" onclick="copiar()">Copiar reporte</button>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer>
-  Congregación La Pradera · 32 tarjetas<br>
-  Ábrela una vez con internet y después funciona sin conexión.
-</footer>
+<footer><span>Congregación La Pradera · Uso interno de los capitanes</span></footer>
 
 <script>
+// [número, barrio, letras de las manzanas]  — "" = la tarjeta no tiene letras
 const TARJETAS = [
-  [1,"Altos del Portal - Villa Beatriz"],[2,"Alameda - Altos del Portal"],[3,"Alameda - Altos del Portal"],
-  [4,"Mirador de las Lomas"],[5,"Popular"],[6,"Nuevos Horizontes"],[7,"Nuevos Horizontes"],[8,"Nuevos Horizontes"],
-  [9,"Nuevos Horizontes"],[10,"Altos del Portal"],[11,"Albores de la Villa"],[12,"Altos del Portón"],
-  [13,"Bosques de la Pradera"],[14,"San Martín"],[15,"Bosques de la Pradera"],[16,"Bosques de la Pradera"],
-  [17,"Bosques de la Pradera"],[18,"Vía El Bombazo - El Descache"],[19,"El Descache - Floresta II - Vipa"],
-  [20,"Vía El Descache - Alquería - Mandalay"],[21,"Vía Mandalay - Llanitos"],[22,"La Floresta"],[23,"La Floresta"],
-  [24,"La Floresta"],[25,"La Floresta"],[26,"La Floresta"],[27,"La Floresta"],[28,"Ciudad Jardín"],[29,"Ciudad Jardín"],
-  [30,"La Pradera"],[31,"La Pradera"],[32,"La Pradera"]
-].map(([n,b]) => ({ n, b, img: `tarjetas/tarjeta-${String(n).padStart(2,"0")}.jpg` }));
+  [1,"Altos del Portal - Villa Beatriz","ABCD"],[2,"Alameda - Altos del Portal","ABCDE"],
+  [3,"Alameda - Altos del Portal","FGHI"],[4,"Mirador de las Lomas",""],[5,"Popular","ABCD"],
+  [6,"Nuevos Horizontes","ABCDE"],[7,"Nuevos Horizontes","FGHI"],[8,"Nuevos Horizontes","ABCD"],
+  [9,"Nuevos Horizontes","EFGH"],[10,"Altos del Portal","AB"],[11,"Albores de la Villa",""],
+  [12,"Altos del Portón","ABC"],[13,"Bosques de la Pradera","ABCD"],[14,"San Martín","ABC"],
+  [15,"Bosques de la Pradera","ABC"],[16,"Bosques de la Pradera","ABDE"],[17,"Bosques de la Pradera","CFG"],
+  [18,"Vía El Bombazo - El Descache",""],[19,"El Descache - Floresta II - Vipa","ABCDE"],
+  [20,"Vía El Descache - Alquería - Mandalay","AB"],[21,"Vía Mandalay - Llanitos",""],
+  [22,"La Floresta","ABCD"],[23,"La Floresta","EFG"],[24,"La Floresta","ABCDEF"],[25,"La Floresta","GHIJKL"],
+  [26,"La Floresta","ABCD"],[27,"La Floresta","EFG"],[28,"Ciudad Jardín","ABCDEF"],[29,"Ciudad Jardín","GHIJK"],
+  [30,"La Pradera","ABCKLM"],[31,"La Pradera","JNOPQR"],[32,"La Pradera","DEFGHI"]
+].map(([n,b,l]) => ({ n, b, letras:[...l], img:`tarjetas/tarjeta-${String(n).padStart(2,"0")}.jpg` }));
 
 const dos = n => String(n).padStart(2,"0");
 const limpiar = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
 const $ = id => document.getElementById(id);
-let actual = null;
+let actual = null, marcadas = new Set();
 
 function pintarLista(filtro = "") {
   const f = limpiar(filtro);
@@ -113,36 +184,85 @@ function pintarLista(filtro = "") {
 
 function abrir(n, empujar = true) {
   const t = TARJETAS.find(x => x.n === n); if (!t) return;
-  actual = n;
+  actual = n; marcadas = new Set();
   $("inicio").style.display = "none"; $("visor").style.display = "block";
-  $("titulo").innerHTML = `Territorio ${dos(n)}<small>${t.b}</small>`;
+  $("titulo").textContent = `Territorio ${dos(n)}`;
+  $("barrio").textContent = t.b;
   $("marco").classList.remove("zoom");
   $("imagen").src = t.img; $("imagen").alt = `Tarjeta del territorio ${dos(n)} - ${t.b}`;
   $("ant").disabled = n === 1; $("sig").disabled = n === TARJETAS.length;
+  const opciones = t.letras.length ? t.letras : ["Todo"];
+  $("subReporte").textContent = t.letras.length ? "Marca las manzanas que se hicieron:" : "Esta tarjeta no tiene manzanas con letra:";
+  $("manzanas").innerHTML = opciones.map(l =>
+    `<button data-l="${l}" onclick="marcar('${l}')">${l === "Todo" ? "Todo el territorio" : l}</button>`).join("");
+  actualizarVista();
   if (empujar) history.pushState({ n }, "", `#${dos(n)}`);
   window.scrollTo(0, 0);
 }
+function marcar(l) {
+  marcadas.has(l) ? marcadas.delete(l) : marcadas.add(l);
+  document.querySelectorAll("#manzanas button").forEach(b => b.classList.toggle("on", marcadas.has(b.dataset.l)));
+  actualizarVista();
+}
+function textoReporte() {
+  const t = TARJETAS.find(x => x.n === actual);
+  const orden = (t.letras.length ? t.letras : ["Todo"]).filter(l => marcadas.has(l));
+  const manz = !orden.length ? "(marca las manzanas)" :
+    orden[0] === "Todo" ? "todo el territorio" :
+    (orden.length === 1 ? "manzana " : "manzanas ") + orden.join(", ").replace(/, ([^,]*)$/, " y $1");
+  const f = $("fecha").value ? new Date($("fecha").value + "T12:00").toLocaleDateString("es-CO", { weekday:"long", day:"numeric", month:"long" }) : "";
+  return `Reporte de territorio\nTarjeta ${dos(t.n)} · ${t.b}\nSe hizo: ${manz}\nFecha: ${f}`;
+}
+function actualizarVista() { $("vista").textContent = textoReporte(); }
+function listo() {
+  if (!marcadas.size) { alert("Marca primero las manzanas que se hicieron."); return false; }
+  return true;
+}
+function enviarWhatsApp() {
+  if (!listo()) return;
+  location.href = "https://wa.me/?text=" + encodeURIComponent(textoReporte());
+}
+function copiar() {
+  if (!listo()) return;
+  navigator.clipboard.writeText(textoReporte()).then(() => alert("Reporte copiado. Pégalo en el chat del hermano de territorios."),
+    () => prompt("Copia el reporte:", textoReporte()));
+}
 function mover(d) { if (actual) abrir(actual + d); }
 function volver() { history.length > 1 && location.hash ? history.back() : mostrarInicio(); }
-function mostrarInicio() {
-  actual = null; $("visor").style.display = "none"; $("inicio").style.display = "block";
-}
+function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("inicio").style.display = "block"; }
+
+$("fecha").valueAsDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+$("fecha").addEventListener("change", actualizarVista);
 $("marco").addEventListener("click", () => $("marco").classList.toggle("zoom"));
 $("buscar").addEventListener("input", e => pintarLista(e.target.value));
-window.addEventListener("popstate", () => {
-  const n = parseInt(location.hash.slice(1), 10);
-  n ? abrir(n, false) : mostrarInicio();
-});
+window.addEventListener("popstate", () => { const n = parseInt(location.hash.slice(1), 10); n ? abrir(n, false) : mostrarInicio(); });
 
 pintarLista();
 const inicial = parseInt(location.hash.slice(1), 10);
 if (inicial) abrir(inicial, false);
 
+// Aviso para instalar en el celular
+const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+let avisoInstalar = null;
+function cerrarInstalar() { $("instalar").style.display = "none"; localStorage.setItem("sinAvisoInstalar", "1"); }
+if (!instalada && !localStorage.getItem("sinAvisoInstalar")) {
+  $("instalar").style.display = "flex";
+  if (/iphone|ipad/i.test(navigator.userAgent)) $("instalarTexto").textContent = "En iPhone: toca Compartir y luego «Agregar a inicio».";
+  else $("instalarTexto").textContent = "En el menú ⋮ del navegador toca «Agregar a pantalla de inicio».";
+}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); avisoInstalar = e;
+  $("instalarTexto").textContent = "Instálala en tu celular como app.";
+  $("instalarBtn").hidden = false;
+});
+$("instalarBtn").addEventListener("click", async () => {
+  if (!avisoInstalar) return; avisoInstalar.prompt(); await avisoInstalar.userChoice; cerrarInstalar();
+});
+
 // Modo sin internet
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => {
-    $("estado").textContent = "✓ Listo para usar sin internet";
-    $("estado").className = "estado ok";
+    $("estado").textContent = "✓ Lista para usar sin internet";
   }).catch(() => {});
 }
 </script>
