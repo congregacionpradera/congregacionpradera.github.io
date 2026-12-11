@@ -89,8 +89,40 @@
   .wa svg { width:22px; height:22px; flex:none; }
   .copiar { background:#fff; color:var(--acento); border:2px solid var(--acento) !important; }
 
+  .fila select, .fila input[type=text] { flex:1; min-width:160px; padding:9px 10px; border:1px solid var(--borde); border-radius:8px; font-size:1em; background:#fff; }
+  .fila label.ancho { min-width:62px; }
+  .guardar { width:100%; padding:14px; border:none; border-radius:10px; background:var(--azul); color:#fff; font-size:1.05em; font-weight:700; cursor:pointer; }
+  .aviso-guardar { margin:8px 0 14px; font-size:.92em; text-align:center; min-height:1.2em; }
+  .aviso-guardar.ok { color:#1f6b3b; font-weight:600; }
+  .aviso-guardar.espera { color:#8a5a00; }
+
+  /* Administrador */
+  #admin { display:none; }
+  .panel { background:#fff; border:1px solid var(--borde); border-radius:14px; padding:14px; margin:0 0 14px; }
+  .panel h3 { font-family:var(--serif); color:var(--azul); margin:0 0 8px; font-size:1.15em; }
+  .panel .sub { margin:0 0 10px; color:var(--gris); font-size:.9em; }
+  .cifras { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:0 0 14px; }
+  .cifra { background:#fff; border:1px solid var(--borde); border-radius:12px; padding:10px 12px; }
+  .cifra b { display:block; font-size:1.6em; color:var(--azul); font-family:var(--serif); }
+  .cifra span { color:var(--gris); font-size:.85em; }
+  .seguir li, .ultimos li { list-style:none; padding:9px 0; border-bottom:1px solid #eef2f4; }
+  .seguir, .ultimos { margin:0; padding:0; }
+  .seguir li:last-child, .ultimos li:last-child { border-bottom:none; }
+  .etq { display:inline-block; font-size:.78em; font-weight:700; border-radius:999px; padding:2px 8px; margin-left:4px; }
+  .etq.curso { background:#fff3d6; color:#8a5a00; }
+  .etq.nunca { background:#fde8e8; color:#9b2c2c; }
+  .etq.hecha { background:#e3f4ea; color:#1f6b3b; }
+  .gris { color:var(--gris); font-size:.88em; }
+  table.tabla { width:100%; border-collapse:collapse; font-size:.9em; }
+  .tabla th, .tabla td { text-align:left; padding:7px 6px; border-bottom:1px solid #eef2f4; vertical-align:top; }
+  .tabla th { color:var(--gris); font-weight:600; font-size:.85em; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+  .btns button, .btns a { flex:1; min-width:120px; text-align:center; text-decoration:none; padding:10px; border-radius:10px; border:2px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.95em; cursor:pointer; }
+  .btns .prim { background:var(--acento); color:#fff; }
+
   footer { text-align:center; color:var(--gris); font-size:.85em; padding:24px 16px 32px; }
   footer span { background:rgba(255,255,255,.9); border-radius:10px; padding:6px 12px; display:inline-block; }
+  footer a { display:block; margin-top:10px; color:var(--gris); font-size:.9em; }
 </style>
 </head>
 <body>
@@ -143,8 +175,18 @@
         <label for="fecha">Fecha:</label>
         <input id="fecha" type="date">
       </div>
+      <div class="fila">
+        <label class="ancho" for="capitan">Tu nombre:</label>
+        <input id="capitan" type="text" autocomplete="name" placeholder="Ej.: Darío Chalarca">
+      </div>
+      <div class="fila">
+        <label class="ancho" for="grupo">Tu grupo:</label>
+        <select id="grupo"></select>
+      </div>
       <div class="vista" id="vista"></div>
-      <p class="sub">Envía el reporte por WhatsApp a:</p>
+      <button class="guardar" onclick="guardarReporte()">Guardar reporte</button>
+      <p class="aviso-guardar" id="avisoGuardar"></p>
+      <p class="sub">También puedes avisar por WhatsApp a:</p>
       <div class="acciones">
         <button class="wa" onclick="enviarWhatsApp('573502614856')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3Z"/></svg>Haydersson Espejo</button>
         <button class="wa" onclick="enviarWhatsApp('573135290868')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3Z"/></svg>Dario Chalarca</button>
@@ -154,11 +196,65 @@
       </div>
     </div>
   </section>
+
+  <section id="admin">
+    <div class="barra">
+      <button class="sec" onclick="salirAdmin()">‹ Volver</button>
+    </div>
+    <div class="tarjeta-tit"><h2>Administrador</h2><p>Registro de los reportes de territorio</p></div>
+
+    <div class="panel" id="entrada">
+      <h3>Entrar</h3>
+      <p class="sub">Escribe la clave del administrador.</p>
+      <div class="fila"><input id="clave" type="password" autocomplete="current-password" placeholder="Clave" style="flex:1;padding:10px;border:1px solid var(--borde);border-radius:8px;font-size:1em"></div>
+      <button class="guardar" onclick="entrarAdmin()">Entrar</button>
+      <p class="aviso-guardar" id="avisoClave"></p>
+    </div>
+
+    <div id="tablero" style="display:none">
+      <div class="btns">
+        <button class="prim" onclick="cargarAdmin()">Actualizar</button>
+        <a id="abrirHoja" target="_blank" rel="noopener">Abrir hoja de Google</a>
+        <button onclick="descargarCSV()">Descargar para Excel</button>
+      </div>
+      <div class="fila">
+        <label class="ancho" for="filtroGrupo">Grupo:</label>
+        <select id="filtroGrupo" onchange="pintarAdmin()"></select>
+      </div>
+      <div class="cifras" id="cifras"></div>
+      <div class="panel">
+        <h3>Dónde seguir</h3>
+        <p class="sub">Primero las tarjetas empezadas, luego las que nunca se han trabajado y después las que llevan más tiempo sin hacerse.</p>
+        <ul class="seguir" id="seguir"></ul>
+      </div>
+      <div class="panel">
+        <h3>Por grupo</h3>
+        <table class="tabla" id="porGrupo"></table>
+      </div>
+      <div class="panel">
+        <h3>Registro por tarjeta</h3>
+        <p class="sub">Cada vez que una tarjeta se completa queda anotada con su fecha de inicio y de terminado.</p>
+        <table class="tabla" id="porTarjeta"></table>
+      </div>
+      <div class="panel">
+        <h3>Últimos reportes</h3>
+        <ul class="ultimos" id="ultimos"></ul>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer><span>Congregación La Pradera · Uso interno de los capitanes</span></footer>
+<footer><span>Congregación La Pradera · Uso interno de los capitanes</span><a href="#admin" onclick="abrirAdmin(); return false;">Administrador</a></footer>
 
 <script>
+// ===== Configuración del registro =====
+// Dirección de la Hoja de Google (la «aplicación web» de Apps Script). Vacía = todavía no se guarda.
+const URL_REGISTRO = "";
+// Enlace para abrir la hoja de cálculo desde la sección de administrador.
+const URL_HOJA = "";
+// Grupos de la congregación, tal como aparecerán para elegir.
+const GRUPOS = ["Grupo 1", "Grupo 2", "Grupo 3", "Grupo 4"];
+
 // [número, barrio, letras de las manzanas]  — "" = la tarjeta no tiene letras
 const TARJETAS = [
   [1,"Altos del Portal - Villa Beatriz","ABCD"],[2,"Alameda - Altos del Portal","ABCDE"],
@@ -219,13 +315,59 @@ function textoReporte() {
   const f = $("fecha").value ? new Date($("fecha").value + "T12:00").toLocaleDateString("es-CO", { weekday:"long", day:"numeric", month:"long" }) : "";
   return `Reporte de territorio\nTarjeta ${dos(t.n)} · ${t.b}\nSe hizo: ${manz}\nFecha: ${f}`;
 }
-function actualizarVista() { $("vista").textContent = textoReporte(); }
+function actualizarVista() { $("vista").textContent = textoReporte(); idReporte = null; avisoGuardar(""); }
 function listo() {
   if (!marcadas.size) { alert("Marca primero las manzanas que se hicieron."); return false; }
   return true;
 }
-function enviarWhatsApp(numero) {
+// ===== Guardar el reporte en el registro =====
+let idReporte = null; // el mismo reporte reintentado no se duplica
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function datosReporte() {
+  const t = TARJETAS.find(x => x.n === actual);
+  const orden = (t.letras.length ? t.letras : ["Todo"]).filter(l => marcadas.has(l));
+  if (!idReporte) idReporte = nuevoId();
+  return { id: idReporte, fecha: $("fecha").value, tarjeta: t.n, barrio: t.b, manzanas: orden.join(","),
+           capitan: $("capitan").value.trim(), grupo: $("grupo").value };
+}
+function avisoGuardar(texto, clase) { const a = $("avisoGuardar"); a.textContent = texto; a.className = "aviso-guardar " + (clase || ""); }
+const pendientes = () => JSON.parse(localStorage.getItem("reportesPendientes") || "[]");
+const fijarPendientes = l => localStorage.setItem("reportesPendientes", JSON.stringify(l));
+
+async function enviarAlRegistro(r) {
+  const resp = await fetch(URL_REGISTRO, { method: "POST", body: JSON.stringify({ accion: "guardar", reporte: r }) });
+  const j = await resp.json();
+  if (!j.ok) throw new Error(j.error || "error");
+}
+async function guardarReporte(callado = false) {
+  if (!listo()) return false;
+  if (!$("capitan").value.trim()) { alert("Escribe tu nombre."); $("capitan").focus(); return false; }
+  if (!$("grupo").value) { alert("Elige tu grupo."); $("grupo").focus(); return false; }
+  localStorage.setItem("capitan", $("capitan").value.trim());
+  localStorage.setItem("grupo", $("grupo").value);
+  if (!URL_REGISTRO) { if (!callado) avisoGuardar("El registro todavía no está conectado. Avisa por WhatsApp.", "espera"); return true; }
+  const r = datosReporte();
+  avisoGuardar("Guardando…");
+  try {
+    await enviarAlRegistro(r);
+    avisoGuardar("✓ Reporte guardado en el registro. ¡Gracias!", "ok");
+  } catch (e) {
+    const l = pendientes(); if (!l.some(x => x.id === r.id)) l.push(r); fijarPendientes(l);
+    avisoGuardar("Sin internet: quedó guardado en tu celular y se enviará solo cuando haya señal.", "espera");
+  }
+  return true;
+}
+async function enviarPendientes() {
+  if (!URL_REGISTRO || !navigator.onLine) return;
+  let l = pendientes();
+  for (const r of [...l]) {
+    try { await enviarAlRegistro(r); l = l.filter(x => x.id !== r.id); fijarPendientes(l); } catch (e) { break; }
+  }
+}
+
+async function enviarWhatsApp(numero) {
   if (!listo()) return;
+  await guardarReporte(true);
   location.href = `https://wa.me/${numero}?text=` + encodeURIComponent(textoReporte());
 }
 function copiar() {
@@ -235,17 +377,158 @@ function copiar() {
 }
 function mover(d) { if (actual) abrir(actual + d); }
 function volver() { history.length > 1 && location.hash ? history.back() : mostrarInicio(); }
-function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("inicio").style.display = "block"; }
+function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("admin").style.display = "none"; $("inicio").style.display = "block"; }
+
+// ===== Administrador =====
+let REPORTES = [];
+const fechaCorta = f => f ? new Date(f + "T12:00").toLocaleDateString("es-CO", { day:"numeric", month:"short", year:"numeric" }) : "";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const diasDesde = f => Math.floor((Date.now() - new Date(f + "T12:00")) / 864e5);
+
+function abrirAdmin(empujar = true) {
+  actual = null;
+  $("inicio").style.display = "none"; $("visor").style.display = "none"; $("admin").style.display = "block";
+  if (empujar) history.pushState({ admin: 1 }, "", "#admin");
+  window.scrollTo(0, 0);
+  if (sessionStorage.getItem("claveAdmin")) cargarAdmin();
+}
+function salirAdmin() { volver(); }
+function entrarAdmin() {
+  const c = $("clave").value;
+  if (!c) { $("avisoClave").textContent = "Escribe la clave."; return; }
+  sessionStorage.setItem("claveAdmin", c);
+  cargarAdmin();
+}
+async function cargarAdmin() {
+  if (!URL_REGISTRO) { $("avisoClave").textContent = "El registro todavía no está conectado."; return; }
+  $("avisoClave").textContent = "Cargando…";
+  try {
+    const resp = await fetch(URL_REGISTRO, { method: "POST",
+      body: JSON.stringify({ accion: "leer", clave: sessionStorage.getItem("claveAdmin") }) });
+    const j = await resp.json();
+    if (!j.ok) {
+      sessionStorage.removeItem("claveAdmin");
+      $("entrada").style.display = "block"; $("tablero").style.display = "none";
+      $("avisoClave").textContent = j.error === "clave" ? "Clave incorrecta." : "No se pudo leer el registro.";
+      return;
+    }
+    REPORTES = j.reportes;
+    $("clave").value = ""; $("avisoClave").textContent = "";
+    $("entrada").style.display = "none"; $("tablero").style.display = "block";
+    const grupos = [...new Set([...GRUPOS, ...REPORTES.map(r => r.grupo).filter(Boolean)])];
+    const sel = $("filtroGrupo"), antes = sel.value;
+    sel.innerHTML = `<option value="">Todos los grupos</option>` + grupos.map(g => `<option>${esc(g)}</option>`).join("");
+    sel.value = antes;
+    pintarAdmin();
+  } catch (e) {
+    $("avisoClave").textContent = "Sin conexión. Intenta de nuevo con internet.";
+  }
+}
+
+// Recorre los reportes de cada tarjeta: cada vez que se completan todas sus manzanas, queda un ciclo terminado.
+function estadoTarjetas(reportes) {
+  const orden = [...reportes].sort((a, b) => a.fecha.localeCompare(b.fecha) || String(a.recibido).localeCompare(String(b.recibido)));
+  return TARJETAS.map(t => {
+    const letras = t.letras.length ? t.letras : ["Todo"];
+    const ciclos = []; let hechas = new Set(), inicio = "", caps = new Set(), grs = new Set(), ultimo = "";
+    orden.filter(r => r.tarjeta === t.n).forEach(r => {
+      if (!inicio) inicio = r.fecha;
+      r.manzanas.split(",").map(s => s.trim()).forEach(l => hechas.add(l));
+      if (r.capitan) caps.add(r.capitan); if (r.grupo) grs.add(r.grupo);
+      ultimo = r.fecha;
+      if (letras.every(l => hechas.has(l))) {
+        ciclos.push({ inicio, fin: r.fecha, capitanes: [...caps], grupos: [...grs] });
+        hechas = new Set(); inicio = ""; caps = new Set(); grs = new Set();
+      }
+    });
+    return { t, letras, ciclos, ultimo, enCurso: inicio ? { inicio, hechas: letras.filter(l => hechas.has(l)),
+             faltan: letras.filter(l => !hechas.has(l)), capitanes: [...caps], grupos: [...grs] } : null };
+  });
+}
+
+function pintarAdmin() {
+  const g = $("filtroGrupo").value;
+  const reps = g ? REPORTES.filter(r => r.grupo === g) : REPORTES;
+  const estados = estadoTarjetas(REPORTES);             // el estado de una tarjeta es de toda la congregación
+  const completas = estados.reduce((s, e) => s + e.ciclos.length, 0);
+  const enCurso = estados.filter(e => e.enCurso).length;
+  const nunca = estados.filter(e => !e.ultimo).length;
+  const manzanasG = reps.reduce((s, r) => s + r.manzanas.split(",").length, 0);
+  $("cifras").innerHTML = [
+    [reps.length, g ? `Reportes de ${esc(g)}` : "Reportes"],
+    [g ? manzanasG : completas, g ? "Manzanas hechas" : "Tarjetas completadas"],
+    [enCurso, "Tarjetas empezadas"], [nunca, "Sin trabajar nunca"]
+  ].map(([n, t]) => `<div class="cifra"><b>${n}</b><span>${t}</span></div>`).join("");
+
+  // Dónde seguir
+  const empezadas = estados.filter(e => e.enCurso).sort((a, b) => a.enCurso.inicio.localeCompare(b.enCurso.inicio));
+  const vacias = estados.filter(e => !e.ultimo);
+  const hechas = estados.filter(e => !e.enCurso && e.ultimo).sort((a, b) => a.ultimo.localeCompare(b.ultimo));
+  $("seguir").innerHTML = [
+    ...empezadas.map(e => `<li><b>Tarjeta ${dos(e.t.n)}</b> · ${esc(e.t.b)} <span class="etq curso">Empezada</span><br>
+      <span class="gris">${e.t.letras.length ? "Faltan manzanas: <b>" + e.enCurso.faltan.join(", ") + "</b>" : "Falta terminarla"} · empezó el ${fechaCorta(e.enCurso.inicio)}</span></li>`),
+    ...vacias.map(e => `<li><b>Tarjeta ${dos(e.t.n)}</b> · ${esc(e.t.b)} <span class="etq nunca">Sin trabajar</span></li>`),
+    ...hechas.map(e => `<li><b>Tarjeta ${dos(e.t.n)}</b> · ${esc(e.t.b)} <span class="etq hecha">Completa</span><br>
+      <span class="gris">Última vez: ${fechaCorta(e.ultimo)} (hace ${diasDesde(e.ultimo)} días)</span></li>`)
+  ].slice(0, 12).join("") || `<li class="gris">Todavía no hay reportes.</li>`;
+
+  // Por grupo
+  const porG = {};
+  REPORTES.forEach(r => {
+    const k = r.grupo || "(sin grupo)";
+    const x = porG[k] = porG[k] || { reportes: 0, manzanas: 0, ultimo: "" };
+    x.reportes++; x.manzanas += r.manzanas.split(",").length; if (r.fecha > x.ultimo) x.ultimo = r.fecha;
+  });
+  const filasG = Object.keys(porG).sort().filter(k => !g || k === g);
+  $("porGrupo").innerHTML = `<tr><th>Grupo</th><th>Reportes</th><th>Manzanas</th><th>Último</th></tr>` +
+    (filasG.map(k => `<tr><td>${esc(k)}</td><td>${porG[k].reportes}</td><td>${porG[k].manzanas}</td><td>${fechaCorta(porG[k].ultimo)}</td></tr>`).join("")
+     || `<tr><td colspan="4" class="gris">Sin reportes.</td></tr>`);
+
+  // Registro por tarjeta (estilo S-13)
+  const estadosG = g ? estados.filter(e => e.ciclos.some(c => c.grupos.includes(g)) || (e.enCurso && e.enCurso.grupos.includes(g))) : estados;
+  $("porTarjeta").innerHTML = `<tr><th>Tarjeta</th><th>Estado</th><th>Completada</th></tr>` + estadosG.map(e => {
+    const est = e.enCurso ? `<span class="etq curso">Empezada</span><br><span class="gris">${e.t.letras.length ? "Faltan " + e.enCurso.faltan.join(", ") : ""}</span>`
+      : e.ultimo ? `<span class="etq hecha">Completa</span>` : `<span class="etq nunca">Sin trabajar</span>`;
+    const ciclos = e.ciclos.map(c => `${fechaCorta(c.inicio)} → ${fechaCorta(c.fin)}<br><span class="gris">${esc(c.capitanes.join(", "))}</span>`).join("<br>") || `<span class="gris">—</span>`;
+    return `<tr><td><b>${dos(e.t.n)}</b><br><span class="gris">${esc(e.t.b)}</span></td><td>${est}</td><td>${ciclos}</td></tr>`;
+  }).join("");
+
+  // Últimos reportes
+  const ult = [...reps].sort((a, b) => b.fecha.localeCompare(a.fecha) || String(b.recibido).localeCompare(String(a.recibido))).slice(0, 30);
+  $("ultimos").innerHTML = ult.map(r => `<li><b>Tarjeta ${dos(r.tarjeta)}</b> · ${esc(r.manzanas === "Todo" ? "todo el territorio" : "manzanas " + r.manzanas.split(",").join(", "))}<br>
+    <span class="gris">${fechaCorta(r.fecha)} · ${esc(r.capitan)} · ${esc(r.grupo)}</span></li>`).join("") || `<li class="gris">Todavía no hay reportes.</li>`;
+}
+
+function descargarCSV() {
+  const c = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const filas = [["Fecha", "Tarjeta", "Barrio", "Manzanas", "Grupo", "Capitán"],
+    ...[...REPORTES].sort((a, b) => a.fecha.localeCompare(b.fecha)).map(r => [r.fecha, r.tarjeta, r.barrio, r.manzanas, r.grupo, r.capitan])];
+  const blob = new Blob(["﻿" + filas.map(f => f.map(c).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `reportes-territorio-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+}
 
 $("fecha").valueAsDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
 $("fecha").addEventListener("change", actualizarVista);
 $("marco").addEventListener("click", () => $("marco").classList.toggle("zoom"));
 $("buscar").addEventListener("input", e => pintarLista(e.target.value));
-window.addEventListener("popstate", () => { const n = parseInt(location.hash.slice(1), 10); n ? abrir(n, false) : mostrarInicio(); });
+window.addEventListener("popstate", () => {
+  if (location.hash === "#admin") return abrirAdmin(false);
+  const n = parseInt(location.hash.slice(1), 10); n ? abrir(n, false) : mostrarInicio();
+});
+
+// Nombre y grupo del capitán: se recuerdan en su celular
+$("grupo").innerHTML = `<option value="">Elige tu grupo…</option>` + GRUPOS.map(g => `<option>${esc(g)}</option>`).join("");
+$("capitan").value = localStorage.getItem("capitan") || "";
+$("grupo").value = localStorage.getItem("grupo") || "";
+if (URL_HOJA) $("abrirHoja").href = URL_HOJA; else $("abrirHoja").style.display = "none";
+window.addEventListener("online", enviarPendientes);
+enviarPendientes();
 
 pintarLista();
 const inicial = parseInt(location.hash.slice(1), 10);
-if (inicial) abrir(inicial, false);
+if (location.hash === "#admin") abrirAdmin(false);
+else if (inicial) abrir(inicial, false);
 
 // Aviso para instalar en el celular
 const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
