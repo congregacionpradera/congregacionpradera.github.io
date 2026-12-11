@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Territorios · La Pradera</title>
+<meta name="theme-color" content="#1f7a48">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<style>
+  :root { --verde:#1f7a48; --verde-claro:#e8f3ec; --texto:#222; --gris:#666; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#f6f8f7; color:var(--texto); }
+  header { background:var(--verde); color:#fff; padding:20px 16px 18px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.6em; letter-spacing:.5px; }
+  header p { margin:4px auto; max-width:640px; font-size:.95em; line-height:1.4; opacity:.95; }
+  main { max-width:900px; margin:0 auto; padding:16px; }
+  .estado { text-align:center; font-size:.85em; color:var(--gris); margin:0 0 12px; min-height:1.2em; }
+  .estado.ok { color:var(--verde); font-weight:600; }
+  #buscar { width:100%; padding:14px 16px; font-size:1.05em; border:2px solid #cfd8d3; border-radius:12px; outline:none; }
+  #buscar:focus { border-color:var(--verde); }
+  .lista { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
+  .lista button { width:100%; display:flex; align-items:center; gap:12px; padding:12px; background:#fff; border:1px solid #e1e7e3; border-radius:12px; font-size:1em; text-align:left; cursor:pointer; color:var(--texto); }
+  .lista button:active { background:var(--verde-claro); }
+  .num { flex:none; width:46px; height:36px; border-radius:8px; background:var(--verde); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; font-size:1.05em; }
+  .vacio { text-align:center; color:var(--gris); padding:20px; }
+  /* Visor */
+  #visor { display:none; }
+  .barra { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+  .barra button { padding:10px 14px; font-size:1em; border:none; border-radius:10px; background:var(--verde); color:#fff; cursor:pointer; }
+  .barra button.sec { background:#fff; color:var(--verde); border:2px solid var(--verde); }
+  .barra button:disabled { opacity:.35; }
+  .barra .esp { flex:1; }
+  #titulo { margin:0 0 10px; font-size:1.2em; }
+  #titulo small { display:block; color:var(--gris); font-weight:normal; font-size:.8em; margin-top:2px; }
+  .marco { background:#fff; border-radius:12px; overflow:auto; border:1px solid #e1e7e3; touch-action: pan-x pan-y pinch-zoom; }
+  .marco img { display:block; width:100%; height:auto; }
+  .marco.zoom img { width:220%; max-width:none; }
+  .ayuda { text-align:center; color:var(--gris); font-size:.85em; margin-top:8px; }
+  footer { text-align:center; color:var(--gris); font-size:.8em; padding:24px 16px 32px; }
+  footer a { color:var(--verde); }
+</style>
+</head>
+<body>
+<header>
+  <h1>BIENVENIDO HERMANO</h1>
+  <p>Si estás aquí es porque Jehová ha visto tu capacidad para ayudar a dirigir a su pueblo (Hechos 5:42).</p>
+  <p>NOTA: Es importante que solo hagas el territorio asignado. Si ya fue concluido, anima al grupo a que terminen el servicio en predicación en las calles y parques.</p>
+  <p>Gracias por tu apoyo.</p>
+</header>
+
+<main>
+  <p class="estado" id="estado"></p>
+
+  <section id="inicio">
+    <input id="buscar" type="search" inputmode="search" autocomplete="off"
+           placeholder="Busca por número o barrio (ej.: 19 o Floresta)">
+    <ul class="lista" id="lista"></ul>
+  </section>
+
+  <section id="visor">
+    <div class="barra">
+      <button class="sec" onclick="volver()">‹ Lista</button>
+      <span class="esp"></span>
+      <button id="ant" onclick="mover(-1)" aria-label="Tarjeta anterior">◀</button>
+      <button id="sig" onclick="mover(1)" aria-label="Tarjeta siguiente">▶</button>
+    </div>
+    <h2 id="titulo"></h2>
+    <div class="marco" id="marco"><img id="imagen" alt=""></div>
+    <p class="ayuda">Toca la tarjeta para acercar o alejar.</p>
+  </section>
+</main>
+
+<footer>
+  Congregación La Pradera · 32 tarjetas<br>
+  Ábrela una vez con internet y después funciona sin conexión.
+</footer>
+
+<script>
+const TARJETAS = [
+  [1,"Altos del Portal - Villa Beatriz"],[2,"Alameda - Altos del Portal"],[3,"Alameda - Altos del Portal"],
+  [4,"Mirador de las Lomas"],[5,"Popular"],[6,"Nuevos Horizontes"],[7,"Nuevos Horizontes"],[8,"Nuevos Horizontes"],
+  [9,"Nuevos Horizontes"],[10,"Altos del Portal"],[11,"Albores de la Villa"],[12,"Altos del Portón"],
+  [13,"Bosques de la Pradera"],[14,"San Martín"],[15,"Bosques de la Pradera"],[16,"Bosques de la Pradera"],
+  [17,"Bosques de la Pradera"],[18,"Vía El Bombazo - El Descache"],[19,"El Descache - Floresta II - Vipa"],
+  [20,"Vía El Descache - Alquería - Mandalay"],[21,"Vía Mandalay - Llanitos"],[22,"La Floresta"],[23,"La Floresta"],
+  [24,"La Floresta"],[25,"La Floresta"],[26,"La Floresta"],[27,"La Floresta"],[28,"Ciudad Jardín"],[29,"Ciudad Jardín"],
+  [30,"La Pradera"],[31,"La Pradera"],[32,"La Pradera"]
+].map(([n,b]) => ({ n, b, img: `tarjetas/tarjeta-${String(n).padStart(2,"0")}.jpg` }));
+
+const dos = n => String(n).padStart(2,"0");
+const limpiar = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+const $ = id => document.getElementById(id);
+let actual = null;
+
+function pintarLista(filtro = "") {
+  const f = limpiar(filtro);
+  const res = TARJETAS.filter(t => !f ||
+    (/^\d+$/.test(f) ? t.n === Number(f) || dos(t.n).startsWith(f) : limpiar(t.b).includes(f)));
+  $("lista").innerHTML = res.length ? res.map(t =>
+    `<li><button onclick="abrir(${t.n})"><span class="num">${dos(t.n)}</span><span>${t.b}</span></button></li>`
+  ).join("") : `<li class="vacio">No hay tarjetas con «${filtro.replace(/[<>&]/g,"")}».</li>`;
+}
+
+function abrir(n, empujar = true) {
+  const t = TARJETAS.find(x => x.n === n); if (!t) return;
+  actual = n;
+  $("inicio").style.display = "none"; $("visor").style.display = "block";
+  $("titulo").innerHTML = `Territorio ${dos(n)}<small>${t.b}</small>`;
+  $("marco").classList.remove("zoom");
+  $("imagen").src = t.img; $("imagen").alt = `Tarjeta del territorio ${dos(n)} - ${t.b}`;
+  $("ant").disabled = n === 1; $("sig").disabled = n === TARJETAS.length;
+  if (empujar) history.pushState({ n }, "", `#${dos(n)}`);
+  window.scrollTo(0, 0);
+}
+function mover(d) { if (actual) abrir(actual + d); }
+function volver() { history.length > 1 && location.hash ? history.back() : mostrarInicio(); }
+function mostrarInicio() {
+  actual = null; $("visor").style.display = "none"; $("inicio").style.display = "block";
+}
+$("marco").addEventListener("click", () => $("marco").classList.toggle("zoom"));
+$("buscar").addEventListener("input", e => pintarLista(e.target.value));
+window.addEventListener("popstate", () => {
+  const n = parseInt(location.hash.slice(1), 10);
+  n ? abrir(n, false) : mostrarInicio();
+});
+
+pintarLista();
+const inicial = parseInt(location.hash.slice(1), 10);
+if (inicial) abrir(inicial, false);
+
+// Modo sin internet
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => {
+    $("estado").textContent = "✓ Listo para usar sin internet";
+    $("estado").className = "estado ok";
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

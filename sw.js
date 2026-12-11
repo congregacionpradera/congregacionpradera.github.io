@@ -1,0 +1,53 @@
+// Guarda la página y las 32 tarjetas en el celular para usarlas sin internet.
+// Si cambias una tarjeta, sube el número de VERSION para que todos la reciban.
+const VERSION = "pradera-v1";
+const ARCHIVOS = [
+  "./", "index.html", "manifest.webmanifest", "icono-192.png", "icono-512.png",
+  "tarjetas/tarjeta-01.jpg",
+  "tarjetas/tarjeta-02.jpg",
+  "tarjetas/tarjeta-03.jpg",
+  "tarjetas/tarjeta-04.jpg",
+  "tarjetas/tarjeta-05.jpg",
+  "tarjetas/tarjeta-06.jpg",
+  "tarjetas/tarjeta-07.jpg",
+  "tarjetas/tarjeta-08.jpg",
+  "tarjetas/tarjeta-09.jpg",
+  "tarjetas/tarjeta-10.jpg",
+  "tarjetas/tarjeta-11.jpg",
+  "tarjetas/tarjeta-12.jpg",
+  "tarjetas/tarjeta-13.jpg",
+  "tarjetas/tarjeta-14.jpg",
+  "tarjetas/tarjeta-15.jpg",
+  "tarjetas/tarjeta-16.jpg",
+  "tarjetas/tarjeta-17.jpg",
+  "tarjetas/tarjeta-18.jpg",
+  "tarjetas/tarjeta-19.jpg",
+  "tarjetas/tarjeta-20.jpg",
+  "tarjetas/tarjeta-21.jpg",
+  "tarjetas/tarjeta-22.jpg",
+  "tarjetas/tarjeta-23.jpg",
+  "tarjetas/tarjeta-24.jpg",
+  "tarjetas/tarjeta-25.jpg",
+  "tarjetas/tarjeta-26.jpg",
+  "tarjetas/tarjeta-27.jpg",
+  "tarjetas/tarjeta-28.jpg",
+  "tarjetas/tarjeta-29.jpg",
+  "tarjetas/tarjeta-30.jpg",
+  "tarjetas/tarjeta-31.jpg",
+  "tarjetas/tarjeta-32.jpg",
+];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then(r => r ||
+      fetch(e.request).catch(() => caches.match("index.html")))
+  );
+});
