@@ -12,7 +12,7 @@
   :root { --verde:#1f7a48; --verde-claro:#e8f3ec; --texto:#222; --gris:#666; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#d9f0f7; color:var(--texto); }
-  body::before { content:""; position:fixed; inset:0; z-index:-1; background:url("paraiso.svg") center bottom / cover no-repeat; }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.6)), url("fondo.webp") center / cover no-repeat; }
   header { position:relative; z-index:1; box-shadow:0 2px 8px rgba(0,0,0,.15); }
   .paraiso { display:block; width:100%; height:210px; object-fit:cover; object-position:45% 85%; border-radius:16px; margin:0 0 14px; box-shadow:0 3px 10px rgba(0,0,0,.15); border:3px solid #fff; }
   @media (min-width:700px) { .paraiso { height:300px; } }
