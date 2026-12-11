@@ -11,7 +11,15 @@
 <style>
   :root { --verde:#1f7a48; --verde-claro:#e8f3ec; --texto:#222; --gris:#666; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#f6f8f7; color:var(--texto); }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#d9f0f7; color:var(--texto); }
+  body::before { content:""; position:fixed; inset:0; z-index:-1; background:url("paraiso.svg") center bottom / cover no-repeat; }
+  header { position:relative; z-index:1; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .paraiso { display:block; width:100%; height:210px; object-fit:cover; object-position:45% 85%; border-radius:16px; margin:0 0 14px; box-shadow:0 3px 10px rgba(0,0,0,.15); border:3px solid #fff; }
+  @media (min-width:700px) { .paraiso { height:300px; } }
+  .invita { background:rgba(255,255,255,.88); border-radius:14px; padding:12px 10px; }
+  .estado:not(:empty) { background:rgba(255,255,255,.85); border-radius:10px; padding:4px 10px; display:table; margin:0 auto 12px; }
+  #buscar { box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  .lista button { box-shadow:0 1px 4px rgba(0,0,0,.08); }
   header { background:var(--verde); color:#fff; padding:20px 16px 18px; text-align:center; }
   header h1 { margin:0 0 6px; font-size:1.6em; letter-spacing:.5px; }
   header p { margin:6px auto; max-width:640px; font-size:1.05em; line-height:1.45; font-weight:700; }
@@ -40,7 +48,7 @@
   .marco img { display:block; width:100%; height:auto; }
   .marco.zoom img { width:220%; max-width:none; }
   .ayuda { text-align:center; color:var(--gris); font-size:.85em; margin-top:8px; }
-  footer { text-align:center; color:var(--gris); font-size:.8em; padding:24px 16px 32px; }
+  footer { text-align:center; color:#fff; font-weight:700; font-size:.85em; padding:24px 16px 32px; text-shadow:0 1px 3px rgba(0,0,0,.6); }
   footer a { color:var(--verde); }
 </style>
 </head>
@@ -55,9 +63,10 @@
   <p class="estado" id="estado"></p>
 
   <section id="inicio">
+    <img class="paraiso" src="paraiso.svg" alt="Paisaje del Paraíso: montañas, un lago y un león junto a un cordero">
     <h2 class="invita">¿Listo para buscar tu territorio?<span>Aquí lo tendrás. ¡Jehová te bendiga!</span></h2>
     <input id="buscar" type="search" inputmode="search" autocomplete="off"
-           placeholder="Busca por número o barrio (ej.: 28 o Ciudad Jardín)">
+           placeholder="Ej.: 28 o Ciudad Jardín">
     <ul class="lista" id="lista"></ul>
   </section>
 

@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd0f0"/>
+      <stop offset="0.55" stop-color="#d9f0f7"/>
+      <stop offset="1" stop-color="#fff3d6"/>
+    </linearGradient>
+    <radialGradient id="sol" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset="0.35" stop-color="#ffe9a8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lago" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fd9ea"/>
+      <stop offset="1" stop-color="#5fb7cf"/>
+    </linearGradient>
+    <linearGradient id="prado1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9ed36a"/>
+      <stop offset="1" stop-color="#6db244"/>
+    </linearGradient>
+    <linearGradient id="prado2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc24e"/>
+      <stop offset="1" stop-color="#4e9a35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Cielo y sol -->
+  <rect width="1600" height="1000" fill="url(#cielo)"/>
+  <circle cx="1180" cy="300" r="260" fill="url(#sol)"/>
+  <circle cx="1180" cy="300" r="70" fill="#fff8dc"/>
+
+  <!-- Nubes -->
+  <g fill="#ffffff" opacity="0.85">
+    <ellipse cx="260" cy="150" rx="110" ry="34"/><ellipse cx="330" cy="130" rx="80" ry="40"/><ellipse cx="200" cy="140" rx="60" ry="28"/>
+    <ellipse cx="760" cy="95" rx="90" ry="26"/><ellipse cx="820" cy="80" rx="60" ry="30"/>
+    <ellipse cx="1450" cy="170" rx="100" ry="28"/><ellipse cx="1500" cy="152" rx="62" ry="30"/>
+  </g>
+
+  <!-- Aves -->
+  <g fill="none" stroke="#4a6b7a" stroke-width="4" stroke-linecap="round" opacity="0.7">
+    <path d="M560 210 q14 -14 28 0 q14 -14 28 0"/>
+    <path d="M630 250 q10 -10 20 0 q10 -10 20 0"/>
+    <path d="M980 170 q12 -12 24 0 q12 -12 24 0"/>
+  </g>
+
+  <!-- Montañas lejanas -->
+  <path d="M0 520 L180 360 L320 470 L480 300 L660 470 L820 340 L980 480 L1140 330 L1320 470 L1460 380 L1600 470 L1600 620 L0 620 Z" fill="#a9c9d9"/>
+  <path d="M480 300 L430 350 L470 345 L500 365 L525 340 Z M1140 330 L1095 375 L1130 372 L1160 390 L1185 368 Z" fill="#ffffff" opacity="0.9"/>
+  <path d="M0 560 L220 440 L400 540 L600 430 L800 540 L1000 450 L1200 545 L1400 455 L1600 540 L1600 640 L0 640 Z" fill="#8fbfa0"/>
+
+  <!-- Lago -->
+  <path d="M0 600 Q800 570 1600 600 L1600 700 Q800 690 0 700 Z" fill="url(#lago)"/>
+  <g stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6">
+    <line x1="1110" y1="625" x2="1250" y2="625"/><line x1="1140" y1="645" x2="1220" y2="645"/>
+    <line x1="300" y1="640" x2="380" y2="640"/><line x1="700" y1="655" x2="760" y2="655"/>
+  </g>
+
+  <!-- Prados -->
+  <path d="M0 690 Q400 640 800 690 T1600 680 L1600 1000 L0 1000 Z" fill="url(#prado1)"/>
+  <path d="M0 800 Q500 730 1000 800 T1600 790 L1600 1000 L0 1000 Z" fill="url(#prado2)"/>
+
+  <!-- Árboles izquierda -->
+  <g>
+    <rect x="118" y="610" width="18" height="110" fill="#7a5a3a"/>
+    <circle cx="127" cy="590" r="62" fill="#3f8f3a"/><circle cx="90" cy="620" r="44" fill="#4fa346"/><circle cx="165" cy="618" r="46" fill="#4fa346"/>
+    <circle cx="110" cy="575" r="8" fill="#ff9f43"/><circle cx="150" cy="600" r="8" fill="#ff9f43"/><circle cx="95" cy="630" r="8" fill="#ff9f43"/>
+    <rect x="262" y="650" width="14" height="80" fill="#7a5a3a"/>
+    <circle cx="269" cy="632" r="44" fill="#4a9b40"/><circle cx="244" cy="652" r="30" fill="#5cb050"/><circle cx="294" cy="652" r="30" fill="#5cb050"/>
+  </g>
+  <!-- Palmera derecha -->
+  <g>
+    <path d="M1430 790 Q1440 700 1470 610" stroke="#8a6a44" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <g fill="#3f8f3a">
+      <path d="M1470 610 Q1400 570 1340 600 Q1410 590 1470 615 Z"/>
+      <path d="M1470 610 Q1530 560 1590 590 Q1530 585 1470 615 Z"/>
+      <path d="M1470 610 Q1440 540 1400 520 Q1450 560 1468 612 Z"/>
+      <path d="M1470 610 Q1510 540 1550 530 Q1500 565 1472 612 Z"/>
+      <path d="M1470 610 Q1420 620 1385 660 Q1430 630 1470 616 Z"/>
+      <path d="M1470 610 Q1525 625 1555 665 Q1515 630 1470 616 Z"/>
+    </g>
+  </g>
+  <!-- Árbol derecha -->
+  <g>
+    <rect x="1262" y="700" width="16" height="90" fill="#7a5a3a"/>
+    <circle cx="1270" cy="680" r="52" fill="#3f8f3a"/><circle cx="1238" cy="704" r="36" fill="#4fa346"/><circle cx="1304" cy="704" r="36" fill="#4fa346"/>
+    <circle cx="1255" cy="670" r="7" fill="#e84a5f"/><circle cx="1292" cy="690" r="7" fill="#e84a5f"/><circle cx="1270" cy="712" r="7" fill="#e84a5f"/>
+  </g>
+
+  <!-- Cordero y león en paz (siluetas sencillas) -->
+  <g transform="translate(720 800)">
+    <!-- león -->
+    <ellipse cx="0" cy="0" rx="70" ry="30" fill="#d9a441"/>
+    <circle cx="-62" cy="-22" r="34" fill="#a8681f"/>
+    <circle cx="-62" cy="-20" r="22" fill="#e3b45a"/>
+    <circle cx="-69" cy="-24" r="3" fill="#3a2a1a"/><circle cx="-55" cy="-24" r="3" fill="#3a2a1a"/>
+    <path d="M-66 -12 q4 4 8 0" stroke="#3a2a1a" stroke-width="2" fill="none"/>
+    <path d="M68 -6 q30 -6 34 -30" stroke="#d9a441" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="102" cy="-36" r="8" fill="#a8681f"/>
+    <rect x="-40" y="20" width="22" height="10" rx="5" fill="#c99235"/><rect x="25" y="20" width="22" height="10" rx="5" fill="#c99235"/>
+    <!-- cordero -->
+    <g transform="translate(150 6)">
+      <ellipse cx="0" cy="0" rx="42" ry="22" fill="#ffffff"/>
+      <circle cx="-26" cy="-8" r="16" fill="#ffffff"/><circle cx="-12" cy="-16" r="14" fill="#ffffff"/><circle cx="12" cy="-16" r="14" fill="#ffffff"/><circle cx="28" cy="-6" r="14" fill="#ffffff"/>
+      <ellipse cx="-44" cy="-14" rx="14" ry="11" fill="#f4e9dc"/>
+      <circle cx="-48" cy="-16" r="2.5" fill="#3a2a1a"/>
+      <ellipse cx="-38" cy="-24" rx="7" ry="4" fill="#f4e9dc" transform="rotate(-30 -38 -24)"/>
+      <rect x="-24" y="16" width="14" height="8" rx="4" fill="#f4e9dc"/><rect x="12" y="16" width="14" height="8" rx="4" fill="#f4e9dc"/>
+    </g>
+  </g>
+
+  <!-- Flores -->
+  <g>
+    <g fill="#ff6f91"><circle cx="80" cy="900" r="9"/><circle cx="400" cy="940" r="9"/><circle cx="1000" cy="930" r="9"/><circle cx="1350" cy="905" r="9"/></g>
+    <g fill="#ffd166"><circle cx="190" cy="860" r="8"/><circle cx="560" cy="900" r="8"/><circle cx="880" cy="955" r="8"/><circle cx="1200" cy="880" r="8"/><circle cx="1540" cy="940" r="8"/></g>
+    <g fill="#ffffff"><circle cx="300" cy="880" r="7"/><circle cx="650" cy="960" r="7"/><circle cx="1100" cy="860" r="7"/><circle cx="1450" cy="860" r="7"/></g>
+    <g fill="#b388eb"><circle cx="480" cy="850" r="8"/><circle cx="930" cy="870" r="8"/><circle cx="1280" cy="960" r="8"/></g>
+  </g>
+</svg>
