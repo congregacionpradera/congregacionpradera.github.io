@@ -119,6 +119,11 @@
   .btns { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
   .btns button, .btns a { flex:1; min-width:120px; text-align:center; text-decoration:none; padding:10px; border-radius:10px; border:2px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.95em; cursor:pointer; }
   .btns .prim { background:var(--acento); color:#fff; }
+  .btns .anular { border-color:#b54a4a; color:#9b2c2c; }
+  .corregir { float:right; margin-left:8px; padding:6px 12px; border:1.5px solid var(--acento); border-radius:8px; background:#fff; color:var(--acento); font-weight:700; font-size:.9em; cursor:pointer; }
+  .ultimos li.anulado { opacity:.55; text-decoration:line-through; }
+  .etq.anul { background:#eceff1; color:#5b6770; text-decoration:none; }
+  .etq.corr { background:#e6f0f3; color:#1f3b4d; }
 
   footer { text-align:center; color:var(--gris); font-size:.85em; padding:24px 16px 32px; }
   footer span { background:rgba(255,255,255,.9); border-radius:10px; padding:6px 12px; display:inline-block; }
@@ -238,8 +243,28 @@
         <table class="tabla" id="porTarjeta"></table>
       </div>
       <div class="panel">
-        <h3>Últimos reportes</h3>
+        <h3>Reportes</h3>
+        <p class="sub">Si alguien se equivocó, toca «Corregir» en su reporte.</p>
+        <div class="fila">
+          <label class="ancho" for="filtroTarjeta">Tarjeta:</label>
+          <select id="filtroTarjeta" onchange="pintarAdmin()"></select>
+        </div>
         <ul class="ultimos" id="ultimos"></ul>
+      </div>
+      <div class="panel" id="editor" style="display:none">
+        <h3>Corregir reporte</h3>
+        <div class="fila"><label class="ancho" for="edTarjeta">Tarjeta:</label><select id="edTarjeta" onchange="pintarEdManzanas([])"></select></div>
+        <p class="sub">Manzanas que se hicieron:</p>
+        <div class="manzanas" id="edManzanas"></div>
+        <div class="fila"><label class="ancho" for="edFecha">Fecha:</label><input id="edFecha" type="date"></div>
+        <div class="fila"><label class="ancho" for="edCapitan">Capitán:</label><input id="edCapitan" type="text"></div>
+        <div class="fila"><label class="ancho" for="edGrupo">Grupo:</label><select id="edGrupo"></select></div>
+        <button class="guardar" onclick="guardarCorreccion()">Guardar corrección</button>
+        <p class="aviso-guardar" id="avisoEditor"></p>
+        <div class="btns">
+          <button onclick="cerrarEditor()">Cancelar</button>
+          <button class="anular" onclick="anularReporte()">Anular este reporte</button>
+        </div>
       </div>
     </div>
   </section>
@@ -382,7 +407,7 @@ function volver() { history.length > 1 && location.hash ? history.back() : mostr
 function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("admin").style.display = "none"; $("inicio").style.display = "block"; }
 
 // ===== Administrador =====
-let REPORTES = [];
+let REPORTES = [], TODOS = [], editando = null;
 const fechaCorta = f => f ? new Date(f + "T12:00").toLocaleDateString("es-CO", { day:"numeric", month:"short", year:"numeric" }) : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const diasDesde = f => Math.floor((Date.now() - new Date(f + "T12:00")) / 864e5);
@@ -414,7 +439,8 @@ async function cargarAdmin() {
       $("avisoClave").textContent = j.error === "clave" ? "Clave incorrecta." : "No se pudo leer el registro.";
       return;
     }
-    REPORTES = j.reportes;
+    TODOS = j.reportes;
+    REPORTES = TODOS.filter(r => r.estado !== "Anulado");
     $("clave").value = ""; $("avisoClave").textContent = "";
     $("entrada").style.display = "none"; $("tablero").style.display = "block";
     const grupos = [...new Set([...GRUPOS, ...REPORTES.map(r => r.grupo).filter(Boolean)])];
@@ -495,10 +521,72 @@ function pintarAdmin() {
     return `<tr><td><b>${dos(e.t.n)}</b><br><span class="gris">${esc(e.t.b)}</span></td><td>${est}</td><td>${ciclos}</td></tr>`;
   }).join("");
 
-  // Últimos reportes
-  const ult = [...reps].sort((a, b) => b.fecha.localeCompare(a.fecha) || String(b.recibido).localeCompare(String(a.recibido))).slice(0, 30);
-  $("ultimos").innerHTML = ult.map(r => `<li><b>Tarjeta ${dos(r.tarjeta)}</b> · ${esc(r.manzanas === "Todo" ? "todo el territorio" : "manzanas " + r.manzanas.split(",").join(", "))}<br>
-    <span class="gris">${fechaCorta(r.fecha)} · ${esc(r.capitan)} · ${esc(r.grupo)}</span></li>`).join("") || `<li class="gris">Todavía no hay reportes.</li>`;
+  // Reportes (con los anulados tachados), filtrados por grupo y tarjeta
+  const ft = Number($("filtroTarjeta").value) || 0;
+  const lista = TODOS.filter(r => (!g || r.grupo === g) && (!ft || r.tarjeta === ft))
+    .sort((a, b) => b.fecha.localeCompare(a.fecha) || String(b.recibido).localeCompare(String(a.recibido)));
+  const textoM = m => m.trim() === "Todo" ? "todo el territorio" : "manzanas " + m.split(/,\s*/).join(", ");
+  $("ultimos").innerHTML = lista.slice(0, ft ? 200 : 40).map(r => {
+    const anulado = r.estado === "Anulado";
+    return `<li class="${anulado ? "anulado" : ""}">${anulado ? "" : `<button class="corregir" onclick="abrirEditor('${esc(r.id)}')">Corregir</button>`}
+    <b>Tarjeta ${dos(r.tarjeta)}</b> · ${esc(textoM(r.manzanas))}
+    ${anulado ? `<span class="etq anul">Anulado</span>` : r.corregido ? `<span class="etq corr">Corregido</span>` : ""}<br>
+    <span class="gris">${fechaCorta(r.fecha)} · ${esc(r.capitan)} · ${esc(r.grupo)}</span></li>`;
+  }).join("") || `<li class="gris">No hay reportes${ft ? " de esta tarjeta" : ""}.</li>`;
+}
+
+// ===== Corregir o anular un reporte =====
+function pintarEdManzanas(marcadasEd) {
+  const t = TARJETAS.find(x => x.n === Number($("edTarjeta").value));
+  const ops = t.letras.length ? t.letras : ["Todo"];
+  $("edManzanas").innerHTML = ops.map(l => `<button data-l="${l}" class="${marcadasEd.includes(l) ? "on" : ""}"
+    onclick="this.classList.toggle('on')">${l === "Todo" ? "Todo el territorio" : l}</button>`).join("");
+}
+function abrirEditor(id) {
+  const r = TODOS.find(x => x.id === id); if (!r) return;
+  editando = r;
+  $("edTarjeta").value = r.tarjeta;
+  pintarEdManzanas(r.manzanas.split(/,\s*/).map(s => s.trim()));
+  $("edFecha").value = r.fecha;
+  $("edCapitan").value = r.capitan || "";
+  const gr = [...new Set([...GRUPOS, r.grupo].filter(Boolean))];
+  $("edGrupo").innerHTML = gr.map(x => `<option>${esc(x)}</option>`).join("");
+  $("edGrupo").value = r.grupo || "";
+  $("avisoEditor").textContent = "";
+  $("editor").style.display = "block";
+  $("editor").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function cerrarEditor() { editando = null; $("editor").style.display = "none"; }
+async function enviarAdmin(cuerpo) {
+  const resp = await fetch(URL_REGISTRO, { method: "POST",
+    body: JSON.stringify({ ...cuerpo, clave: sessionStorage.getItem("claveAdmin") }) });
+  return resp.json();
+}
+async function guardarCorreccion() {
+  if (!editando) return;
+  const t = TARJETAS.find(x => x.n === Number($("edTarjeta").value));
+  const marc = [...document.querySelectorAll("#edManzanas button.on")].map(b => b.dataset.l);
+  if (!marc.length) { $("avisoEditor").textContent = "Marca al menos una manzana."; return; }
+  if (!$("edFecha").value) { $("avisoEditor").textContent = "Pon la fecha."; return; }
+  $("avisoEditor").textContent = "Guardando…";
+  try {
+    const j = await enviarAdmin({ accion: "corregir", reporte: { id: editando.id, tarjeta: t.n, manzanas: marc.join(","),
+      fecha: $("edFecha").value, capitan: $("edCapitan").value.trim(), grupo: $("edGrupo").value } });
+    if (!j.ok) { $("avisoEditor").textContent = "No se pudo corregir (" + (j.error || "error") + ")."; return; }
+    cerrarEditor(); await cargarAdmin();
+    alert("Reporte corregido.");
+  } catch (e) { $("avisoEditor").textContent = "Sin conexión. Intenta de nuevo con internet."; }
+}
+async function anularReporte() {
+  if (!editando) return;
+  if (!confirm(`¿Anular el reporte de la tarjeta ${dos(editando.tarjeta)} del ${fechaCorta(editando.fecha)}?\nQueda tachado en la hoja y deja de contar.`)) return;
+  $("avisoEditor").textContent = "Anulando…";
+  try {
+    const j = await enviarAdmin({ accion: "anular", id: editando.id });
+    if (!j.ok) { $("avisoEditor").textContent = "No se pudo anular (" + (j.error || "error") + ")."; return; }
+    cerrarEditor(); await cargarAdmin();
+    alert("Reporte anulado.");
+  } catch (e) { $("avisoEditor").textContent = "Sin conexión. Intenta de nuevo con internet."; }
 }
 
 function descargarCSV() {
@@ -524,6 +612,8 @@ $("grupo").innerHTML = `<option value="">Elige tu grupo…</option>` + GRUPOS.ma
 $("capitan").value = localStorage.getItem("capitan") || "";
 $("grupo").value = localStorage.getItem("grupo") || "";
 if (URL_HOJA) $("abrirHoja").href = URL_HOJA; else $("abrirHoja").style.display = "none";
+$("filtroTarjeta").innerHTML = `<option value="">Todas</option>` + TARJETAS.map(t => `<option value="${t.n}">${dos(t.n)} · ${esc(t.b)}</option>`).join("");
+$("edTarjeta").innerHTML = TARJETAS.map(t => `<option value="${t.n}">${dos(t.n)} · ${esc(t.b)}</option>`).join("");
 window.addEventListener("online", enviarPendientes);
 // Con la tecla Enter del teclado también entra
 $("clave").addEventListener("keydown", e => { if (e.key === "Enter") entrarAdmin(); });
