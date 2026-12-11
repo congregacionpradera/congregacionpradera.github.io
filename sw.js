@@ -1,6 +1,6 @@
 // Guarda la página y las 32 tarjetas en el celular para usarlas sin internet.
 // Si cambias una tarjeta, sube el número de VERSION para que todos la reciban.
-const VERSION = "pradera-v12";
+const VERSION = "pradera-v13";
 const ARCHIVOS = [
   "./", "index.html", "manifest.webmanifest", "icono-192.png", "icono-512.png", "fondo.webp",
   "tarjetas/tarjeta-01.jpg",
@@ -36,13 +36,19 @@ const ARCHIVOS = [
   "tarjetas/tarjeta-31.jpg",
   "tarjetas/tarjeta-32.jpg",
 ];
+// Instala rápido con lo básico (la página) y guarda las tarjetas después, sin hacer esperar.
+const BASICOS = ARCHIVOS.slice(0, 6);
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  self.skipWaiting();
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASICOS)));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+    .then(() => self.clients.claim())
+    .then(() => caches.open(VERSION))
+    .then(c => Promise.all(ARCHIVOS.slice(6).map(f => c.add(f).catch(() => {}))))
+  );
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
