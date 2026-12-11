@@ -64,6 +64,8 @@
   .lista { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
   .lista button { width:100%; display:flex; align-items:center; gap:12px; padding:12px; background:#fff; border:1px solid var(--borde); border-radius:12px; font-size:1.02em; text-align:left; cursor:pointer; color:var(--texto); box-shadow:0 1px 3px rgba(0,0,0,.05); }
   .lista button:active { background:var(--acento-claro); }
+  .ver-lista { display:block; width:100%; margin:10px 0 0; padding:11px; border:2px solid var(--azul); border-radius:12px; background:rgba(255,255,255,.85); color:var(--azul); font-size:1em; font-weight:700; cursor:pointer; }
+  .lista li.cabeza { margin:10px 2px 0; font-family:var(--serif); font-weight:700; color:var(--azul); font-size:1.05em; background:rgba(255,255,255,.85); border-radius:8px; padding:4px 10px; justify-self:start; }
   .num { flex:none; width:46px; height:36px; border-radius:8px; background:var(--acento); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
   .vacio { text-align:center; color:var(--gris); padding:20px; background:#fff; border-radius:12px; }
 
@@ -169,6 +171,7 @@
       <p>Aquí lo tendrás. ¡Jehová te bendiga!</p>
     </div>
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 27 o Ciudad Jardín">
+    <button class="ver-lista" id="verLista" onclick="alternarLista()">☰ Ver lista completa</button>
     <ul class="lista" id="lista"></ul>
   </section>
   <div class="zona-admin">
@@ -314,14 +317,28 @@ const limpiar = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().tri
 const $ = id => document.getElementById(id);
 let actual = null, marcadas = new Set();
 
+// Barrios para la lista completa: [desde, hasta, nombre]
+const BARRIOS = [[1,5,"Altos del Portón"],[6,6,"Popular"],[7,10,"Nuevos Horizontes"],[11,11,"Albores de la Villa"],
+  [12,15,"Bosques de la Pradera"],[16,16,"San Martín"],[17,20,"El Descache y Mandalay"],[21,26,"La Floresta"],
+  [27,28,"Ciudad Jardín"],[29,31,"La Pradera"]];
+let verTodas = false;
+function alternarLista() {
+  verTodas = !verTodas;
+  $("buscar").value = "";
+  pintarLista();
+}
 function pintarLista(filtro = "") {
   const f = limpiar(filtro);
-  if (!f) { $("lista").innerHTML = ""; return; }
+  const fila = t => `<li><button onclick="abrir(${t.n})"><span class="num">${dos(t.n)}</span><span>${t.b}</span></button></li>`;
+  $("verLista").textContent = verTodas && !f ? "✕ Ocultar lista" : "☰ Ver lista completa";
+  if (!f) {
+    $("lista").innerHTML = verTodas ? BARRIOS.map(([a, z, nombre]) =>
+      `<li class="cabeza">${nombre}</li>` + TARJETAS.filter(t => t.n >= a && t.n <= z).map(fila).join("")).join("") : "";
+    return;
+  }
   const res = TARJETAS.filter(t => !f ||
     (/^\d+$/.test(f) ? t.n === Number(f) || dos(t.n).startsWith(f) : limpiar(t.b).includes(f)));
-  $("lista").innerHTML = res.length ? res.map(t =>
-    `<li><button onclick="abrir(${t.n})"><span class="num">${dos(t.n)}</span><span>${t.b}</span></button></li>`
-  ).join("") : `<li class="vacio">No hay tarjetas con «${filtro.replace(/[<>&]/g,"")}».</li>`;
+  $("lista").innerHTML = res.length ? res.map(fila).join("") : `<li class="vacio">No hay tarjetas con «${filtro.replace(/[<>&]/g,"")}».</li>`;
 }
 
 function abrir(n, empujar = true) {
