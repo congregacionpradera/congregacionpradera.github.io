@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1f3b4d">
+<meta name="robots" content="noindex,nofollow">
+<title>Escuela Teocrática · Congregación Pradera</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#fff" fill-opacity=".1"/><path d="M10 20c8-3 15-2 22 3v25c-7-5-14-6-22-3z" fill="#e7c66b"/><path d="M54 20c-8-3-15-2-22 3v25c7-5 14-6 22-3z" fill="#fff"/><path d="M32 23v25" stroke="#1f3b4d" stroke-width="1.5"/></svg>
+      <div>
+        <h1 id="nombreCong">Congregación Pradera</h1>
+        <small>Reunión Vida y Ministerio Cristianos</small>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-v="programa" class="on">Programa</button>
+      <button data-v="compartir">Para compartir</button>
+      <button data-v="mensajes">Asignaciones</button>
+      <button data-v="hermanos">Hermanos</button>
+      <button data-v="historial">Historial</button>
+      <button data-v="ajustes">Ajustes</button>
+    </nav>
+  </div>
+</header>
+<main id="view"></main>
+
+<div class="lock" id="lock">
+  <form class="card" id="lockForm">
+    <svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1f3b4d"/><path d="M10 20c8-3 15-2 22 3v25c-7-5-14-6-22-3z" fill="#e7c66b"/><path d="M54 20c-8-3-15-2-22 3v25c7-5 14-6 22-3z" fill="#fff"/></svg>
+    <h2>Escuela Teocrática</h2>
+    <div class="muted">Congregación Pradera · uso interno de los superintendentes</div>
+    <input type="password" id="clave" placeholder="Escribe la clave" autocomplete="current-password" required>
+    <label class="muted" style="font-size:13px;display:flex;gap:6px;justify-content:center;align-items:center"><input type="checkbox" id="recordar"> Recordar en este dispositivo</label>
+    <div class="err" id="lockErr"></div>
+    <button class="btn prim" style="width:100%">Entrar</button>
+  </form>
+</div>
+
+<dialog id="dlg"></dialog>
+<script src="data/programa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

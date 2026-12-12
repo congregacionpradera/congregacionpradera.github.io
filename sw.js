@@ -1,6 +1,6 @@
 // Guarda la página y las 31 tarjetas en el celular para usarlas sin internet.
 // Si cambias una tarjeta, sube el número de VERSION para que todos la reciban.
-const VERSION = "pradera-v24";
+const VERSION = "pradera-v25";
 const ARCHIVOS = [
   "./", "index.html", "manifest.webmanifest", "icono-192.png", "icono-512.png", "fondo.webp",
   "tarjetas/tarjeta-01.jpg",
@@ -52,6 +52,8 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  // La escuela teocrática vive en su propia carpeta con su propio guardado: no tocarla aquí.
+  if (new URL(e.request.url).pathname.startsWith("/escuela-teocratica/")) return;
   // La página: primero internet (para ver siempre lo último); sin señal, la copia guardada.
   if (e.request.mode === "navigate") {
     e.respondWith(
