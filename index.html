@@ -687,7 +687,11 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     if (recargado || !habiaVersion) return; recargado = true; location.reload();
   });
-  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(() => navigator.serviceWorker.ready).then(() => {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    // Al volver a la app (estaba en segundo plano), revisa si hay versión nueva
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+    return navigator.serviceWorker.ready;
+  }).then(() => {
     $("estado").textContent = "✓ Lista para usar sin internet";
   }).catch(() => {});
 }

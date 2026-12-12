@@ -1,6 +1,6 @@
 // Guarda la página y las 31 tarjetas en el celular para usarlas sin internet.
 // Si cambias una tarjeta, sube el número de VERSION para que todos la reciban.
-const VERSION = "pradera-v21";
+const VERSION = "pradera-v22";
 const ARCHIVOS = [
   "./", "index.html", "manifest.webmanifest", "icono-192.png", "icono-512.png", "fondo.webp",
   "tarjetas/tarjeta-01.jpg",
@@ -39,14 +39,15 @@ const ARCHIVOS = [
 const BASICOS = ARCHIVOS.slice(0, 6);
 self.addEventListener("install", e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASICOS)));
+  // cache:"reload" = pedirlos a GitHub, no a la copia temporal del navegador
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASICOS.map(f => new Request(f, { cache: "reload" })))));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
     .then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k))))
     .then(() => self.clients.claim())
     .then(() => caches.open(VERSION))
-    .then(c => Promise.all(ARCHIVOS.slice(6).map(f => c.add(f).catch(() => {}))))
+    .then(c => Promise.all(ARCHIVOS.slice(6).map(f => c.add(new Request(f, { cache: "reload" })).catch(() => {}))))
   );
 });
 self.addEventListener("fetch", e => {
@@ -54,7 +55,8 @@ self.addEventListener("fetch", e => {
   // La página: primero internet (para ver siempre lo último); sin señal, la copia guardada.
   if (e.request.mode === "navigate") {
     e.respondWith(
-      fetch(e.request).then(r => {
+      // GitHub deja guardar la página 10 minutos; "no-cache" obliga a preguntar si hay versión nueva
+      fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }).then(r => {
         const copia = r.clone();
         caches.open(VERSION).then(c => c.put("index.html", copia));
         return r;
