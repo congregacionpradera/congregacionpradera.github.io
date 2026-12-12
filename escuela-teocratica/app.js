@@ -7,6 +7,9 @@ const LS = "etp_estado_v1", LS_REC = "etp_recordar";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let S = null;          // estado
+// Guardado seguro: si el navegador no deja usar localStorage, se guarda en memoria.
+const localStorage = (() => { try { const t = window.localStorage; t.setItem("_t", "1"); t.removeItem("_t"); return t; }
+  catch { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; } })();
 let vista = "programa";
 let mesSel = null;
 
