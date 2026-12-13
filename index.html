@@ -799,13 +799,14 @@ function encargadoFinde(lunes, sabado) {
 // Cambios hechos por el administrador: { "2026-12-14": { "3": { lugar:"…" } } }
 const leerCambios = () => { try { return JSON.parse(localStorage.getItem("salidasCambios") || "{}"); } catch (e) { return {}; } };
 const fijarCambios = c => localStorage.setItem("salidasCambios", JSON.stringify(c));
-// true cuando el registro de Google ya tiene el código de las salidas: así los cambios del
-// administrador los ven todos los hermanos. En false, los cambios solo quedan en su celular.
-const SALIDAS_EN_HOJA = false;
+// Dirección del proyecto de Google que guarda los cambios de las salidas (aparte del registro).
+// Vacía = los cambios del administrador solo quedan en su celular y en la imagen.
+const URL_SALIDAS = "";
+const SALIDAS_EN_HOJA = !!URL_SALIDAS;
 async function traerCambiosHoja() {
-  if (!SALIDAS_EN_HOJA || !URL_REGISTRO) return false;
+  if (!SALIDAS_EN_HOJA) return false;
   try {
-    const resp = await fetch(URL_REGISTRO, { method: "POST", body: JSON.stringify({ accion: "leerSalidas" }) });
+    const resp = await fetch(URL_SALIDAS, { method: "POST", body: JSON.stringify({ accion: "leerSalidas" }) });
     const j = await resp.json();
     if (!j.ok || typeof j.cambios !== "object" || !j.cambios) return false;
     fijarCambios(j.cambios); return true;
@@ -980,7 +981,9 @@ async function subirCambios(k) {
   if (!SALIDAS_EN_HOJA) { avisoSalidas("Cambio guardado en este celular y en la imagen.", "ok"); return; }
   avisoSalidas("Guardando el cambio para todos…", "espera");
   try {
-    const j = await enviarAdmin({ accion: "guardarSalidas", semana: k, cambios: leerCambios()[k] || {} });
+    const resp = await fetch(URL_SALIDAS, { method: "POST", body: JSON.stringify({ accion: "guardarSalidas",
+      semana: k, cambios: leerCambios()[k] || {}, clave: sessionStorage.getItem("claveAdmin") }) });
+    const j = await resp.json();
     avisoSalidas(j.ok ? "✓ Guardado: los hermanos ya lo ven en la app." : "No se pudo guardar para todos (" + (j.error || "error") + ").", j.ok ? "ok" : "espera");
   } catch (e) { avisoSalidas("Sin conexión: el cambio quedó solo en este celular. Vuelve a hacerlo con internet.", "espera"); }
 }
