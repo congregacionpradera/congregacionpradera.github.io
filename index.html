@@ -36,7 +36,7 @@
   /* La imagen se ve completa debajo del buscador */
   /* La imagen cubre todo el inicio; el título y el buscador son semitransparentes para que se vea a Jesús */
   #inicio { margin:0 -16px; padding:18px 16px 24px; min-height:520px;
-    background:linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.1)), url("fondo.webp") 48% 22% / cover no-repeat; }
+    background:url("fondo.webp") 48% 22% / cover no-repeat; }
   @media (min-width:700px) { #inicio { margin:0; border-radius:14px; } }
   #inicio .invita { background:rgba(255,255,255,.7); }
   /* El botón de administrador va entre la imagen y el pie, solo en el inicio */
@@ -162,7 +162,7 @@
 
   /* ===== Salidas al servicio ===== */
   #salidas { display:none; }
-  .ver-salidas { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:12px; border:none; border-radius:12px; background:#8a6a2a; color:#fff; font-size:1em; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  .ver-salidas { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:12px; border:none; border-radius:12px; background:#8a6a2a; color:#fff; font-size:1em; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); opacity:.9; }
   .ver-salidas svg { width:20px; height:20px; }
   .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f7f2e8; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
   .prog-cab { text-align:center; padding:20px 14px 92px; background-size:100% 100%; background-repeat:no-repeat; }
