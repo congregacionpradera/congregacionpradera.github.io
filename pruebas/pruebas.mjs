@@ -20,7 +20,8 @@ function registroFalso() {
     const d = JSON.parse(route.request().postData() || "{}");
     r.llamadas.push(d.accion);
     let o;
-    if (d.accion === "guardar") { r.reportes.push({ ...d.reporte, estado: "", recibido: Date.now() }); o = { ok: true }; }
+    if (r.modo && ((d.accion === "guardar" && r.modo !== "bloqueado") || (d.accion === "leer" && r.modo === "bloqueado"))) o = { ok: false, error: r.modo };
+    else if (d.accion === "guardar") { r.reportes.push({ ...d.reporte, estado: "", recibido: Date.now() }); o = { ok: true }; }
     else if (d.accion === "leer") o = d.clave === "buena" ? { ok: true, reportes: r.reportes } : { ok: false, error: "clave" };
     else if (d.accion === "leerSalidas") o = { ok: true, cambios: r.salidas };
     else if (d.accion === "guardarSalidas") {
@@ -105,6 +106,29 @@ console.log("\nReportes");
   await q.evaluate(() => enviarPendientes()); await q.waitForTimeout(500);
   ok(reg2.reportes.length === 1 && reg2.reportes[0].tarjeta === 12, "al volver la señal, el reporte pendiente se envía solo");
   ok(!p.errores.length && !q.errores.length, "sin errores al reportar", [...p.errores, ...q.errores].join(" | "));
+}
+
+// ---------------------------------------------------------------
+console.log("\nProtección del registro");
+{
+  const reg = registroFalso(), p = await celular(reg);
+  p.on("dialog", d => d.accept());
+  await p.goto(URL + "#05"); await p.waitForTimeout(400);
+  await p.click('#manzanas button[data-l="A"]'); await p.fill("#capitan", "Prueba"); await p.selectOption("#grupo", "Grupo 3");
+  reg.modo = "datos"; await p.click(".guardar"); await p.waitForTimeout(400);
+  ok((await p.textContent("#avisoGuardar")).includes("no aceptó"), "si el registro rechaza el reporte, el capitán lo sabe");
+  ok((await p.evaluate(() => JSON.parse(localStorage.getItem("reportesPendientes") || "[]").length)) === 0,
+     "un reporte rechazado no se queda reintentando en el celular");
+  reg.modo = "limite"; await p.click('#manzanas button[data-l="B"]'); await p.click(".guardar"); await p.waitForTimeout(400);
+  ok((await p.textContent("#avisoGuardar")).includes("en unos minutos"), "con demasiados reportes, avisa que se enviará en unos minutos");
+  reg.modo = ""; await p.evaluate(() => enviarPendientes()); await p.waitForTimeout(400);
+  ok(reg.reportes.length === 1, "cuando el registro vuelve a recibir, el pendiente se envía");
+  const a = await celular(reg); reg.modo = "bloqueado";
+  await a.goto(URL + "#admin"); await a.waitForTimeout(300);
+  await a.fill("#clave", "buena"); await a.click("#entrada .guardar"); await a.waitForTimeout(400);
+  ok((await a.textContent("#avisoClave")).includes("15 minutos"), "con la clave bloqueada, el administrador ve que debe esperar 15 minutos");
+  reg.modo = "";
+  ok(!p.errores.length && !a.errores.length, "sin errores en la protección", [...p.errores, ...a.errores].join(" | "));
 }
 
 // ---------------------------------------------------------------

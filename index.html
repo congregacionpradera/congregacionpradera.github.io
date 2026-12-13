@@ -489,7 +489,9 @@ const fijarPendientes = l => localStorage.setItem("reportesPendientes", JSON.str
 async function enviarAlRegistro(r) {
   const resp = await fetch(URL_REGISTRO, { method: "POST", body: JSON.stringify({ accion: "guardar", reporte: r }) });
   const j = await resp.json();
-  if (!j.ok) throw new Error(j.error || "error");
+  // El registro respondió pero no aceptó el reporte: «datos» = reporte con algo mal (no se reintenta),
+  // «limite» = demasiados reportes en este momento (se reintenta más tarde).
+  if (!j.ok) { const e = new Error(j.error || "error"); e.rechazo = j.error || "error"; throw e; }
 }
 async function guardarReporte(callado = false) {
   if (!listo()) return false;
@@ -504,8 +506,14 @@ async function guardarReporte(callado = false) {
     await enviarAlRegistro(r);
     avisoGuardar("✓ Reporte guardado en el registro. ¡Gracias!", "ok");
   } catch (e) {
+    if (e.rechazo === "datos") {
+      avisoGuardar("El registro no aceptó el reporte. Revisa la fecha y tu nombre, y vuelve a intentarlo.", "espera");
+      return false;
+    }
     const l = pendientes(); if (!l.some(x => x.id === r.id)) l.push(r); fijarPendientes(l);
-    avisoGuardar("Sin internet: quedó guardado en tu celular y se enviará solo cuando haya señal.", "espera");
+    avisoGuardar(e.rechazo === "limite"
+      ? "Hay muchos reportes en este momento: quedó guardado en tu celular y se enviará solo en unos minutos."
+      : "Sin internet: quedó guardado en tu celular y se enviará solo cuando haya señal.", "espera");
   }
   return true;
 }
@@ -513,7 +521,11 @@ async function enviarPendientes() {
   if (!URL_REGISTRO || !navigator.onLine) return;
   let l = pendientes();
   for (const r of [...l]) {
-    try { await enviarAlRegistro(r); l = l.filter(x => x.id !== r.id); fijarPendientes(l); } catch (e) { break; }
+    try { await enviarAlRegistro(r); l = l.filter(x => x.id !== r.id); fijarPendientes(l); }
+    catch (e) {
+      if (e.rechazo === "datos") { l = l.filter(x => x.id !== r.id); fijarPendientes(l); continue; }  // nunca lo aceptará
+      break;
+    }
   }
 }
 
@@ -561,7 +573,9 @@ async function cargarAdmin() {
     if (!j.ok) {
       sessionStorage.removeItem("claveAdmin");
       $("entrada").style.display = "block"; $("tablero").style.display = "none";
-      $("avisoClave").textContent = j.error === "clave" ? "Clave incorrecta." : "No se pudo leer el registro.";
+      $("avisoClave").textContent = j.error === "clave" ? "Clave incorrecta."
+        : j.error === "bloqueado" ? "Demasiados intentos con la clave. Espera 15 minutos y vuelve a intentarlo."
+        : "No se pudo leer el registro.";
       return;
     }
     TODOS = j.reportes;
@@ -991,7 +1005,9 @@ async function subirCambios(k) {
     const resp = await fetch(URL_SALIDAS, { method: "POST", body: JSON.stringify({ accion: "guardarSalidas",
       semana: k, cambios: leerCambios()[k] || {}, clave: sessionStorage.getItem("claveAdmin") }) });
     const j = await resp.json();
-    avisoSalidas(j.ok ? "✓ Guardado: los hermanos ya lo ven en la app." : "No se pudo guardar para todos (" + (j.error || "error") + ").", j.ok ? "ok" : "espera");
+    avisoSalidas(j.ok ? "✓ Guardado: los hermanos ya lo ven en la app."
+      : j.error === "bloqueado" ? "La clave está bloqueada por muchos intentos. Espera 15 minutos."
+      : "No se pudo guardar para todos (" + (j.error || "error") + ").", j.ok ? "ok" : "espera");
   } catch (e) { avisoSalidas("Sin conexión: el cambio quedó solo en este celular. Vuelve a hacerlo con internet.", "espera"); }
 }
 const avisoSalidas = (t, cl) => { $("avisoSalidas").textContent = t; $("avisoSalidas").className = "aviso-guardar " + (cl || ""); };
