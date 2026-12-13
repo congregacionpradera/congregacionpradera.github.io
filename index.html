@@ -204,6 +204,11 @@
   .ed-dia input { flex:1; min-width:140px; padding:9px 10px; border:1px solid var(--borde); border-radius:8px; font-size:16px; }
   .ed-dia input.hora { flex:0 0 120px; min-width:0; }
   .ed-dia input.cambiado { border-color:#b8913a; background:#fffaf0; }
+  .btn-instalar { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; max-width:420px; margin:10px auto 0; padding:12px; border:2px solid var(--azul); border-radius:12px; background:#fff; color:var(--azul); font-size:1em; font-weight:700; cursor:pointer; }
+  .btn-instalar svg { width:20px; height:20px; }
+  #guiaInstalar { display:none; max-width:420px; margin:10px auto 0; background:#fff; border:1px solid var(--borde); border-radius:12px; padding:12px 14px; font-size:.95em; }
+  #guiaInstalar ol { margin:6px 0 0; padding-left:22px; }
+  #guiaInstalar li { margin:4px 0; }
   #salImagen { display:block; width:100%; border-radius:10px; border:1px solid var(--borde); margin:0 0 12px; }
 </style>
 </head>
@@ -238,6 +243,8 @@
 
   <div class="zona-admin">
     <button class="btn-admin" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Acceso solo administrador</button>
+    <button class="btn-instalar" id="btnInstalar" onclick="instalarApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Zm0 3v14h10V4H7Zm4 15v2h2v-2h-2Zm1-13 4 4h-3v4h-2v-4H8l4-4Z"/></svg>Instalar la app en mi celular</button>
+    <div id="guiaInstalar"></div>
   </div>
   <section id="salidas">
     <div class="barra">
@@ -1054,6 +1061,23 @@ window.addEventListener("beforeinstallprompt", e => {
   $("instalarTexto").textContent = "Instálala en tu celular como app.";
   $("instalarBtn").hidden = false;
 });
+// Botón fijo para instalar (debajo del administrador): no se va aunque cierren el aviso de arriba
+if (instalada) $("btnInstalar").style.display = "none";
+async function instalarApp() {
+  if (avisoInstalar) {
+    avisoInstalar.prompt();
+    const r = await avisoInstalar.userChoice; avisoInstalar = null;
+    if (r.outcome === "accepted") { $("btnInstalar").style.display = "none"; $("guiaInstalar").style.display = "none"; }
+    return;
+  }
+  const g = $("guiaInstalar");
+  if (g.style.display === "block") { g.style.display = "none"; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  g.innerHTML = ios
+    ? `<b>En iPhone (con Safari):</b><ol><li>Toca el botón <b>Compartir</b> (el cuadrito con la flecha hacia arriba).</li><li>Baja y toca <b>«Agregar a inicio»</b>.</li><li>Toca <b>Agregar</b>. La app queda en tu pantalla como las demás.</li></ol>`
+    : `<b>En Android (con Chrome):</b><ol><li>Toca los <b>tres puntos ⋮</b> arriba a la derecha.</li><li>Toca <b>«Agregar a la pantalla principal»</b> o <b>«Instalar app»</b>.</li><li>Toca <b>Instalar</b>. La app queda en tu pantalla como las demás.</li></ol>`;
+  g.style.display = "block";
+}
 $("instalarBtn").addEventListener("click", async () => {
   if (!avisoInstalar) return; avisoInstalar.prompt(); await avisoInstalar.userChoice; cerrarInstalar();
 });
