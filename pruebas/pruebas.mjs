@@ -1,0 +1,171 @@
+// Pruebas automáticas de la app de territorios.
+// Abren la app en un celular simulado, con un registro de Google de mentira, y revisan que todo funcione.
+// Uso: sirve la carpeta en http://localhost:8765 y corre:  node pruebas/pruebas.mjs
+import { createRequire } from "node:module";
+const { chromium, devices } = createRequire(import.meta.url)("playwright");
+import { readFileSync, existsSync } from "node:fs";
+
+const URL = process.env.URL_APP || "http://localhost:8765/";
+let fallas = 0, total = 0;
+const ok = (cond, nombre, detalle = "") => {
+  total++;
+  if (cond) console.log("  ✓ " + nombre);
+  else { fallas++; console.log("  ✗ " + nombre + (detalle ? "  →  " + detalle : "")); }
+};
+
+// Registro de Google simulado: guarda en memoria lo que la app le manda
+function registroFalso() {
+  const r = { reportes: [], salidas: {}, llamadas: [] };
+  r.manejar = async route => {
+    const d = JSON.parse(route.request().postData() || "{}");
+    r.llamadas.push(d.accion);
+    let o;
+    if (d.accion === "guardar") { r.reportes.push({ ...d.reporte, estado: "", recibido: Date.now() }); o = { ok: true }; }
+    else if (d.accion === "leer") o = d.clave === "buena" ? { ok: true, reportes: r.reportes } : { ok: false, error: "clave" };
+    else if (d.accion === "leerSalidas") o = { ok: true, cambios: r.salidas };
+    else if (d.accion === "guardarSalidas") {
+      if (d.clave !== "buena") o = { ok: false, error: "clave" };
+      else { if (Object.keys(d.cambios || {}).length) r.salidas[d.semana] = d.cambios; else delete r.salidas[d.semana]; o = { ok: true }; }
+    } else o = { ok: false, error: "accion" };
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(o) });
+  };
+  return r;
+}
+
+const navegador = await chromium.launch();
+async function celular(registro, extra = {}) {
+  const ctx = await navegador.newContext({ ...devices["iPhone 13"], serviceWorkers: "block", ...extra });
+  const p = await ctx.newPage();
+  p.errores = [];
+  p.on("pageerror", e => p.errores.push(e.message));
+  await p.route(/script\.google\.com/, registro.manejar);
+  await p.route(/^https?:\/\/(?!localhost|script\.google\.com)/, r => r.abort());
+  return p;
+}
+
+// ---------------------------------------------------------------
+console.log("\nArchivos");
+const sw = readFileSync("sw.js", "utf8");
+const archivos = [...sw.matchAll(/"((?:tarjetas\/)?[\w.-]+\.(?:html|webmanifest|png|webp|jpg))"/g)].map(m => m[1]);
+ok(archivos.length >= 36, "el modo sin internet guarda la página y las 31 tarjetas", archivos.length + " archivos");
+const faltan = archivos.filter(f => !existsSync(f));
+ok(!faltan.length, "todos los archivos del modo sin internet existen", faltan.join(", "));
+ok(/const VERSION = "pradera-v\d+"/.test(sw), "sw.js tiene número de versión");
+
+// ---------------------------------------------------------------
+console.log("\nInicio y tarjetas");
+{
+  const reg = registroFalso(), p = await celular(reg);
+  await p.goto(URL); await p.waitForTimeout(600);
+  ok(await p.isVisible("#inicio"), "el inicio se muestra");
+  await p.click("#verLista");
+  ok(await p.locator("#lista button").count() === 31, "la lista completa tiene 31 tarjetas");
+  await p.fill("#buscar", "27");
+  ok((await p.textContent("#lista")).includes("Ciudad Jardín"), "buscar «27» encuentra Ciudad Jardín");
+  await p.fill("#buscar", "floresta");
+  ok(await p.locator("#lista button").count() === 7, "buscar «floresta» (sin mayúscula) da las 6 de La Floresta y la 18 (Floresta II)");
+  await p.fill("#buscar", "jardin");
+  ok(await p.locator("#lista button").count() === 2, "buscar «jardin» sin tilde encuentra Ciudad Jardín");
+
+  await p.goto(URL + "#05"); await p.waitForTimeout(700);
+  ok((await p.textContent("#titulo")) === "Territorio 05", "el enlace #05 abre la tarjeta 05");
+  ok(await p.evaluate(() => document.getElementById("imagen").naturalWidth > 0), "el mapa de la tarjeta carga");
+  ok(await p.locator("#manzanas button").count() === 3, "la tarjeta 05 tiene las manzanas A, B y C");
+  ok(await p.isVisible("#btnInstalar") === false, "el enlace de instalar no sale fuera del inicio");
+  ok(!p.errores.length, "sin errores en el inicio ni en la tarjeta", p.errores.join(" | "));
+}
+
+// ---------------------------------------------------------------
+console.log("\nReportes");
+{
+  const reg = registroFalso(), p = await celular(reg);
+  p.on("dialog", d => d.accept());
+  await p.goto(URL + "#05"); await p.waitForTimeout(500);
+  await p.click('#manzanas button[data-l="A"]'); await p.click('#manzanas button[data-l="C"]');
+  ok((await p.textContent("#vista")).includes("manzanas A y C"), "el texto del reporte dice «manzanas A y C»");
+  await p.fill("#capitan", "Hermano de Prueba"); await p.selectOption("#grupo", "Grupo 2");
+  await p.click(".guardar"); await p.waitForTimeout(500);
+  const r = reg.reportes[0] || {};
+  ok(r.tarjeta === 5 && r.manzanas === "A,C" && r.capitan === "Hermano de Prueba" && r.grupo === "Grupo 2",
+     "el reporte llega al registro con tarjeta, manzanas, nombre y grupo", JSON.stringify(r));
+  ok((await p.textContent("#avisoGuardar")).includes("guardado"), "el capitán ve «Reporte guardado»");
+  await p.reload(); await p.waitForTimeout(400);
+  ok(await p.inputValue("#capitan") === "Hermano de Prueba", "el celular recuerda el nombre del capitán");
+
+  // Sin internet: queda pendiente y se envía solo al volver la señal
+  const reg2 = registroFalso(), q = await celular(reg2);
+  q.on("dialog", d => d.accept());
+  await q.goto(URL + "#12"); await q.waitForTimeout(500);
+  await q.unroute(/script\.google\.com/); await q.route(/script\.google\.com/, rt => rt.abort());
+  await q.click('#manzanas button[data-l="B"]'); await q.fill("#capitan", "Sin Señal"); await q.selectOption("#grupo", "Grupo 1");
+  await q.click(".guardar"); await q.waitForTimeout(500);
+  ok((await q.evaluate(() => JSON.parse(localStorage.getItem("reportesPendientes") || "[]").length)) === 1,
+     "sin internet, el reporte queda guardado en el celular");
+  await q.unroute(/script\.google\.com/); await q.route(/script\.google\.com/, reg2.manejar);
+  await q.evaluate(() => enviarPendientes()); await q.waitForTimeout(500);
+  ok(reg2.reportes.length === 1 && reg2.reportes[0].tarjeta === 12, "al volver la señal, el reporte pendiente se envía solo");
+  ok(!p.errores.length && !q.errores.length, "sin errores al reportar", [...p.errores, ...q.errores].join(" | "));
+}
+
+// ---------------------------------------------------------------
+console.log("\nSalidas al servicio");
+{
+  const reg = registroFalso(), p = await celular(reg);
+  await p.goto(URL); await p.waitForTimeout(500);
+  await p.click(".ver-salidas"); await p.waitForTimeout(500);
+  ok(await p.locator("#salProg .prog-dia").count() === 7, "la hoja de la semana tiene los 7 días");
+  const calc = await p.evaluate(() => {
+    const f = k => deClave(k);
+    const res = {
+      t1: tarjetaDel(f("2027-01-01")), t31: tarjetaDel(f("2027-01-31")), t32: tarjetaDel(f("2027-02-01")),
+      festivos2027: [...festivosDe(2027)].sort().join(" "),
+      festivoHora: programa(lunesDe(f("2027-01-11")))[0].hora,
+    };
+    // Rotación del fin de semana: 60 semanas
+    const turnos = [];
+    for (let w = 0; w < 60; w++) { const l = conDias(deClave(SEMANA_CERO), 7 * w); turnos.push(encargadoFinde(l, true), encargadoFinde(l, false)); }
+    const n = ENCARGADOS_FINDE.length;
+    res.vueltaCompleta = [0, 1, 2].every(v => new Set(turnos.slice(v * n, v * n + n)).size === n);
+    res.sinSeguidos = turnos.every((x, i) => i === 0 || x !== turnos[i - 1]);
+    res.textoSemana = textoSemana(f("2026-12-28"));
+    return res;
+  });
+  ok(calc.t1 === 1 && calc.t31 === 31 && calc.t32 === 1, "1 de enero → tarjeta 1, 31 → 31, 1 de febrero → vuelve a la 1", JSON.stringify(calc));
+  ok(calc.festivos2027 === "2027-01-01 2027-01-11 2027-03-22 2027-03-25 2027-03-26 2027-05-01 2027-05-10 2027-05-31 2027-06-07 2027-07-05 2027-07-20 2027-08-07 2027-08-16 2027-10-18 2027-11-01 2027-11-15 2027-12-08 2027-12-25",
+     "festivos de Colombia 2027 correctos", calc.festivos2027);
+  ok(calc.festivoHora === "9:30 a. m.", "un lunes festivo, la salida de la mañana pasa a 9:30 a. m.", calc.festivoHora);
+  ok(calc.vueltaCompleta, "en cada vuelta salen los 28 hermanos sin repetir");
+  ok(calc.sinSeguidos, "nadie saca el grupo dos días seguidos (sábado-domingo ni domingo-sábado)");
+  ok(calc.textoSemana === "Semana del 28 de diciembre de 2026 al 3 de enero de 2027", "semana que cruza el año bien escrita", calc.textoSemana);
+  await p.click("#salProg .pill >> nth=0"); await p.waitForTimeout(400);
+  ok(await p.isVisible("#visor"), "tocar «Hoy: tarjeta» abre esa tarjeta");
+  ok(!p.errores.length, "sin errores en las salidas", p.errores.join(" | "));
+}
+
+// ---------------------------------------------------------------
+console.log("\nAdministrador");
+{
+  const reg = registroFalso(), admin = await celular(reg);
+  await admin.goto(URL + "#admin"); await admin.waitForTimeout(400);
+  await admin.fill("#clave", "mala"); await admin.click("#entrada .guardar"); await admin.waitForTimeout(400);
+  ok((await admin.textContent("#avisoClave")).includes("incorrecta"), "con clave mala dice «Clave incorrecta»");
+  ok(!(await admin.isVisible("#tablero")), "con clave mala no se ve el tablero");
+  await admin.fill("#clave", "buena"); await admin.click("#entrada .guardar"); await admin.waitForTimeout(700);
+  ok(await admin.isVisible("#tablero"), "con la clave buena se ve el tablero");
+  ok(await admin.evaluate(() => document.getElementById("salImagen").naturalWidth === 1080), "la imagen de la hoja de salidas se genera");
+  ok((await admin.evaluate(() => textoWhatsApp(semanaAdmin))).startsWith("*Programa de predicación*"), "el texto para WhatsApp se genera");
+
+  // Cambio del administrador → lo ve un hermano en otro celular
+  await admin.evaluate(() => { semanaAdmin = lunesDe(hoy()); cambiarSalida(1, "lugar", "Salón de Prueba"); }); await admin.waitForTimeout(500);
+  ok((await admin.textContent("#avisoSalidas")).includes("Guardado"), "el cambio del administrador se guarda para todos");
+  const hermano = await celular(reg);
+  await hermano.goto(URL + "#salidas"); await hermano.waitForTimeout(800);
+  ok((await hermano.textContent("#salProg")).includes("Salón de Prueba"), "otro celular ve el cambio en «Salidas de esta semana»");
+  await admin.evaluate(() => restablecerSemana()); await admin.waitForTimeout(400);
+  ok(!Object.keys(reg.salidas).length, "«Quitar mis cambios» los borra también del registro");
+  ok(!admin.errores.length && !hermano.errores.length, "sin errores en el administrador", [...admin.errores, ...hermano.errores].join(" | "));
+}
+
+await navegador.close();
+console.log(`\n${total - fallas} de ${total} pruebas bien${fallas ? ` · ${fallas} FALLARON` : " · todo en orden"}\n`);
+process.exit(fallas ? 1 : 0);

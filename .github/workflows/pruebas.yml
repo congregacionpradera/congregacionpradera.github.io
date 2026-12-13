@@ -1,0 +1,28 @@
+# Corre las pruebas automáticas cada vez que se sube un cambio.
+# Si alguna falla, GitHub marca el cambio con una ✗ roja y avisa.
+name: Pruebas de la app
+on:
+  push:
+    branches: [main, propuesta]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar el navegador de pruebas
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Abrir la app y correr las pruebas
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          node pruebas/pruebas.mjs
