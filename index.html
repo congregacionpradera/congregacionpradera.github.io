@@ -24,7 +24,7 @@
 <style>
   :root {
     --azul:#1f3b4d;        /* encabezado: azul pizarra */
-    --acento:#2a6f85;      /* botones y números */
+    --acento:#1f7a93;      /* botones y números */
     --acento-claro:#e6f0f3;
     --texto:#1f2a30; --gris:#5b6770; --borde:#d9e2e6;
     --serif: Georgia, "Times New Roman", serif;
@@ -46,10 +46,10 @@
   #inicio #buscar { background:rgba(255,255,255,.75); }
 
   /* Encabezado */
-  header { background:var(--azul); color:#fff; padding:22px 16px 20px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.18); }
-  header h1 { font-family:var(--serif); font-weight:700; font-size:1.7em; letter-spacing:.5px; margin:0 0 8px; }
-  header p { margin:6px auto; max-width:640px; font-size:1em; opacity:.95; }
-  .recordatorio { max-width:640px; margin:12px auto 0; background:rgba(255,255,255,.1); border-left:4px solid #d9b45a; border-radius:8px; padding:10px 14px; text-align:left; font-size:.95em; }
+  header { background:linear-gradient(135deg, #1f3b4d 0%, #1b5468 100%); color:#fff; padding:14px 16px 12px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.18); border-bottom:3px solid #d9b45a; }
+  header h1 { font-family:var(--serif); font-weight:700; font-size:1.45em; letter-spacing:.5px; margin:0 0 4px; }
+  header p { margin:4px auto; max-width:640px; font-size:.9em; opacity:.95; }
+  .recordatorio { max-width:640px; margin:8px auto 0; background:rgba(255,255,255,.1); border-left:3px solid #d9b45a; border-radius:6px; padding:5px 10px; text-align:left; font-size:.78em; line-height:1.35; }
   .recordatorio b { color:#f1d48a; letter-spacing:.5px; }
 
   main { max-width:900px; margin:0 auto; padding:16px; }
@@ -60,18 +60,19 @@
   .texto-biblico cite { display:block; font-style:normal; color:var(--gris); font-size:.85em; margin-top:4px; }
 
   .estado { text-align:center; font-size:.85em; margin:0 auto 12px; min-height:1.2em; }
+  .estado:empty { display:none; }
   .estado:not(:empty) { background:rgba(255,255,255,.9); color:var(--acento); font-weight:600; border-radius:10px; padding:4px 10px; display:table; }
 
   /* Instalar */
-  #instalar { display:none; align-items:center; gap:10px; background:#fff; border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:0 0 14px; font-size:.92em; }
+  #instalar { display:none; opacity:.9; align-items:center; gap:10px; background:#fff; border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:0 0 14px; font-size:.92em; }
   #instalar span { flex:1; }
   #instalar button { border:none; background:var(--acento); color:#fff; border-radius:8px; padding:8px 12px; font-size:.95em; cursor:pointer; }
   #instalar .cerrar { background:none; color:var(--gris); padding:4px 8px; font-size:1.2em; }
 
   /* Búsqueda */
-  .invita { text-align:center; margin:0 0 14px; background:rgba(255,255,255,.92); border-radius:14px; padding:12px 10px; }
-  .invita h2 { font-family:var(--serif); color:var(--azul); font-size:1.35em; margin:0; }
-  .invita p { margin:4px 0 0; color:var(--gris); }
+  .invita { text-align:center; margin:0 0 10px; background:rgba(255,255,255,.92); border-radius:12px; padding:6px 10px; }
+  .invita h2 { font-family:var(--serif); color:var(--azul); font-size:1.1em; margin:0; }
+  .invita p { margin:2px 0 0; color:var(--gris); font-size:.85em; }
   #buscar { width:100%; padding:14px 16px; font-size:1.05em; border:2px solid var(--borde); border-radius:12px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,.06); }
   #buscar:focus { border-color:var(--acento); }
   .lista { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
@@ -1060,6 +1061,11 @@ window.addEventListener("beforeinstallprompt", e => {
   $("instalarTexto").textContent = "Instálala en tu celular como app.";
   $("instalarBtn").hidden = false;
 });
+// Apenas la instalan, se quitan el aviso de arriba y el enlace de abajo
+window.addEventListener("appinstalled", () => {
+  $("instalar").style.display = "none"; $("btnInstalar").style.display = "none"; $("guiaInstalar").style.display = "none";
+  localStorage.setItem("sinAvisoInstalar", "1");
+});
 // Botón fijo para instalar (debajo del administrador): no se va aunque cierren el aviso de arriba
 if (instalada) $("btnInstalar").style.display = "none";
 async function instalarApp() {
@@ -1093,8 +1099,6 @@ if ("serviceWorker" in navigator) {
     // Al volver a la app (estaba en segundo plano), revisa si hay versión nueva
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
     return navigator.serviceWorker.ready;
-  }).then(() => {
-    $("estado").textContent = "✓ Lista para usar sin internet";
   }).catch(() => {});
 }
 </script>
