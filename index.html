@@ -565,6 +565,7 @@ async function cargarAdmin() {
     const sel = $("filtroGrupo"), antes = sel.value;
     sel.innerHTML = `<option value="">Todos los grupos</option>` + grupos.map(g => `<option>${esc(g)}</option>`).join("");
     sel.value = antes;
+    await traerCambiosHoja();
     pintarSalidasAdmin();
     pintarAdmin();
   } catch (e) {
@@ -798,6 +799,18 @@ function encargadoFinde(lunes, sabado) {
 // Cambios hechos por el administrador: { "2026-12-14": { "3": { lugar:"…" } } }
 const leerCambios = () => { try { return JSON.parse(localStorage.getItem("salidasCambios") || "{}"); } catch (e) { return {}; } };
 const fijarCambios = c => localStorage.setItem("salidasCambios", JSON.stringify(c));
+// true cuando el registro de Google ya tiene el código de las salidas: así los cambios del
+// administrador los ven todos los hermanos. En false, los cambios solo quedan en su celular.
+const SALIDAS_EN_HOJA = false;
+async function traerCambiosHoja() {
+  if (!SALIDAS_EN_HOJA || !URL_REGISTRO) return false;
+  try {
+    const resp = await fetch(URL_REGISTRO, { method: "POST", body: JSON.stringify({ accion: "leerSalidas" }) });
+    const j = await resp.json();
+    if (!j.ok || typeof j.cambios !== "object" || !j.cambios) return false;
+    fijarCambios(j.cambios); return true;
+  } catch (e) { return false; }   // sin internet: se usa lo último guardado en el celular
+}
 function programa(lunes) {
   const cambios = leerCambios()[clave(lunes)] || {};
   return SALIDAS.map((s, i) => {
@@ -859,6 +872,7 @@ function abrirSalidas(empujar = true) {
   ["inicio", "visor", "admin"].forEach(id => $(id).style.display = "none");
   $("salidas").style.display = "block";
   $("salProg").innerHTML = htmlPrograma(lunesDe(hoy()), true);
+  traerCambiosHoja().then(ok => { if (ok && $("salidas").style.display === "block") $("salProg").innerHTML = htmlPrograma(lunesDe(hoy()), true); });
   if (empujar) history.pushState({ salidas: 1 }, "", "#salidas");
   window.scrollTo(0, 0);
 }
@@ -957,10 +971,18 @@ function cambiarSalida(i, campo, valor) {
   if (!valor || valor === d.base[campo]) delete dia[campo]; else dia[campo] = valor;
   if (!Object.keys(dia).length) delete c[k][i];
   if (!Object.keys(c[k]).length) delete c[k];
-  fijarCambios(c); pintarSalidasAdmin();
+  fijarCambios(c); pintarSalidasAdmin(); subirCambios(k);
 }
 function restablecerSemana() {
-  const c = leerCambios(); delete c[clave(semanaAdmin)]; fijarCambios(c); pintarSalidasAdmin();
+  const c = leerCambios(), k = clave(semanaAdmin); delete c[k]; fijarCambios(c); pintarSalidasAdmin(); subirCambios(k);
+}
+async function subirCambios(k) {
+  if (!SALIDAS_EN_HOJA) { avisoSalidas("Cambio guardado en este celular y en la imagen.", "ok"); return; }
+  avisoSalidas("Guardando el cambio para todos…", "espera");
+  try {
+    const j = await enviarAdmin({ accion: "guardarSalidas", semana: k, cambios: leerCambios()[k] || {} });
+    avisoSalidas(j.ok ? "✓ Guardado: los hermanos ya lo ven en la app." : "No se pudo guardar para todos (" + (j.error || "error") + ").", j.ok ? "ok" : "espera");
+  } catch (e) { avisoSalidas("Sin conexión: el cambio quedó solo en este celular. Vuelve a hacerlo con internet.", "espera"); }
 }
 const avisoSalidas = (t, cl) => { $("avisoSalidas").textContent = t; $("avisoSalidas").className = "aviso-guardar " + (cl || ""); };
 async function compartirSalidas() {
