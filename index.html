@@ -158,6 +158,53 @@
   #admin { font-size:1.12em; }
   #admin .gris { font-size:.95em; color:#46525a; }
   #clave { width:100%; text-align:center; font-size:2em; letter-spacing:.2em; padding:10px; border:2px solid var(--acento); border-radius:12px; }
+
+  /* ===== Salidas al servicio ===== */
+  #salidas { display:none; }
+  .ver-salidas { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:12px; border:none; border-radius:12px; background:#8a6a2a; color:#fff; font-size:1em; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  .ver-salidas svg { width:20px; height:20px; }
+  .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f6f1e6; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
+  .prog-cab { text-align:center; padding:20px 14px 92px; background-size:100% 100%; background-repeat:no-repeat; }
+  .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#3a4656; }
+  .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
+  .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
+  .prog-dias { padding:12px 12px 4px; display:grid; gap:10px; }
+  .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fffdf7; border:1px solid #ece3cc; border-radius:12px; padding:12px; gap:10px; }
+  .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #f1e2b5; }
+  .prog-dia .d { border-right:1.5px solid #e6d3a3; padding-right:8px; }
+  .prog-dia .d b { display:block; font-family:var(--serif); font-size:1.15em; }
+  .prog-dia .d span { color:#6b6252; font-size:.88em; }
+  .prog-dia .d i { display:inline-block; margin-top:4px; font-style:normal; font-size:.72em; font-weight:700; color:var(--tierra); background:#fbe9d6; border-radius:999px; padding:1px 7px; }
+  .prog-dia .d em { display:inline-block; margin-top:4px; font-style:normal; font-size:.72em; font-weight:700; color:#fff; background:var(--oro); border-radius:999px; padding:1px 7px; }
+  .prog-dia .c { display:grid; gap:3px; }
+  .prog-dia .l1 { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .prog-dia .hora { font-family:var(--serif); font-weight:700; font-size:1.1em; }
+  .pill { font-family:var(--serif); font-weight:700; font-size:.92em; background:#f1e2b5; color:#3a2a05; border:none; border-radius:999px; padding:3px 11px; cursor:pointer; }
+  .prog-dia .lugar { font-family:var(--serif); font-weight:700; color:var(--tierra); }
+  .prog-dia .enc { font-family:var(--serif); color:#2c3440; font-size:.95em; }
+  .prog-dia .enc span { color:#6b6252; font-size:.9em; }
+  .prog-pie { text-align:center; padding:10px 16px 18px; font-family:var(--serif); }
+  .prog-pie p { margin:4px 0; color:#4a4436; font-size:.9em; }
+  .prog-pie q { display:block; font-style:italic; font-size:1.1em; margin:10px 0 4px; quotes:"“" "”"; }
+  .prog-pie q + span { color:#6b6252; font-size:.85em; }
+  .prog-pie .cong { letter-spacing:.28em; color:var(--oro); font-size:.78em; margin-top:10px; }
+  @media (min-width:640px) {
+    .prog-dia { grid-template-columns:120px minmax(0,1fr); }
+    .prog-dia .c { grid-template-columns:auto auto minmax(0,1fr) minmax(0,.9fr); align-items:center; gap:14px; }
+    .prog-dia .l1 { display:contents; }
+  }
+  /* Editor de salidas (administrador) */
+  .semana-nav { display:flex; align-items:center; gap:8px; margin:0 0 12px; }
+  .semana-nav b { flex:1; text-align:center; font-family:var(--serif); color:var(--azul); }
+  .semana-nav button { width:44px; height:40px; border:none; border-radius:10px; background:var(--acento); color:#fff; font-size:1em; cursor:pointer; }
+  .ed-dia { border-top:1px solid #eef2f4; padding:10px 0; }
+  .ed-dia h4 { margin:0 0 6px; font-family:var(--serif); color:var(--azul); font-size:1em; }
+  .ed-dia h4 span { font-family:system-ui, sans-serif; font-weight:600; color:var(--gris); font-size:.85em; }
+  .ed-dia .fila { margin:0 0 6px; }
+  .ed-dia input { flex:1; min-width:140px; padding:9px 10px; border:1px solid var(--borde); border-radius:8px; font-size:16px; }
+  .ed-dia input.hora { flex:0 0 120px; min-width:0; }
+  .ed-dia input.cambiado { border-color:#b8913a; background:#fffaf0; }
+  #salImagen { display:block; width:100%; border-radius:10px; border:1px solid var(--borde); margin:0 0 12px; }
 </style>
 </head>
 <body>
@@ -185,11 +232,20 @@
     </div>
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 27 o Ciudad Jardín">
     <button class="ver-lista" id="verLista" onclick="alternarLista()">☰ Ver lista completa</button>
+    <button class="ver-salidas" onclick="abrirSalidas()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM5 8h14V6H5v2Zm2 4h4v4H7v-4Z"/></svg>Salidas de esta semana</button>
     <ul class="lista" id="lista"></ul>
   </section>
+
   <div class="zona-admin">
     <button class="btn-admin" onclick="abrirAdmin()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm5.6-4A6 6 0 1 0 12.6 14H16v3h3v-3h2v-4h-8.4Z"/></svg>Acceso solo administrador</button>
   </div>
+  <section id="salidas">
+    <div class="barra">
+      <button class="sec" onclick="volver()">‹ Volver</button>
+    </div>
+    <div id="salProg"></div>
+    <p class="ayuda">Toca «Hoy: tarjeta» para abrir el mapa de esa salida.</p>
+  </section>
 
   <section id="visor">
     <div class="barra">
@@ -247,6 +303,25 @@
     </div>
 
     <div id="tablero" style="display:none">
+      <div class="panel" id="panelSalidas">
+        <h3>Salidas al servicio</h3>
+        <p class="sub">La hoja de cada semana se arma sola. Cambia lo que haga falta y compártela por WhatsApp.</p>
+        <div class="semana-nav">
+          <button onclick="moverSemana(-1)" aria-label="Semana anterior">◀</button>
+          <b id="salSemana"></b>
+          <button onclick="moverSemana(1)" aria-label="Semana siguiente">▶</button>
+        </div>
+        <img id="salImagen" alt="Hoja de salidas de la semana">
+        <div class="btns">
+          <button class="prim" onclick="compartirSalidas()">Compartir imagen</button>
+          <button onclick="copiarSalidas()">Copiar como texto</button>
+        </div>
+        <p class="aviso-guardar" id="avisoSalidas"></p>
+        <div id="salEditor"></div>
+        <div class="btns">
+          <button onclick="restablecerSemana()">Quitar mis cambios de esta semana</button>
+        </div>
+      </div>
       <div class="btns">
         <button class="prim" onclick="cargarAdmin()">Actualizar</button>
         <a id="abrirHoja" target="_blank" rel="noopener">Abrir hoja de Google</a>
@@ -357,7 +432,7 @@ function pintarLista(filtro = "") {
 function abrir(n, empujar = true) {
   const t = TARJETAS.find(x => x.n === n); if (!t) return;
   actual = n; marcadas = new Set();
-  $("inicio").style.display = "none"; $("visor").style.display = "block";
+  $("inicio").style.display = "none"; $("salidas").style.display = "none"; $("visor").style.display = "block";
   $("titulo").textContent = `Territorio ${dos(n)}`;
   $("barrio").textContent = t.b;
   $("marco").classList.remove("zoom");
@@ -447,7 +522,7 @@ function copiar() {
 }
 function mover(d) { if (actual) abrir(actual + d); }
 function volver() { history.length > 1 && location.hash ? history.back() : mostrarInicio(); }
-function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("admin").style.display = "none"; $("inicio").style.display = "block"; setTimeout(ajustarEscena, 50); }
+function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("admin").style.display = "none"; $("salidas").style.display = "none"; $("inicio").style.display = "block"; setTimeout(ajustarEscena, 50); }
 
 // ===== Administrador =====
 let REPORTES = [], TODOS = [], editando = null;
@@ -457,7 +532,7 @@ const diasDesde = f => Math.floor((Date.now() - new Date(f + "T12:00")) / 864e5)
 
 function abrirAdmin(empujar = true) {
   actual = null;
-  $("inicio").style.display = "none"; $("visor").style.display = "none"; $("admin").style.display = "block";
+  $("inicio").style.display = "none"; $("visor").style.display = "none"; $("salidas").style.display = "none"; $("admin").style.display = "block";
   if (empujar) history.pushState({ admin: 1 }, "", "#admin");
   window.scrollTo(0, 0);
   if (sessionStorage.getItem("claveAdmin")) cargarAdmin();
@@ -490,6 +565,7 @@ async function cargarAdmin() {
     const sel = $("filtroGrupo"), antes = sel.value;
     sel.innerHTML = `<option value="">Todos los grupos</option>` + grupos.map(g => `<option>${esc(g)}</option>`).join("");
     sel.value = antes;
+    pintarSalidasAdmin();
     pintarAdmin();
   } catch (e) {
     $("avisoClave").textContent = "Sin conexión. Intenta de nuevo con internet.";
@@ -641,12 +717,276 @@ function descargarCSV() {
   a.download = `reportes-territorio-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
 }
 
+// ===== Salidas al servicio =====
+// Salida de cada día (lunes a domingo). enc: null = lo saca un hermano de la lista del fin de semana.
+const SALIDAS = [
+  { dia:"Lunes",     hora:"9:15 a. m.", lugar:"Casa de Benjamín Mejía", enc:"Javier Marín" },
+  { dia:"Martes",    hora:"2:30 p. m.", lugar:"Familia Ocampo",         enc:"Luis Castrillón" },
+  { dia:"Miércoles", hora:"9:15 a. m.", lugar:"Familia Castrillón",     enc:"Daniel Henao" },
+  { dia:"Jueves",    hora:"9:15 a. m.", lugar:"Familia Pineda",         enc:"Jorge Betancourt" },
+  { dia:"Viernes",   hora:"2:30 p. m.", lugar:"Casa de Elsy Marín",     enc:"Enrique Pineda" },
+  { dia:"Sábado",    hora:"9:30 a. m.", lugar:"Familia Henao",          enc:null },
+  { dia:"Domingo",   hora:"9:30 a. m.", lugar:"Familia Jaime Gómez",    enc:null },
+];
+// Hermanos que sacan el grupo el sábado y el domingo. Salen en orden mezclado (siempre el mismo en
+// todos los celulares) y nadie repite hasta que pase toda la lista; luego se mezcla otra vez.
+const ENCARGADOS_FINDE = [
+  // Ancianos
+  "Enrique Pineda", "Darío Chalarca", "Diego Orozco", "Hernán Londoño", "Juan David Bunk", "Uwe Bunk",
+  "José Daniel Henao", "Jaime Gómez",
+  // Siervos ministeriales
+  "Jorge Gómez", "Genderson Ocampo", "Carlos Mario Buitrago", "Benjamín Arango", "Jhon Eider Montoya Jiménez",
+  "Luis Castrillón",
+  // Varones
+  "Juan Manuel Henao", "Jorge Iván Betancourth", "Jhojan Felipe Duque", "Hayderson Espejo", "Orlando Franco",
+  "Jhonatan Jehu Infante", "Nelson Javier Jiménez", "Juan Pablo Londoño", "Alirio Morales", "Víctor Morales",
+  "César Augusto Murillo", "Ricardo Andrés Salgado", "Víctor Sánchez", "José Jairo Solís",
+];
+const SEMANA_CERO = "2026-12-14";   // primera semana de la rotación (lunes)
+const HORA_FESTIVO = "9:30 a. m.";  // si el día es festivo, la salida de la mañana es a esta hora
+const CONGREGACION = "Congregación La Pradera";
+const NOTAS = ["Nota: si el día es festivo, la salida de la mañana será a las 9:30 a. m.",
+               "Algunas cosas pueden estar sujetas a cambio, por favor estar atentos."];
+const TEXTO_SALIDAS = ["¡Aquí estoy yo! ¡Envíame a mí!", "Isaías 6:8"];
+
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const conDias = (f, n) => { const d = new Date(f); d.setDate(d.getDate() + n); return d; };
+const clave = f => `${f.getFullYear()}-${dos(f.getMonth() + 1)}-${dos(f.getDate())}`;
+const deClave = k => new Date(k + "T12:00");
+const hoy = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
+const lunesDe = f => conDias(f, -((f.getDay() + 6) % 7));
+
+// Festivos de Colombia (fijos, los que pasan al lunes y los que dependen de la Semana Santa)
+const FESTIVOS = {};
+function festivosDe(y) {
+  if (FESTIVOS[y]) return FESTIVOS[y];
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, g = Math.floor((8 * b + 13) / 25),
+        h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7,
+        m = Math.floor((a + 11 * h + 19 * l) / 433), mes = Math.floor((h + l - 7 * m + 90) / 25), dia = (h + l - 7 * m + 33 * mes + 19) % 32;
+  const pascua = new Date(y, mes - 1, dia, 12);
+  const alLunes = f => conDias(f, (8 - f.getDay()) % 7);
+  const f = (mm, dd) => new Date(y, mm - 1, dd, 12);
+  const lista = [f(1,1), f(5,1), f(7,20), f(8,7), f(12,8), f(12,25),
+    ...[[1,6],[3,19],[6,29],[8,15],[10,12],[11,1],[11,11]].map(([mm, dd]) => alLunes(f(mm, dd))),
+    conDias(pascua, -3), conDias(pascua, -2), conDias(pascua, 43), conDias(pascua, 64), conDias(pascua, 71)];
+  return FESTIVOS[y] = new Set(lista.map(clave));
+}
+const esFestivo = f => festivosDe(f.getFullYear()).has(clave(f));
+// Tarjeta del día: el 1 de enero la 1, el 2 de enero la 2… y después de la última vuelve a empezar.
+function tarjetaDel(f) {
+  const dia = Math.round((f - new Date(f.getFullYear(), 0, 1, 12)) / 864e5);
+  return dia % TARJETAS.length + 1;
+}
+// Vuelta número v de la lista: mezcla fija (la misma en todos los celulares). El primero de una
+// vuelta nunca es el último de la anterior, para que nadie saque domingo y sábado seguidos.
+const VUELTAS = {};
+function vuelta(v) {
+  if (VUELTAS[v]) return VUELTAS[v];
+  const l = [...ENCARGADOS_FINDE];
+  let s = 1000 + v * 7919; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  for (let k = l.length - 1; k > 0; k--) { const j = Math.floor(azar() * (k + 1)); [l[k], l[j]] = [l[j], l[k]]; }
+  if (v > 0 && l.length > 1) { const ant = vuelta(v - 1); if (l[0] === ant[ant.length - 1]) [l[0], l[1]] = [l[1], l[0]]; }
+  return VUELTAS[v] = l;
+}
+function encargadoFinde(lunes, sabado) {
+  if (!ENCARGADOS_FINDE.length) return "Por asignar";
+  const semanas = Math.round((lunes - deClave(SEMANA_CERO)) / (7 * 864e5));
+  if (semanas < 0) return "Por asignar";
+  const n = ENCARGADOS_FINDE.length, puesto = semanas * 2 + (sabado ? 0 : 1);
+  return vuelta(Math.floor(puesto / n))[puesto % n];
+}
+// Cambios hechos por el administrador: { "2026-12-14": { "3": { lugar:"…" } } }
+const leerCambios = () => { try { return JSON.parse(localStorage.getItem("salidasCambios") || "{}"); } catch (e) { return {}; } };
+const fijarCambios = c => localStorage.setItem("salidasCambios", JSON.stringify(c));
+function programa(lunes) {
+  const cambios = leerCambios()[clave(lunes)] || {};
+  return SALIDAS.map((s, i) => {
+    const f = conDias(lunes, i), festivo = esFestivo(f);
+    const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: s.lugar,
+                   enc: s.enc || encargadoFinde(lunes, i === 5) };
+    return { i, f, dia: s.dia, festivo, tarjeta: tarjetaDel(f), base, ...base, ...(cambios[i] || {}) };
+  });
+}
+function textoSemana(lunes) {
+  const dom = conDias(lunes, 6), y1 = lunes.getFullYear(), y2 = dom.getFullYear();
+  if (lunes.getMonth() === dom.getMonth()) return `Semana del ${lunes.getDate()} al ${dom.getDate()} de ${MESES[dom.getMonth()]} de ${y2}`;
+  return `Semana del ${lunes.getDate()} de ${MESES[lunes.getMonth()]}${y1 !== y2 ? " de " + y1 : ""} al ${dom.getDate()} de ${MESES[dom.getMonth()]} de ${y2}`;
+}
+const diaCorto = f => `${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}`;
+
+// El trigal del encabezado (el mismo dibujo en la app y en la imagen)
+function dibujarTrigal(ctx, W, H, top) {
+  const cielo = ctx.createLinearGradient(0, 0, 0, H);
+  cielo.addColorStop(0, "#cfdde3"); cielo.addColorStop(.55, "#efe6c8"); cielo.addColorStop(1, "#e9d9a6");
+  ctx.fillStyle = cielo; ctx.fillRect(0, 0, W, H);
+  let s = 7; const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const loma = (y0, amp, color) => {
+    ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, y0);
+    ctx.bezierCurveTo(W * .3, y0 - amp, W * .55, y0 + amp, W, y0 - amp * .6); ctx.lineTo(W, H); ctx.fill();
+  };
+  loma(top + (H - top) * .35, (H - top) * .25, "#e8d29a"); loma(top + (H - top) * .6, (H - top) * .2, "#dcc07c");
+  const n = Math.round(W / 15), alto = H - top;
+  for (let k = 0; k < n; k++) {
+    const x = (k + .5) * W / n + (azar() - .5) * 8, h = alto * (.45 + azar() * .45), y = H - h;
+    const col = ["#c99a3a", "#a8782a", "#ddb85e", "#b98a33"][Math.floor(azar() * 4)];
+    ctx.strokeStyle = "#b8913a"; ctx.lineWidth = Math.max(1.5, W / 700); ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x, y + h * .12); ctx.stroke();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y + h * .1, W / 330, h * .13, 0, 0, 7); ctx.fill();
+  }
+}
+let fondoTrigal = "";
+function trigalCSS() {
+  if (fondoTrigal) return fondoTrigal;
+  const c = document.createElement("canvas"); c.width = 900; c.height = 300;
+  dibujarTrigal(c.getContext("2d"), 900, 300, 190);
+  return fondoTrigal = c.toDataURL("image/jpeg", .85);
+}
+
+// Hoja en la app (la ven todos los hermanos)
+function htmlPrograma(lunes, conBotones) {
+  const hoyK = clave(hoy());
+  return `<div class="prog"><div class="prog-cab" style="background-image:url(${trigalCSS()})">
+    <small>SALIDAS DE APOYO AL SERVICIO</small><h2>Programa de predicación</h2><p>${textoSemana(lunes)}</p></div>
+    <div class="prog-dias">${programa(lunes).map(d => `<div class="prog-dia${clave(d.f) === hoyK ? " hoy" : ""}">
+      <div class="d"><b>${d.dia}</b><span>${diaCorto(d.f)}</span>${clave(d.f) === hoyK ? "<br><em>Hoy</em>" : ""}${d.festivo ? "<br><i>Festivo</i>" : ""}</div>
+      <div class="c"><div class="l1"><button class="pill" ${conBotones ? `onclick="abrir(${d.tarjeta})"` : "disabled"}>Hoy: tarjeta ${d.tarjeta}</button>
+        <span class="hora">${esc(d.hora)}</span></div>
+        <span class="lugar">${esc(d.lugar)}</span><span class="enc"><span>Encargado:</span> ${esc(d.enc)}</span></div></div>`).join("")}</div>
+    <div class="prog-pie">${NOTAS.map(n => `<p>${n}</p>`).join("")}<q>${TEXTO_SALIDAS[0]}</q><span>${TEXTO_SALIDAS[1]}</span>
+      <div class="cong">${CONGREGACION.toUpperCase()}</div></div></div>`;
+}
+function abrirSalidas(empujar = true) {
+  actual = null;
+  ["inicio", "visor", "admin"].forEach(id => $(id).style.display = "none");
+  $("salidas").style.display = "block";
+  $("salProg").innerHTML = htmlPrograma(lunesDe(hoy()), true);
+  if (empujar) history.pushState({ salidas: 1 }, "", "#salidas");
+  window.scrollTo(0, 0);
+}
+
+// Imagen para WhatsApp
+function partirTexto(ctx, texto, ancho) {
+  const lineas = []; let l = "";
+  for (const p of String(texto).split(" ")) {
+    const t = l ? l + " " + p : p;
+    if (ctx.measureText(t).width > ancho && l) { lineas.push(l); l = p; } else l = t;
+  }
+  if (l) lineas.push(l); return lineas;
+}
+function espaciado(ctx, texto, x, y, sep) {   // letras separadas, centradas en x
+  const ancho = [...texto].reduce((s, c) => s + ctx.measureText(c).width + sep, -sep);
+  let px = x - ancho / 2;
+  for (const c of texto) { ctx.fillText(c, px, y); px += ctx.measureText(c).width + sep; }
+}
+function imagenSalidas(lunes) {
+  const W = 1080, S = "Georgia, 'Times New Roman', serif", dias = programa(lunes);
+  const cols = { dia: 60, tar: 232, hora: 452, lugar: 622, enc: 846 }, lineas = [212, 432, 604, 828];
+  const c = document.createElement("canvas"), ctx = c.getContext("2d");
+  const medir = d => {
+    ctx.font = `700 25px ${S}`; const lu = partirTexto(ctx, d.lugar, 190);
+    ctx.font = `23px ${S}`; const en = partirTexto(ctx, d.enc, 180);
+    return { lu, en, alto: Math.max(112, 44 + Math.max(lu.length * 30, en.length * 28, d.festivo ? 74 : 56)) };
+  };
+  ctx.font = `25px ${S}`; const filas = dias.map(medir);
+  const H = 400 + filas.reduce((s, f) => s + f.alto + 16, 0) + 230;
+  c.width = W; c.height = H;
+  ctx.fillStyle = "#f6f1e6"; ctx.fillRect(0, 0, W, H);
+  dibujarTrigal(ctx, W, 322, 215);
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
+  ctx.font = `25px ${S}`; espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7);
+  ctx.textAlign = "center"; ctx.fillStyle = "#1f2a3a";
+  ctx.font = `700 68px ${S}`; ctx.fillText("Programa de predicación", W / 2, 136);
+  ctx.font = `italic 31px ${S}`; ctx.fillText(textoSemana(lunes), W / 2, 182);
+  ctx.textAlign = "left"; ctx.fillStyle = "#8a6a2a"; ctx.font = `19px ${S}`;
+  const cab = (t, x) => { let px = x; for (const ch of t) { ctx.fillText(ch, px, 375); px += ctx.measureText(ch).width + 4; } };
+  cab("DÍA", cols.dia); cab("TARJETA", cols.tar); cab("HORARIO", cols.hora); cab("LUGAR", cols.lugar); cab("ENCARGADO", cols.enc);
+  let y = 396;
+  dias.forEach((d, k) => {
+    const { lu, en, alto } = filas[k], mid = y + alto / 2;
+    ctx.fillStyle = "#fffdf7"; ctx.strokeStyle = "#ece3cc"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(36, y, W - 72, alto, 14); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "#e6d3a3"; ctx.lineWidth = 2;
+    lineas.forEach(x => { ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x, y + alto - 16); ctx.stroke(); });
+    ctx.fillStyle = "#1f2a3a"; ctx.font = `700 31px ${S}`; ctx.fillText(d.dia, cols.dia, mid - (d.festivo ? 14 : 2));
+    ctx.fillStyle = "#6b6252"; ctx.font = `21px ${S}`; ctx.fillText(diaCorto(d.f), cols.dia, mid + (d.festivo ? 14 : 26));
+    if (d.festivo) { ctx.fillStyle = "#9a4f12"; ctx.font = `700 17px ${S}`; ctx.fillText("FESTIVO", cols.dia, mid + 40); }
+    const pill = `Hoy: tarjeta ${d.tarjeta}`; ctx.font = `700 22px ${S}`;
+    const pw = ctx.measureText(pill).width + 28;
+    ctx.fillStyle = "#f1e2b5"; ctx.beginPath(); ctx.roundRect(cols.tar, mid - 19, pw, 38, 19); ctx.fill();
+    ctx.fillStyle = "#3a2a05"; ctx.fillText(pill, cols.tar + 14, mid + 8);
+    ctx.fillStyle = "#1f2a3a"; ctx.font = `700 27px ${S}`; ctx.fillText(d.hora, cols.hora, mid + 9);
+    ctx.fillStyle = "#9a4f12"; ctx.font = `700 25px ${S}`;
+    lu.forEach((t, j) => ctx.fillText(t, cols.lugar, mid + 9 - (lu.length - 1) * 15 + j * 30));
+    ctx.fillStyle = "#2c3440"; ctx.font = `23px ${S}`;
+    en.forEach((t, j) => ctx.fillText(t, cols.enc, mid + 8 - (en.length - 1) * 14 + j * 28));
+    y += alto + 16;
+  });
+  ctx.textAlign = "center"; ctx.fillStyle = "#4a4436"; ctx.font = `22px ${S}`;
+  ctx.fillText(NOTAS[0], W / 2, y + 40); ctx.fillText(NOTAS[1], W / 2, y + 76);
+  ctx.fillStyle = "#1f2a3a"; ctx.font = `italic 30px ${S}`;
+  const q = `“${TEXTO_SALIDAS[0]}”`, qw = ctx.measureText(q).width; ctx.font = `21px ${S}`;
+  const rw = ctx.measureText(" " + TEXTO_SALIDAS[1]).width, x0 = W / 2 - (qw + rw) / 2;
+  ctx.textAlign = "left"; ctx.font = `italic 30px ${S}`; ctx.fillText(q, x0, y + 134);
+  ctx.fillStyle = "#4a4436"; ctx.font = `21px ${S}`; ctx.fillText(" " + TEXTO_SALIDAS[1], x0 + qw, y + 134);
+  ctx.fillStyle = "#8a6a2a"; ctx.font = `23px ${S}`; espaciado(ctx, CONGREGACION.toUpperCase(), W / 2, y + 186, 7);
+  return c;
+}
+function textoWhatsApp(lunes) {
+  return `*Programa de predicación*\n_${textoSemana(lunes)}_\n\n` + programa(lunes).map(d =>
+    `*${d.dia} ${diaCorto(d.f)}*${d.festivo ? " (festivo)" : ""}\nHoy: tarjeta ${d.tarjeta}\n${d.hora} · ${d.lugar}\nEncargado: ${d.enc}`).join("\n\n") +
+    `\n\n${NOTAS.join("\n")}\n\n_“${TEXTO_SALIDAS[0]}”_ ${TEXTO_SALIDAS[1]}`;
+}
+
+// Editor del administrador
+let semanaAdmin = conDias(lunesDe(hoy()), 7);   // por defecto, la semana que viene
+function moverSemana(n) { semanaAdmin = conDias(semanaAdmin, 7 * n); pintarSalidasAdmin(); }
+function pintarSalidasAdmin() {
+  const k = clave(semanaAdmin), actualK = clave(lunesDe(hoy()));
+  $("salSemana").textContent = textoSemana(semanaAdmin).replace("Semana del", "Del") +
+    (k === actualK ? " (esta semana)" : k === clave(conDias(lunesDe(hoy()), 7)) ? " (la próxima)" : "");
+  $("salImagen").src = imagenSalidas(semanaAdmin).toDataURL("image/png");
+  $("salEditor").innerHTML = programa(semanaAdmin).map(d => `<div class="ed-dia">
+    <h4>${d.dia} ${diaCorto(d.f)} <span>· tarjeta ${d.tarjeta}${d.festivo ? " · festivo" : ""}</span></h4>
+    <div class="fila"><input class="hora${d.hora !== d.base.hora ? " cambiado" : ""}" value="${esc(d.hora)}" aria-label="Hora del ${d.dia}" onchange="cambiarSalida(${d.i},'hora',this.value)">
+      <input class="${d.lugar !== d.base.lugar ? "cambiado" : ""}" value="${esc(d.lugar)}" aria-label="Lugar del ${d.dia}" onchange="cambiarSalida(${d.i},'lugar',this.value)"></div>
+    <div class="fila"><input class="${d.enc !== d.base.enc ? "cambiado" : ""}" value="${esc(d.enc)}" aria-label="Encargado del ${d.dia}" onchange="cambiarSalida(${d.i},'enc',this.value)"></div></div>`).join("");
+}
+function cambiarSalida(i, campo, valor) {
+  const c = leerCambios(), k = clave(semanaAdmin), d = programa(semanaAdmin)[i];
+  const dia = (c[k] = c[k] || {})[i] = c[k][i] || {};
+  valor = valor.trim();
+  if (!valor || valor === d.base[campo]) delete dia[campo]; else dia[campo] = valor;
+  if (!Object.keys(dia).length) delete c[k][i];
+  if (!Object.keys(c[k]).length) delete c[k];
+  fijarCambios(c); pintarSalidasAdmin();
+}
+function restablecerSemana() {
+  const c = leerCambios(); delete c[clave(semanaAdmin)]; fijarCambios(c); pintarSalidasAdmin();
+}
+const avisoSalidas = (t, cl) => { $("avisoSalidas").textContent = t; $("avisoSalidas").className = "aviso-guardar " + (cl || ""); };
+async function compartirSalidas() {
+  const nombre = `salidas-${clave(semanaAdmin)}.png`;
+  const blob = await new Promise(r => imagenSalidas(semanaAdmin).toBlob(r, "image/png"));
+  const archivo = new File([blob], nombre, { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: "Programa de predicación" }); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
+  avisoSalidas("La imagen se descargó. Adjúntala en WhatsApp.", "ok");
+}
+function copiarSalidas() {
+  const t = textoWhatsApp(semanaAdmin);
+  navigator.clipboard.writeText(t).then(() => avisoSalidas("Texto copiado. Pégalo en el chat de WhatsApp.", "ok"),
+    () => prompt("Copia el texto:", t));
+}
+
 $("fecha").valueAsDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
 $("fecha").addEventListener("change", actualizarVista);
 $("marco").addEventListener("click", () => $("marco").classList.toggle("zoom"));
 $("buscar").addEventListener("input", e => pintarLista(e.target.value));
 window.addEventListener("popstate", () => {
   if (location.hash === "#admin") return abrirAdmin(false);
+  if (location.hash === "#salidas") return abrirSalidas(false);
   const n = parseInt(location.hash.slice(1), 10); n ? abrir(n, false) : mostrarInicio();
 });
 
@@ -672,6 +1012,7 @@ enviarPendientes();
 pintarLista();
 const inicial = parseInt(location.hash.slice(1), 10);
 if (location.hash === "#admin") abrirAdmin(false);
+else if (location.hash === "#salidas") abrirSalidas(false);
 else if (inicial) abrir(inicial, false);
 
 // Aviso para instalar en el celular
