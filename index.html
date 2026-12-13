@@ -163,15 +163,15 @@
   #salidas { display:none; }
   .ver-salidas { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:12px; border:none; border-radius:12px; background:#8a6a2a; color:#fff; font-size:1em; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); }
   .ver-salidas svg { width:20px; height:20px; }
-  .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f6f1e6; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
+  .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f7f2e8; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
   .prog-cab { text-align:center; padding:20px 14px 92px; background-size:100% 100%; background-repeat:no-repeat; }
   .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#3a4656; }
   .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
   .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
   .prog-dias { padding:12px 12px 4px; display:grid; gap:10px; }
-  .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fffdf7; border:1px solid #ece3cc; border-radius:12px; padding:12px; gap:10px; }
-  .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #f1e2b5; }
-  .prog-dia .d { border-right:1.5px solid #e6d3a3; padding-right:8px; }
+  .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fffdf7; border:1px solid #eee6d1; border-radius:12px; padding:12px; gap:10px; }
+  .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #f2e5bc; }
+  .prog-dia .d { border-right:1.5px solid #e8d7ac; padding-right:8px; }
   .prog-dia .d b { display:block; font-family:var(--serif); font-size:1.15em; }
   .prog-dia .d span { color:#6b6252; font-size:.88em; }
   .prog-dia .d i { display:inline-block; margin-top:4px; font-style:normal; font-size:.72em; font-weight:700; color:var(--tierra); background:#fbe9d6; border-radius:999px; padding:1px 7px; }
@@ -179,7 +179,7 @@
   .prog-dia .c { display:grid; gap:3px; }
   .prog-dia .l1 { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .prog-dia .hora { font-family:var(--serif); font-weight:700; font-size:1.1em; }
-  .pill { font-family:var(--serif); font-weight:700; font-size:.92em; background:#f1e2b5; color:#3a2a05; border:none; border-radius:999px; padding:3px 11px; cursor:pointer; }
+  .pill { font-family:var(--serif); font-weight:700; font-size:.92em; background:#f2e5bc; color:#3a2a05; border:none; border-radius:999px; padding:3px 11px; cursor:pointer; }
   .prog-dia .lugar { font-family:var(--serif); font-weight:700; color:var(--tierra); }
   .prog-dia .enc { font-family:var(--serif); color:#2c3440; font-size:.95em; }
   .prog-dia .enc span { color:#6b6252; font-size:.9em; }
@@ -831,14 +831,14 @@ const diaCorto = f => `${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}`;
 // El trigal del encabezado (el mismo dibujo en la app y en la imagen)
 function dibujarTrigal(ctx, W, H, top) {
   const cielo = ctx.createLinearGradient(0, 0, 0, H);
-  cielo.addColorStop(0, "#cfdde3"); cielo.addColorStop(.55, "#efe6c8"); cielo.addColorStop(1, "#e9d9a6");
+  cielo.addColorStop(0, "#cfdde3"); cielo.addColorStop(.55, "#f1e8ce"); cielo.addColorStop(1, "#ebddaf");
   ctx.fillStyle = cielo; ctx.fillRect(0, 0, W, H);
   let s = 7; const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const loma = (y0, amp, color) => {
     ctx.fillStyle = color; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, y0);
     ctx.bezierCurveTo(W * .3, y0 - amp, W * .55, y0 + amp, W, y0 - amp * .6); ctx.lineTo(W, H); ctx.fill();
   };
-  loma(top + (H - top) * .35, (H - top) * .25, "#e8d29a"); loma(top + (H - top) * .6, (H - top) * .2, "#dcc07c");
+  loma(top + (H - top) * .35, (H - top) * .25, "#ead6a4"); loma(top + (H - top) * .6, (H - top) * .2, "#e0c689");
   const n = Math.round(W / 15), alto = H - top;
   for (let k = 0; k < n; k++) {
     const x = (k + .5) * W / n + (azar() - .5) * 8, h = alto * (.45 + azar() * .45), y = H - h;
@@ -904,7 +904,7 @@ function imagenSalidas(lunes) {
   ctx.font = `25px ${S}`; const filas = dias.map(medir);
   const H = 400 + filas.reduce((s, f) => s + f.alto + 16, 0) + 230;
   c.width = W; c.height = H;
-  ctx.fillStyle = "#f6f1e6"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#f7f2e8"; ctx.fillRect(0, 0, W, H);
   dibujarTrigal(ctx, W, 322, 215);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
   ctx.font = `25px ${S}`; espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7);
@@ -917,16 +917,16 @@ function imagenSalidas(lunes) {
   let y = 396;
   dias.forEach((d, k) => {
     const { lu, en, alto } = filas[k], mid = y + alto / 2;
-    ctx.fillStyle = "#fffdf7"; ctx.strokeStyle = "#ece3cc"; ctx.lineWidth = 1.5;
+    ctx.fillStyle = "#fffdf7"; ctx.strokeStyle = "#eee6d1"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(36, y, W - 72, alto, 14); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#e6d3a3"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "#e8d7ac"; ctx.lineWidth = 2;
     lineas.forEach(x => { ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x, y + alto - 16); ctx.stroke(); });
     ctx.fillStyle = "#1f2a3a"; ctx.font = `700 31px ${S}`; ctx.fillText(d.dia, cols.dia, mid - (d.festivo ? 14 : 2));
     ctx.fillStyle = "#6b6252"; ctx.font = `21px ${S}`; ctx.fillText(diaCorto(d.f), cols.dia, mid + (d.festivo ? 14 : 26));
     if (d.festivo) { ctx.fillStyle = "#9a4f12"; ctx.font = `700 17px ${S}`; ctx.fillText("FESTIVO", cols.dia, mid + 40); }
     const pill = `Hoy: tarjeta ${d.tarjeta}`; ctx.font = `700 22px ${S}`;
     const pw = ctx.measureText(pill).width + 28;
-    ctx.fillStyle = "#f1e2b5"; ctx.beginPath(); ctx.roundRect(cols.tar, mid - 19, pw, 38, 19); ctx.fill();
+    ctx.fillStyle = "#f2e5bc"; ctx.beginPath(); ctx.roundRect(cols.tar, mid - 19, pw, 38, 19); ctx.fill();
     ctx.fillStyle = "#3a2a05"; ctx.fillText(pill, cols.tar + 14, mid + 8);
     ctx.fillStyle = "#1f2a3a"; ctx.font = `700 27px ${S}`; ctx.fillText(d.hora, cols.hora, mid + 9);
     ctx.fillStyle = "#9a4f12"; ctx.font = `700 25px ${S}`;
