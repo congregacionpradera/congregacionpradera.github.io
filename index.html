@@ -801,7 +801,7 @@ const leerCambios = () => { try { return JSON.parse(localStorage.getItem("salida
 const fijarCambios = c => localStorage.setItem("salidasCambios", JSON.stringify(c));
 // Dirección del proyecto de Google que guarda los cambios de las salidas (aparte del registro).
 // Vacía = los cambios del administrador solo quedan en su celular y en la imagen.
-const URL_SALIDAS = "";
+const URL_SALIDAS = URL_REGISTRO;   // el registro ya tiene el código de las salidas
 const SALIDAS_EN_HOJA = !!URL_SALIDAS;
 async function traerCambiosHoja() {
   if (!SALIDAS_EN_HOJA) return false;
