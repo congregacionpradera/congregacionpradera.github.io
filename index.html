@@ -367,6 +367,7 @@
         <p class="aviso-guardar" id="avisoAsig"></p>
         <h3 style="margin-top:14px">Asignadas ahora</h3>
         <div id="asignadas"></div>
+        <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
       </div>
       <div class="btns">
         <button class="prim" onclick="cargarAdmin()">Actualizar</button>
@@ -869,6 +870,7 @@ function pintarAsignacion() {
       <ul class="asig">${filas}</ul>
       <div class="mini"><button onclick="prorrogar([${ns}])">+1 mes a todas</button><button onclick="devolver([${ns}])">Devolver todas</button></div></div>`;
   }).join("") || `<p class="gris">Ningún grupo tiene tarjetas asignadas.</p>`;
+  $("quitarTodas").style.display = nums.length ? "flex" : "none";
 }
 function elegirTarjeta(n, ir) {
   elegidas.has(n) && !ir ? elegidas.delete(n) : elegidas.add(n);
@@ -925,9 +927,10 @@ function prorrogar(ns) {
     cambio[n] = { ...a, hasta: clave(sumarPlazo(base, "1")) }; });
   guardarAsig(cambio, ns.length === 1 ? `✓ Tarjeta ${dos(ns[0])}: nuevo plazo hasta el ${fechaCorta(cambio[ns[0]].hasta)}.` : `✓ Un mes más para ${ns.length} tarjetas.`);
 }
-function devolver(ns) {
+function devolver(ns, todas) {
   const a = ASIG[ns[0]]; if (!a) return;
-  if (!confirm(ns.length === 1 ? `¿Dar por devuelta la tarjeta ${dos(ns[0])} del ${quien(a)}?` : `¿Devolver las ${ns.length} tarjetas del ${quien(a)}?`)) return;
+  if (!confirm(todas ? `¿Quitar las ${ns.length} tarjetas asignadas a todos los grupos? Quedan todas libres para asignar de nuevo.`
+    : ns.length === 1 ? `¿Dar por devuelta la tarjeta ${dos(ns[0])} del ${quien(a)}?` : `¿Devolver las ${ns.length} tarjetas del ${quien(a)}?`)) return;
   const cambio = {}; ns.forEach(n => cambio[n] = null);
   guardarAsig(cambio, ns.length === 1 ? `✓ Tarjeta ${dos(ns[0])} devuelta.` : `✓ ${ns.length} tarjetas devueltas.`);
 }

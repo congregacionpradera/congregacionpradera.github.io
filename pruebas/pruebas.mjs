@@ -258,6 +258,9 @@ console.log("\nAsignación de tarjetas");
   ok((await herm.textContent("#salProg")).includes(`tarjeta ${nums[0]} · Grupo`), "el hermano ve en las salidas la tarjeta y el grupo al que se apoya");
   delete reg.salidas[k];
 
+  await admin.evaluate(() => devolver(numsAsig(), true)); await admin.waitForTimeout(500);
+  ok(!Object.keys(reg.asignaciones).length, "«Quitar todas las asignaciones» deja todas libres");
+
   // Registro todavía sin la versión 3: avisa sin romperse
   reg.sinDatos = true;
   await admin.evaluate(() => { elegirTarjeta(8); asignarTarjetas(); }); await admin.waitForTimeout(500);
