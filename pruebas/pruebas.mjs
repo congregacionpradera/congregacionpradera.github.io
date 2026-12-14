@@ -202,38 +202,64 @@ console.log("\nAsignación de tarjetas");
   reg.reportes.push({ id: "v1", fecha: hace(100), tarjeta: 9, manzanas: "A", capitan: "X", grupo: "Grupo 1", estado: "" });
   await admin.goto(URL + "#admin"); await admin.waitForTimeout(300);
   await admin.fill("#clave", "buena"); await admin.click("#entrada .guardar"); await admin.waitForTimeout(800);
-  ok(await admin.isVisible("#panelAsig"), "el administrador ve «Asignación de tarjetas»");
+  ok(await admin.isVisible("#panelAsig"), "el administrador ve «Asignación de tarjetas por grupo»");
   ok((await admin.textContent("#avisosAsig")).includes("sin trabajarse"), "avisa de las tarjetas sin trabajarse hace mucho");
-  await admin.selectOption("#asTarjeta", "5"); await admin.fill("#asCapitan", "Darío Chalarca"); await admin.selectOption("#asPlazo", "1");
-  await admin.click("#panelAsig .guardar"); await admin.waitForTimeout(500);
-  ok(reg.asignaciones[5] && reg.asignaciones[5].capitan === "Darío Chalarca", "asignar la tarjeta 05 se guarda en el registro");
-  ok((await admin.textContent("#asignadas")).includes("Tarjeta 05"), "aparece en «Asignadas ahora»");
-  ok(!(await admin.locator("#asTarjeta option[value='5']").count()), "la 05 ya no sale para asignar otra vez");
+  await admin.selectOption("#asGrupo", "Grupo 1"); await admin.fill("#asEnc", "Diego Orozco");
+  for (const n of ["1", "2", "3", "4", "5"]) await admin.click(`#asTarjetas button[data-n='${n}']`);
+  ok((await admin.textContent("#btnAsignar")).includes("Asignar 5 tarjetas al Grupo 1"), "el botón dice «Asignar 5 tarjetas al Grupo 1»");
+  await admin.click("#btnAsignar"); await admin.waitForTimeout(500);
+  ok([1, 2, 3, 4, 5].every(n => reg.asignaciones[n] && reg.asignaciones[n].grupo === "Grupo 1" && reg.asignaciones[n].enc === "Diego Orozco"), "las 5 tarjetas quedan asignadas al Grupo 1 (Diego Orozco)");
+  ok((await admin.textContent("#asignadas")).includes("Grupo 1 · Diego Orozco"), "«Asignadas ahora» las muestra por grupo");
+  ok(!(await admin.locator("#asTarjetas button[data-n='5']").count()), "una tarjeta asignada ya no sale para asignar otra vez");
+  await admin.selectOption("#asGrupo", "Grupo 2"); await admin.selectOption("#asGrupo", "Grupo 1");
+  ok((await admin.inputValue("#asEnc")) === "Diego Orozco", "al elegir el grupo propone su encargado");
 
   // Vencida y terminada
-  reg.asignaciones[7] = { capitan: "Juan", desde: hace(40), hasta: hace(3) };
-  reg.asignaciones[6] = { capitan: "Ana", desde: hace(20), hasta: hace(-10) };
-  reg.reportes.push({ id: "t6", fecha: hace(5), tarjeta: 6, manzanas: "A,B,C,D", capitan: "Ana", grupo: "Grupo 1", estado: "" });
+  reg.asignaciones[7] = { grupo: "Grupo 3", desde: hace(40), hasta: hace(3) };
+  reg.asignaciones[6] = { grupo: "Grupo 2", desde: hace(20), hasta: hace(-10) };
+  reg.reportes.push({ id: "t6", fecha: hace(5), tarjeta: 6, manzanas: "A,B,C,D", capitan: "Ana", grupo: "Grupo 2", estado: "" });
   await admin.click("text=Actualizar"); await admin.waitForTimeout(800);
   const avisos = await admin.textContent("#avisosAsig");
   ok(/Tarjeta 07[\s\S]*Vencida/.test(avisos), "avisa que la tarjeta 07 está vencida");
   ok(/Tarjeta 06[\s\S]*Terminada/.test(avisos), "avisa que la tarjeta 06 ya se terminó");
 
-  // El capitán la ve en su celular
+  // Un hermano del Grupo 1 las ve en su celular
   const cap = await celular(reg);
-  await cap.addInitScript(() => localStorage.setItem("capitan", "dario chalarca"));
+  await cap.addInitScript(() => localStorage.setItem("grupo", "Grupo 1"));
   await cap.goto(URL); await cap.waitForTimeout(800);
-  ok((await cap.textContent("#misTarjetas")).includes("tarjeta 05"), "el capitán ve «Tienes asignada la tarjeta 05» en el inicio");
-  await cap.click("#misTarjetas button"); await cap.waitForTimeout(400);
-  ok((await cap.textContent("#asignada")).includes("Darío Chalarca"), "en la tarjeta dice a quién está asignada");
+  ok((await cap.locator("#misTarjetas .chips button").count()) === 5, "el hermano del Grupo 1 ve las 5 tarjetas de su grupo en el inicio");
+  await cap.click("#misTarjetas .chips button >> nth=4"); await cap.waitForTimeout(400);
+  ok((await cap.textContent("#asignada")).includes("Grupo 1 (Diego Orozco)"), "en la tarjeta dice a qué grupo está asignada");
 
   admin.on("dialog", d => d.accept());
-  await admin.evaluate(() => devolverTarjeta(5)); await admin.waitForTimeout(500);
-  ok(!reg.asignaciones[5], "«Devolver» la quita del registro");
+  await admin.evaluate(() => devolver([5])); await admin.waitForTimeout(500);
+  ok(!reg.asignaciones[5] && reg.asignaciones[4], "«Devolver» quita solo esa tarjeta");
+  await admin.evaluate(() => prorrogar([1, 2, 3, 4])); await admin.waitForTimeout(500);
+  ok(reg.asignaciones[1].hasta > reg.asignaciones[1].desde && reg.asignaciones[1].hasta === reg.asignaciones[4].hasta, "«+1 mes a todas» alarga el plazo del grupo");
+
+  // Salidas generales: las tarjetas se reparten por turnos entre los grupos
+  for (const k of Object.keys(reg.asignaciones)) delete reg.asignaciones[k];
+  [1, 2, 3, 4, 5].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 1", desde: hace(30), hasta: hace(-30) });
+  [6, 7, 8, 9, 10].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 2", desde: hace(30), hasta: hace(-30) });
+  reg.reportes.push({ id: "p1", fecha: hace(4), tarjeta: 1, manzanas: "A,B,C,D", capitan: "X", grupo: "Grupo 1", estado: "" },
+                    { id: "p2", fecha: hace(4), tarjeta: 2, manzanas: "A,B,C,D,E", capitan: "X", grupo: "Grupo 1", estado: "" });
+  await admin.click("text=Actualizar"); await admin.waitForTimeout(800);
+  const plan = await admin.evaluate(() => { semanaAdmin = lunesDe(hoy()); return programa(semanaAdmin).map(d => d.tarjeta + "|" + d.grupo); });
+  const nums = plan.map(x => Number(x.split("|")[0]));
+  ok(new Set(plan.slice(0, 2).map(x => x.split("|")[1])).size === 2, "días seguidos apoyan a grupos distintos", plan.join(" "));
+  ok(nums.includes(3) && !nums.includes(1) && !nums.includes(2), "al Grupo 1 le toca la 3 (ya hizo la 1 y la 2)", nums.join(","));
+  ok(new Set(nums).size === 7 && nums.every(n => n <= 10), "la semana no repite tarjeta y solo usa las asignadas", nums.join(","));
+  await admin.evaluate(() => copiarSalidas()); await admin.waitForTimeout(600);
+  const k = await admin.evaluate(() => clave(semanaAdmin));
+  ok(reg.salidas[k] && Object.keys(reg.salidas[k]).length === 7 && reg.salidas[k][0].tarjeta == nums[0], "al compartir la hoja, las tarjetas quedan fijas para todos");
+  const herm = await celular(reg);
+  await herm.goto(URL + "#salidas"); await herm.waitForTimeout(900);
+  ok((await herm.textContent("#salProg")).includes(`tarjeta ${nums[0]} · Grupo`), "el hermano ve en las salidas la tarjeta y el grupo al que se apoya");
+  delete reg.salidas[k];
 
   // Registro todavía sin la versión 3: avisa sin romperse
   reg.sinDatos = true;
-  await admin.evaluate(() => { $("asTarjeta").value = "1"; $("asCapitan").value = "Prueba"; asignarTarjeta(); }); await admin.waitForTimeout(500);
+  await admin.evaluate(() => { elegirTarjeta(8); asignarTarjetas(); }); await admin.waitForTimeout(500);
   ok((await admin.textContent("#avisoAsig")).includes("versión 3"), "si el registro no está actualizado, lo dice claro");
   ok(!admin.errores.length && !cap.errores.length, "sin errores en las asignaciones", [...admin.errores, ...cap.errores].join(" | "));
 }

@@ -143,16 +143,21 @@
   .etq.pronto { background:#fff3d6; color:#8a5a00; }
   .etq.lista { background:#e3f4ea; color:#1f6b3b; }
   .etq.aldia { background:#e6f0f5; color:#1f4a5e; }
+  .elegir button.vieja { border-color:#e0a3a3; color:#9b2c2c; }
+  .elegir button.vieja.on { color:var(--azul); }
+  .grupo-asig { border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:0 0 10px; }
+  .grupo-asig h4 { margin:0; color:var(--azul); font-size:1em; }
   .asig li { list-style:none; padding:10px 0; border-bottom:1px solid #eef2f4; }
   .asig { margin:0 0 12px; padding:0; }
   .asig li:last-child { border-bottom:none; }
-  .asig .mini { display:flex; gap:6px; margin-top:6px; }
-  .asig .mini button { flex:1; padding:6px; border-radius:8px; border:1.5px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.85em; cursor:pointer; }
+  .mini { display:flex; gap:6px; margin-top:6px; }
+  .mini button { flex:1; padding:6px; border-radius:8px; border:1.5px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.85em; cursor:pointer; }
   .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
   .chips button { border:1px solid var(--borde); background:#f6f8f9; border-radius:999px; padding:2px 9px; font-size:.82em; cursor:pointer; color:var(--azul); }
   #misTarjetas { margin:0 0 10px; }
-  #misTarjetas button { display:block; width:100%; text-align:left; background:rgba(255,255,255,.92); border:none; border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; margin:0 0 6px; font-size:.86em; color:var(--azul); cursor:pointer; }
-  #misTarjetas button.vencida { border-left-color:#c0392b; }
+  #misTarjetas > div { background:rgba(255,255,255,.92); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); }
+  #misTarjetas > div.vencida { border-left-color:#c0392b; }
+  #misTarjetas .chips button { background:#fff; }
   .asignada { margin:2px 0 0; font-size:.86em; color:var(--acento); font-weight:600; }
   .asignada.vencida { color:#b03a2e; }
   table.tabla { width:100%; border-collapse:collapse; font-size:.9em; }
@@ -217,9 +222,10 @@
   .ed-dia h4 { margin:0 0 6px; font-family:var(--serif); color:var(--azul); font-size:1em; }
   .ed-dia h4 span { font-family:system-ui, sans-serif; font-weight:600; color:var(--gris); font-size:.85em; }
   .ed-dia .fila { margin:0 0 6px; }
+  .ed-dia select { flex:1; min-width:140px; padding:9px 10px; border:1px solid var(--borde); border-radius:8px; font-size:16px; background:#fff; }
   .ed-dia input { flex:1; min-width:140px; padding:9px 10px; border:1px solid var(--borde); border-radius:8px; font-size:16px; }
   .ed-dia input.hora { flex:0 0 120px; min-width:0; }
-  .ed-dia input.cambiado { border-color:#b8913a; background:#fffaf0; }
+  .ed-dia select.cambiado, .ed-dia input.cambiado { border-color:#b8913a; background:#fffaf0; }
   .btn-instalar { display:flex; align-items:center; justify-content:center; gap:6px; margin:4px auto 0; padding:6px 4px; border:none; background:none; color:#2f4a8a; font-size:1.05em; font-weight:700; text-decoration:underline; text-underline-offset:4px; cursor:pointer; opacity:.8; }
   #guiaInstalar { display:none; max-width:420px; margin:10px auto 0; background:#fff; border:1px solid var(--borde); border-radius:12px; padding:12px 14px; font-size:.95em; }
   #guiaInstalar ol { margin:6px 0 0; padding-left:22px; }
@@ -325,7 +331,7 @@
     <div id="tablero" style="display:none">
       <div class="panel" id="panelSalidas">
         <h3>Salidas al servicio</h3>
-        <p class="sub">La hoja de cada semana se arma sola. Cambia lo que haga falta y compártela por WhatsApp.</p>
+        <p class="sub">La hoja de cada semana se arma sola. Las tarjetas se reparten por turnos entre los grupos: cada día, la siguiente que le falta a un grupo. Cambia lo que haga falta y compártela por WhatsApp; al compartirla, las tarjetas quedan fijas para todos.</p>
         <div class="semana-nav">
           <button onclick="moverSemana(-1)" aria-label="Semana anterior">◀</button>
           <b id="salSemana"></b>
@@ -343,18 +349,20 @@
         </div>
       </div>
       <div class="panel" id="panelAsig">
-        <h3>Asignación de tarjetas</h3>
-        <p class="sub">Asigna una tarjeta a un capitán con fecha de entrega. Él la verá al abrir la app, y aquí te avisa cuándo vence o cuándo una tarjeta lleva mucho sin trabajarse.</p>
+        <h3>Asignación de tarjetas por grupo</h3>
+        <p class="sub">Asigna a cada grupo sus tarjetas con fecha de entrega. Los hermanos del grupo las verán al abrir la app, y aquí te avisa cuándo vencen o cuándo una tarjeta lleva mucho sin trabajarse.</p>
         <ul class="seguir" id="avisosAsig"></ul>
-        <div class="fila"><label class="ancho" for="asTarjeta">Tarjeta:</label><select id="asTarjeta"></select></div>
-        <div class="fila"><label class="ancho" for="asCapitan">Capitán:</label><input id="asCapitan" type="text" list="listaCapitanes" placeholder="Nombre del capitán"><datalist id="listaCapitanes"></datalist></div>
+        <div class="fila"><label class="ancho" for="asGrupo">Grupo:</label><select id="asGrupo" onchange="sugerirEncargado()"></select></div>
+        <div class="fila"><label class="ancho" for="asEnc">Encargado:</label><input id="asEnc" type="text" list="listaCapitanes" placeholder="Ej.: Diego Orozco (opcional)"><datalist id="listaCapitanes"></datalist></div>
+        <p class="sub">Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
+        <div class="manzanas elegir" id="asTarjetas"></div>
         <div class="fila"><label class="ancho" for="asPlazo">Plazo:</label><select id="asPlazo">
-          <option value="15d">15 días</option><option value="1" selected>1 mes</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option>
+          <option value="15d">15 días</option><option value="1">1 mes</option><option value="2" selected>2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option>
         </select></div>
-        <button class="guardar" onclick="asignarTarjeta()">Asignar tarjeta</button>
+        <button class="guardar" id="btnAsignar" onclick="asignarTarjetas()">Asignar tarjetas</button>
         <p class="aviso-guardar" id="avisoAsig"></p>
         <h3 style="margin-top:14px">Asignadas ahora</h3>
-        <ul class="asig" id="asignadas"></ul>
+        <div id="asignadas"></div>
       </div>
       <div class="btns">
         <button class="prim" onclick="cargarAdmin()">Actualizar</button>
@@ -568,7 +576,7 @@ function volver() { history.length > 1 && location.hash ? history.back() : mostr
 function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("admin").style.display = "none"; $("salidas").style.display = "none"; $("inicio").style.display = "block"; setTimeout(ajustarEscena, 50); }
 
 // ===== Administrador =====
-let REPORTES = [], TODOS = [], editando = null;
+let REPORTES = [], TODOS = [], editando = null, reportesCargados = false;
 const fechaCorta = f => f ? new Date(f + "T12:00").toLocaleDateString("es-CO", { day:"numeric", month:"short", year:"numeric" }) : "";
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
 const diasDesde = f => Math.floor((Date.now() - new Date(f + "T12:00")) / 864e5);
@@ -603,7 +611,7 @@ async function cargarAdmin() {
       return;
     }
     TODOS = j.reportes;
-    REPORTES = TODOS.filter(r => r.estado !== "Anulado");
+    REPORTES = TODOS.filter(r => r.estado !== "Anulado"); reportesCargados = true;
     $("clave").value = ""; $("avisoClave").textContent = "";
     $("entrada").style.display = "none"; $("tablero").style.display = "block";
     const grupos = [...new Set([...GRUPOS, ...REPORTES.map(r => r.grupo).filter(Boolean)])];
@@ -764,15 +772,15 @@ function descargarCSV() {
   a.download = `reportes-territorio-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
 }
 
-// ===== Asignación de tarjetas =====
+// ===== Asignación de tarjetas por grupo =====
 // Se guarda en el registro de Google («leerDatos» / «guardarDatos»): todos la leen, solo el administrador la cambia.
-// Forma: { "5": { capitan, desde, hasta } }  (fechas AAAA-MM-DD)
+// Forma: { "5": { grupo, enc, desde, hasta } }  (enc = encargado del grupo, opcional; fechas AAAA-MM-DD)
 const DIAS_SIN_TRABAJAR = 60;   // aviso si una tarjeta sin asignar lleva más de esto sin trabajarse
 const DIAS_POR_VENCER = 7;      // aviso cuando a una asignación le quedan estos días o menos
 let ASIG = (() => { try { return JSON.parse(localStorage.getItem("asignaciones") || "{}"); } catch (e) { return {}; } })();
-let datosEnHoja = null;          // null = no se sabe aún; false = el registro todavía no tiene la versión 3
-const mismoNombre = (a, b) => limpiar(a || "") === limpiar(b || "");
 const diasHasta = f => Math.round((deClave(f) - hoy()) / 864e5);
+const quien = a => a.grupo + (a.enc ? ` (${a.enc})` : "");
+const numsAsig = () => Object.keys(ASIG).map(Number).filter(n => TARJETAS.some(t => t.n === n) && ASIG[n].grupo).sort((a, b) => a - b);
 function sumarPlazo(f, plazo) {
   const d = new Date(f);
   if (plazo.endsWith("d")) d.setDate(d.getDate() + parseInt(plazo, 10)); else d.setMonth(d.getMonth() + Number(plazo));
@@ -782,12 +790,11 @@ async function traerDatos() {
   if (!URL_REGISTRO) return;
   try {
     const j = await (await fetch(URL_REGISTRO, { method: "POST", body: JSON.stringify({ accion: "leerDatos" }) })).json();
-    datosEnHoja = !!(j.ok && j.datos);
-    if (datosEnHoja) { ASIG = j.datos.asignaciones || {}; localStorage.setItem("asignaciones", JSON.stringify(ASIG)); }
+    if (j.ok && j.datos) { ASIG = j.datos.asignaciones || {}; localStorage.setItem("asignaciones", JSON.stringify(ASIG)); }
   } catch (e) { /* sin internet: se queda con lo guardado en el celular */ }
   pintarMisTarjetas(); pintarAsignadaVisor();
 }
-// Avance de una tarjeta desde que se asignó (con los reportes del administrador)
+// Avance de una tarjeta desde que se asignó (cuenta lo que reporte cualquiera)
 function avanceAsig(n, a) {
   const t = TARJETAS.find(x => x.n === n), letras = t.letras.length ? t.letras : ["Todo"];
   const hechas = new Set();
@@ -800,42 +807,79 @@ function estadoAsig(n, a) {
   const etq = av.terminada ? ["lista", "Terminada"] : d < 0 ? ["vencida", "Vencida"] : d <= DIAS_POR_VENCER ? ["pronto", "Por vencer"] : ["aldia", "Al día"];
   return { av, d, etq };
 }
+const faltanTxt = e => e.av.letras[0] === "Todo" ? "sin terminar" : `faltan ${e.av.letras.length - e.av.listas.length} de ${e.av.letras.length} manzanas`;
+
+let elegidas = new Set();
 function pintarAsignacion() {
-  const nums = Object.keys(ASIG).map(Number).filter(n => TARJETAS.some(t => t.n === n)).sort((a, b) => a - b);
-  const estados = estadoTarjetas(REPORTES);
-  // Tarjetas para asignar: primero las que llevan más tiempo sin trabajarse
-  const libres = estados.filter(e => !ASIG[e.t.n]).sort((a, b) => (a.ultimo || "").localeCompare(b.ultimo || "") || a.t.n - b.t.n);
-  const sel = $("asTarjeta"), antes = sel.value;
-  sel.innerHTML = libres.map(e => `<option value="${e.t.n}">${dos(e.t.n)} · ${esc(e.t.b)} — ${e.ultimo ? "hace " + diasDesde(e.ultimo) + " días" : "nunca trabajada"}</option>`).join("")
-    || `<option value="">Todas están asignadas</option>`;
-  if ([...sel.options].some(o => o.value === antes)) sel.value = antes;
+  const nums = numsAsig(), estados = estadoTarjetas(REPORTES);
+  const vieja = e => !e.ultimo || diasDesde(e.ultimo) > DIAS_SIN_TRABAJAR;
+  // Formulario
+  const selG = $("asGrupo"), antes = selG.value;
+  const grupos = [...new Set([...GRUPOS, ...REPORTES.map(r => r.grupo).filter(Boolean)])];
+  selG.innerHTML = grupos.map(g => `<option>${esc(g)}</option>`).join(""); if (antes) selG.value = antes;
   const nombres = [...new Set([...ENCARGADOS_FINDE, ...REPORTES.map(r => r.capitan).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "es"));
   $("listaCapitanes").innerHTML = nombres.map(x => `<option value="${esc(x)}">`).join("");
+  const libres = estados.filter(e => !ASIG[e.t.n]);
+  elegidas = new Set([...elegidas].filter(n => !ASIG[n]));
+  $("asTarjetas").innerHTML = libres.map(e => `<button data-n="${e.t.n}" class="${vieja(e) ? "vieja" : ""} ${elegidas.has(e.t.n) ? "on" : ""}"
+    title="${esc(e.t.b)} · ${e.ultimo ? "hace " + diasDesde(e.ultimo) + " días" : "nunca trabajada"}" onclick="elegirTarjeta(${e.t.n})">${dos(e.t.n)}</button>`).join("")
+    || `<span class="gris">Todas las tarjetas están asignadas.</span>`;
+  textoBotonAsignar();
+  if (!$("asEnc").value) sugerirEncargado();
 
-  // Avisos
-  const av = [];
+  // Avisos, juntos por grupo: vencidas, terminadas y por vencer
+  const av = [], juntas = {};
   nums.forEach(n => {
-    const a = ASIG[n], e = estadoAsig(n, a), t = TARJETAS.find(x => x.n === n);
-    const cab = `<b>Tarjeta ${dos(n)}</b> · ${esc(t.b)} · ${esc(a.capitan)}`;
-    if (e.av.terminada) av.push([1, `<li>${cab} <span class="etq lista">Terminada</span><br><span class="gris">Ya se hicieron todas las manzanas: puedes darla por devuelta.</span></li>`]);
-    else if (e.d < 0) av.push([0, `<li>${cab} <span class="etq vencida">Vencida</span><br><span class="gris">Venció hace ${-e.d} día${e.d === -1 ? "" : "s"} · faltan ${e.av.letras.length - e.av.listas.length} de ${e.av.letras.length} manzanas</span></li>`]);
-    else if (e.d <= DIAS_POR_VENCER) av.push([2, `<li>${cab} <span class="etq pronto">Por vencer</span><br><span class="gris">${e.d === 0 ? "Vence hoy" : `Vence en ${e.d} día${e.d === 1 ? "" : "s"}`} · faltan ${e.av.letras.length - e.av.listas.length} de ${e.av.letras.length} manzanas</span></li>`]);
+    const a = ASIG[n], e = estadoAsig(n, a);
+    const tipo = e.av.terminada ? 1 : e.d < 0 ? 0 : e.d <= DIAS_POR_VENCER ? 2 : -1;
+    if (tipo < 0) return;
+    const k = tipo + "|" + quien(a); (juntas[k] = juntas[k] || { tipo, a, d: e.d, ns: [] }).ns.push(n);
+    juntas[k].d = Math.min(juntas[k].d, e.d);
   });
-  const olvidadas = libres.filter(e => !e.ultimo || diasDesde(e.ultimo) > DIAS_SIN_TRABAJAR).sort((a, b) => a.t.n - b.t.n);
+  Object.values(juntas).forEach(({ tipo, a, d, ns }) => {
+    const tarjetas = `<b>${ns.length === 1 ? "Tarjeta" : "Tarjetas"} ${ns.map(dos).join(", ")}</b> · ${esc(quien(a))}`;
+    const pl = ns.length > 1;
+    if (tipo === 1) av.push([1, `<li>${tarjetas} <span class="etq lista">${pl ? "Terminadas" : "Terminada"}</span><br><span class="gris">Ya se hicieron todas las manzanas: puedes ${pl ? "darlas" : "darla"} por ${pl ? "devueltas" : "devuelta"}.</span></li>`]);
+    else if (tipo === 0) av.push([0, `<li>${tarjetas} <span class="etq vencida">${pl ? "Vencidas" : "Vencida"}</span><br><span class="gris">El plazo venció hace ${-d} día${d === -1 ? "" : "s"}${pl ? "" : " · " + faltanTxt(estadoAsig(ns[0], ASIG[ns[0]]))}</span></li>`]);
+    else av.push([2, `<li>${tarjetas} <span class="etq pronto">Por vencer</span><br><span class="gris">${d === 0 ? "Vence hoy" : `Vence${pl ? "n" : ""} en ${d} día${d === 1 ? "" : "s"}`}${pl ? "" : " · " + faltanTxt(estadoAsig(ns[0], ASIG[ns[0]]))}</span></li>`]);
+  });
+  const olvidadas = libres.filter(vieja).sort((a, b) => a.t.n - b.t.n);
   if (olvidadas.length) av.push([3, `<li><b>Sin asignar y sin trabajarse hace más de ${DIAS_SIN_TRABAJAR} días</b> <span class="etq nunca">${olvidadas.length}</span>
-    <div class="chips">${olvidadas.map(e => `<button onclick="elegirParaAsignar(${e.t.n})">${dos(e.t.n)}</button>`).join("")}</div></li>`]);
+    <div class="chips">${olvidadas.map(e => `<button onclick="elegirTarjeta(${e.t.n}, true)">${dos(e.t.n)}</button>`).join("")}</div></li>`]);
   $("avisosAsig").innerHTML = av.sort((a, b) => a[0] - b[0]).map(x => x[1]).join("") || `<li class="gris">✓ Todo en orden: ninguna tarjeta vencida ni olvidada.</li>`;
 
-  // Asignadas ahora
-  $("asignadas").innerHTML = nums.map(n => {
-    const a = ASIG[n], e = estadoAsig(n, a), t = TARJETAS.find(x => x.n === n);
-    const avance = e.av.letras[0] === "Todo" ? (e.av.terminada ? "Hecha" : "Sin terminar") : `Hechas: ${e.av.listas.join(", ") || "ninguna"} (${e.av.listas.length} de ${e.av.letras.length})`;
-    return `<li><b>Tarjeta ${dos(n)}</b> · ${esc(t.b)} <span class="etq ${e.etq[0]}">${e.etq[1]}</span><br>
-      <span class="gris">${esc(a.capitan)} · ${fechaCorta(a.desde)} → ${fechaCorta(a.hasta)}<br>${avance}</span>
-      <div class="mini"><button onclick="prorrogar(${n})">+1 mes</button><button onclick="devolverTarjeta(${n})">${e.av.terminada ? "Dar por devuelta" : "Devolver"}</button></div></li>`;
-  }).join("") || `<li class="gris">Ninguna tarjeta asignada.</li>`;
+  // Asignadas ahora, por grupo
+  const porGrupo = {};
+  nums.forEach(n => (porGrupo[ASIG[n].grupo] = porGrupo[ASIG[n].grupo] || []).push(n));
+  $("asignadas").innerHTML = Object.keys(porGrupo).sort((a, b) => a.localeCompare(b, "es", { numeric: true })).map(g => {
+    const ns = porGrupo[g], enc = ns.map(n => ASIG[n].enc).find(Boolean);
+    const filas = ns.map(n => {
+      const a = ASIG[n], e = estadoAsig(n, a), t = TARJETAS.find(x => x.n === n);
+      const avance = e.av.letras[0] === "Todo" ? (e.av.terminada ? "Hecha" : "Sin terminar") : `Hechas: ${e.av.listas.join(", ") || "ninguna"} (${e.av.listas.length} de ${e.av.letras.length})`;
+      return `<li><b>Tarjeta ${dos(n)}</b> · ${esc(t.b)} <span class="etq ${e.etq[0]}">${e.etq[1]}</span><br>
+        <span class="gris">Hasta el ${fechaCorta(a.hasta)} · ${avance}</span>
+        <div class="mini"><button onclick="prorrogar([${n}])">+1 mes</button><button onclick="devolver([${n}])">${e.av.terminada ? "Dar por devuelta" : "Devolver"}</button></div></li>`;
+    }).join("");
+    return `<div class="grupo-asig"><h4>${esc(g)}${enc ? ` · ${esc(enc)}` : ""} <span class="etq aldia">${ns.length} tarjeta${ns.length === 1 ? "" : "s"}</span></h4>
+      <ul class="asig">${filas}</ul>
+      <div class="mini"><button onclick="prorrogar([${ns}])">+1 mes a todas</button><button onclick="devolver([${ns}])">Devolver todas</button></div></div>`;
+  }).join("") || `<p class="gris">Ningún grupo tiene tarjetas asignadas.</p>`;
 }
-function elegirParaAsignar(n) { $("asTarjeta").value = n; $("asCapitan").focus(); }
+function elegirTarjeta(n, ir) {
+  elegidas.has(n) && !ir ? elegidas.delete(n) : elegidas.add(n);
+  document.querySelectorAll("#asTarjetas button").forEach(b => b.classList.toggle("on", elegidas.has(Number(b.dataset.n))));
+  textoBotonAsignar();
+  if (ir) $("asTarjetas").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function textoBotonAsignar() {
+  const k = elegidas.size;
+  $("btnAsignar").textContent = k ? `Asignar ${k} tarjeta${k === 1 ? "" : "s"} al ${$("asGrupo").value}` : "Asignar tarjetas";
+}
+function sugerirEncargado() {   // si el grupo ya tiene tarjetas, propone el mismo encargado
+  const g = $("asGrupo").value, n = numsAsig().find(n => ASIG[n].grupo === g && ASIG[n].enc);
+  $("asEnc").value = n ? ASIG[n].enc : "";
+  textoBotonAsignar();
+}
 const avisoAsig = (t, cl) => { $("avisoAsig").textContent = t; $("avisoAsig").className = "aviso-guardar " + (cl || ""); };
 async function guardarAsig(cambio, listo) {
   avisoAsig("Guardando…");
@@ -845,47 +889,50 @@ async function guardarAsig(cambio, listo) {
       avisoAsig(j.error === "clave" ? "La clave ya no sirve: vuelve a entrar."
         : j.error === "bloqueado" ? "Demasiados intentos con la clave. Espera 15 minutos."
         : "El registro de Google todavía no tiene el código de asignaciones (versión 3).", "espera");
-      return;
+      return false;
     }
     ASIG = j.datos || {}; localStorage.setItem("asignaciones", JSON.stringify(ASIG));
     pintarAsignacion(); pintarMisTarjetas();
     avisoAsig(listo, "ok");
-  } catch (e) { avisoAsig("Sin conexión. Intenta de nuevo con internet.", "espera"); }
+    return true;
+  } catch (e) { avisoAsig("Sin conexión. Intenta de nuevo con internet.", "espera"); return false; }
 }
-function asignarTarjeta() {
-  const n = Number($("asTarjeta").value), cap = $("asCapitan").value.trim();
-  if (!n) return avisoAsig("Elige la tarjeta.", "espera");
-  if (cap.length < 2) { $("asCapitan").focus(); return avisoAsig("Escribe el nombre del capitán.", "espera"); }
-  const hasta = clave(sumarPlazo(hoy(), $("asPlazo").value));
-  $("asCapitan").value = "";
-  guardarAsig({ [n]: { capitan: cap, desde: clave(hoy()), hasta } }, `✓ Tarjeta ${dos(n)} asignada a ${cap} hasta el ${fechaCorta(hasta)}.`);
+async function asignarTarjetas() {
+  const g = $("asGrupo").value, enc = $("asEnc").value.trim(), ns = [...elegidas].sort((a, b) => a - b);
+  if (!g) return avisoAsig("Elige el grupo.", "espera");
+  if (!ns.length) return avisoAsig("Toca las tarjetas que le vas a asignar.", "espera");
+  const hasta = clave(sumarPlazo(hoy(), $("asPlazo").value)), desde = clave(hoy());
+  const cambio = {}; ns.forEach(n => cambio[n] = enc ? { grupo: g, enc, desde, hasta } : { grupo: g, desde, hasta });
+  if (await guardarAsig(cambio, `✓ ${g}: tarjetas ${ns.map(dos).join(", ")} hasta el ${fechaCorta(hasta)}.`)) { elegidas.clear(); pintarAsignacion(); }
 }
-function prorrogar(n) {
-  const a = ASIG[n]; if (!a) return;
-  const base = deClave(a.hasta) < hoy() ? hoy() : deClave(a.hasta);
-  const hasta = clave(sumarPlazo(base, "1"));
-  guardarAsig({ [n]: { ...a, hasta } }, `✓ Tarjeta ${dos(n)}: nuevo plazo hasta el ${fechaCorta(hasta)}.`);
+function prorrogar(ns) {
+  const cambio = {};
+  ns.forEach(n => { const a = ASIG[n]; if (!a) return;
+    const base = deClave(a.hasta) < hoy() ? hoy() : deClave(a.hasta);
+    cambio[n] = { ...a, hasta: clave(sumarPlazo(base, "1")) }; });
+  guardarAsig(cambio, ns.length === 1 ? `✓ Tarjeta ${dos(ns[0])}: nuevo plazo hasta el ${fechaCorta(cambio[ns[0]].hasta)}.` : `✓ Un mes más para ${ns.length} tarjetas.`);
 }
-function devolverTarjeta(n) {
-  const a = ASIG[n]; if (!a) return;
-  if (!confirm(`¿Dar por devuelta la tarjeta ${dos(n)} que tenía ${a.capitan}?`)) return;
-  guardarAsig({ [n]: null }, `✓ Tarjeta ${dos(n)} devuelta.`);
+function devolver(ns) {
+  const a = ASIG[ns[0]]; if (!a) return;
+  if (!confirm(ns.length === 1 ? `¿Dar por devuelta la tarjeta ${dos(ns[0])} del ${quien(a)}?` : `¿Devolver las ${ns.length} tarjetas del ${quien(a)}?`)) return;
+  const cambio = {}; ns.forEach(n => cambio[n] = null);
+  guardarAsig(cambio, ns.length === 1 ? `✓ Tarjeta ${dos(ns[0])} devuelta.` : `✓ ${ns.length} tarjetas devueltas.`);
 }
-// Para los hermanos: «Tienes asignada…» en el inicio y «Asignada a…» en la tarjeta
+// Para los hermanos: «Tu grupo tiene asignadas…» en el inicio (según el grupo con que reportan) y «Asignada a…» en la tarjeta
 function pintarMisTarjetas() {
-  const yo = localStorage.getItem("capitan");
-  const mias = yo ? Object.keys(ASIG).map(Number).filter(n => mismoNombre(ASIG[n].capitan, yo) && TARJETAS.some(t => t.n === n)).sort((a, b) => a - b) : [];
-  $("misTarjetas").innerHTML = mias.map(n => {
-    const a = ASIG[n], t = TARJETAS.find(x => x.n === n), d = diasHasta(a.hasta);
-    const cuando = d < 0 ? `venció el ${fechaCorta(a.hasta)}` : d === 0 ? "se entrega hoy" : `entrégala antes del ${fechaCorta(a.hasta)}`;
-    return `<button class="${d < 0 ? "vencida" : ""}" onclick="abrir(${n})">📌 Tienes asignada la <b>tarjeta ${dos(n)}</b> · ${esc(t.b)} · ${cuando}</button>`;
-  }).join("");
+  const g = localStorage.getItem("grupo");
+  const mias = g ? numsAsig().filter(n => ASIG[n].grupo === g) : [];
+  if (!mias.length) { $("misTarjetas").innerHTML = ""; return; }
+  const hasta = mias.map(n => ASIG[n].hasta).sort()[0], d = diasHasta(hasta);
+  const cuando = d < 0 ? `el plazo venció el ${fechaCorta(hasta)}` : d === 0 ? "se entregan hoy" : `entréguenlas antes del ${fechaCorta(hasta)}`;
+  $("misTarjetas").innerHTML = `<div class="${d < 0 ? "vencida" : ""}">📌 <b>Tarjetas del ${esc(g)}</b> · ${cuando}
+    <div class="chips">${mias.map(n => `<button onclick="abrir(${n})">${dos(n)} · ${esc(TARJETAS.find(t => t.n === n).b.split(" - ")[0])}</button>`).join("")}</div></div>`;
 }
 function pintarAsignadaVisor() {
   const a = actual && ASIG[actual], el = $("asignada");
-  if (!a) { el.textContent = ""; return; }
+  if (!a || !a.grupo) { el.textContent = ""; return; }
   const d = diasHasta(a.hasta);
-  el.textContent = `Asignada a ${a.capitan} · ${d < 0 ? "venció el" : "hasta el"} ${fechaCorta(a.hasta)}`;
+  el.textContent = `Asignada al ${quien(a)} · ${d < 0 ? "venció el" : "hasta el"} ${fechaCorta(a.hasta)}`;
   el.className = "asignada" + (d < 0 ? " vencida" : "");
 }
 
@@ -983,14 +1030,47 @@ async function traerCambiosHoja() {
     fijarCambios(j.cambios); return true;
   } catch (e) { return false; }   // sin internet: se usa lo último guardado en el celular
 }
+// Tarjetas de las salidas generales: se ayuda a los grupos por turnos (un grupo distinto cada día),
+// con la siguiente tarjeta que le falta a cada uno. Solo lo calcula el administrador (tiene los reportes);
+// al compartir la hoja quedan fijas en el registro y todos ven las mismas. Sin grupos asignados: una por día del año.
+function planTarjetas(lunes) {
+  if (!reportesCargados) return null;
+  const nums = numsAsig(); if (!nums.length) return null;
+  const grupos = [...new Set(nums.map(n => ASIG[n].grupo))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+  const pend = {};
+  grupos.forEach(g => pend[g] = nums.filter(n => ASIG[n].grupo === g && !avanceAsig(n, ASIG[n]).terminada));
+  const semana = Math.round((lunes - deClave(SEMANA_CERO)) / (7 * 864e5)), G = grupos.length, plan = [];
+  for (let i = 0; i < 7; i++) {
+    let elegida = null;
+    for (let k = 0; k < G && !elegida; k++) {
+      const g = grupos[(((semana * 7 + i + k) % G) + G) % G];
+      elegida = pend[g].shift() || null;
+    }
+    plan.push(elegida);
+  }
+  return plan;
+}
 function programa(lunes) {
-  const cambios = leerCambios()[clave(lunes)] || {};
+  const cambios = leerCambios()[clave(lunes)] || {}, plan = planTarjetas(lunes);
   return SALIDAS.map((s, i) => {
     const f = conDias(lunes, i), festivo = esFestivo(f);
     const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: s.lugar,
-                   enc: s.enc || encargadoFinde(lunes, i === 5) };
-    return { i, f, dia: s.dia, festivo, tarjeta: tarjetaDel(f), base, ...base, ...(cambios[i] || {}) };
+                   enc: s.enc || encargadoFinde(lunes, i === 5), tarjeta: (plan && plan[i]) || tarjetaDel(f) };
+    const d = { i, f, dia: s.dia, festivo, base, ...base, ...(cambios[i] || {}) };
+    d.tarjeta = TARJETAS.some(t => t.n === Number(d.tarjeta)) ? Number(d.tarjeta) : base.tarjeta;
+    d.grupo = ASIG[d.tarjeta] ? ASIG[d.tarjeta].grupo : "";
+    return d;
   });
+}
+// Al compartir la hoja, las tarjetas del plan quedan guardadas para todos
+function fijarTarjetas(lunes) {
+  if (!planTarjetas(lunes)) return;
+  const c = leerCambios(), k = clave(lunes); let nuevo = false;
+  programa(lunes).forEach(d => {
+    const dia = (c[k] = c[k] || {})[d.i] = c[k][d.i] || {};
+    if (!dia.tarjeta) { dia.tarjeta = String(d.tarjeta); nuevo = true; }
+  });
+  if (nuevo) { fijarCambios(c); subirCambios(k); }
 }
 function textoSemana(lunes) {
   const dom = conDias(lunes, 6), y1 = lunes.getFullYear(), y2 = dom.getFullYear();
@@ -1033,7 +1113,7 @@ function htmlPrograma(lunes, conBotones) {
     <small>SALIDAS DE APOYO AL SERVICIO</small><h2>Programa de predicación</h2><p>${textoSemana(lunes)}</p></div>
     <div class="prog-dias">${programa(lunes).map(d => `<div class="prog-dia${clave(d.f) === hoyK ? " hoy" : ""}">
       <div class="d"><b>${d.dia}</b><span>${diaCorto(d.f)}</span>${clave(d.f) === hoyK ? "<br><em>Hoy</em>" : ""}${d.festivo ? "<br><i>Festivo</i>" : ""}</div>
-      <div class="c"><div class="l1"><button class="pill" ${conBotones ? `onclick="abrir(${d.tarjeta})"` : "disabled"}>Hoy: tarjeta ${d.tarjeta}</button>
+      <div class="c"><div class="l1"><button class="pill" ${conBotones ? `onclick="abrir(${d.tarjeta})"` : "disabled"}>Hoy: tarjeta ${d.tarjeta}${d.grupo ? ` · ${esc(d.grupo)}` : ""}</button>
         <span class="hora">${esc(d.hora)}</span></div>
         <span class="lugar">${esc(d.lugar)}</span><span class="enc"><span>Encargado:</span> ${esc(d.enc)}</span></div></div>`).join("")}</div>
     <div class="prog-pie">${NOTAS.map(n => `<p>${n}</p>`).join("")}<q>${TEXTO_SALIDAS[0]}</q><span>${TEXTO_SALIDAS[1]}</span>
@@ -1099,6 +1179,7 @@ function imagenSalidas(lunes) {
     const pw = ctx.measureText(pill).width + 28;
     ctx.fillStyle = "#f2e5bc"; ctx.beginPath(); ctx.roundRect(cols.tar, mid - 19, pw, 38, 19); ctx.fill();
     ctx.fillStyle = "#3a2a05"; ctx.fillText(pill, cols.tar + 14, mid + 8);
+    if (d.grupo) { ctx.fillStyle = "#7a5c1c"; ctx.font = `700 17px ${S}`; ctx.fillText("Apoyo al " + d.grupo, cols.tar + 14, mid + 40); }
     ctx.fillStyle = "#1f2a3a"; ctx.font = `700 27px ${S}`; ctx.fillText(d.hora, cols.hora, mid + 9);
     ctx.fillStyle = "#9a4f12"; ctx.font = `700 25px ${S}`;
     lu.forEach((t, j) => ctx.fillText(t, cols.lugar, mid + 9 - (lu.length - 1) * 15 + j * 30));
@@ -1118,7 +1199,7 @@ function imagenSalidas(lunes) {
 }
 function textoWhatsApp(lunes) {
   return `*Programa de predicación*\n_${textoSemana(lunes)}_\n\n` + programa(lunes).map(d =>
-    `*${d.dia} ${diaCorto(d.f)}*${d.festivo ? " (festivo)" : ""}\nHoy: tarjeta ${d.tarjeta}\n${d.hora} · ${d.lugar}\nEncargado: ${d.enc}`).join("\n\n") +
+    `*${d.dia} ${diaCorto(d.f)}*${d.festivo ? " (festivo)" : ""}\nHoy: tarjeta ${d.tarjeta}${d.grupo ? " (apoyo al " + d.grupo + ")" : ""}\n${d.hora} · ${d.lugar}\nEncargado: ${d.enc}`).join("\n\n") +
     `\n\n${NOTAS.join("\n")}\n\n_“${TEXTO_SALIDAS[0]}”_ ${TEXTO_SALIDAS[1]}`;
 }
 
@@ -1131,7 +1212,9 @@ function pintarSalidasAdmin() {
     (k === actualK ? " (esta semana)" : k === clave(conDias(lunesDe(hoy()), 7)) ? " (la próxima)" : "");
   $("salImagen").src = imagenSalidas(semanaAdmin).toDataURL("image/png");
   $("salEditor").innerHTML = programa(semanaAdmin).map(d => `<div class="ed-dia">
-    <h4>${d.dia} ${diaCorto(d.f)} <span>· tarjeta ${d.tarjeta}${d.festivo ? " · festivo" : ""}</span></h4>
+    <h4>${d.dia} ${diaCorto(d.f)} <span>${d.festivo ? "· festivo" : ""}</span></h4>
+    <div class="fila"><select class="${d.tarjeta !== d.base.tarjeta ? "cambiado" : ""}" aria-label="Tarjeta del ${d.dia}" onchange="cambiarSalida(${d.i},'tarjeta',this.value)">
+      ${TARJETAS.map(t => `<option value="${t.n}"${t.n === d.tarjeta ? " selected" : ""}>Tarjeta ${dos(t.n)}${ASIG[t.n] ? " · " + esc(ASIG[t.n].grupo) : ""} · ${esc(t.b)}</option>`).join("")}</select></div>
     <div class="fila"><input class="hora${d.hora !== d.base.hora ? " cambiado" : ""}" value="${esc(d.hora)}" aria-label="Hora del ${d.dia}" onchange="cambiarSalida(${d.i},'hora',this.value)">
       <input class="${d.lugar !== d.base.lugar ? "cambiado" : ""}" value="${esc(d.lugar)}" aria-label="Lugar del ${d.dia}" onchange="cambiarSalida(${d.i},'lugar',this.value)"></div>
     <div class="fila"><input class="${d.enc !== d.base.enc ? "cambiado" : ""}" value="${esc(d.enc)}" aria-label="Encargado del ${d.dia}" onchange="cambiarSalida(${d.i},'enc',this.value)"></div></div>`).join("");
@@ -1140,7 +1223,7 @@ function cambiarSalida(i, campo, valor) {
   const c = leerCambios(), k = clave(semanaAdmin), d = programa(semanaAdmin)[i];
   const dia = (c[k] = c[k] || {})[i] = c[k][i] || {};
   valor = valor.trim();
-  if (!valor || valor === d.base[campo]) delete dia[campo]; else dia[campo] = valor;
+  if (!valor || valor === String(d.base[campo])) delete dia[campo]; else dia[campo] = valor;
   if (!Object.keys(dia).length) delete c[k][i];
   if (!Object.keys(c[k]).length) delete c[k];
   fijarCambios(c); pintarSalidasAdmin(); subirCambios(k);
@@ -1162,6 +1245,7 @@ async function subirCambios(k) {
 }
 const avisoSalidas = (t, cl) => { $("avisoSalidas").textContent = t; $("avisoSalidas").className = "aviso-guardar " + (cl || ""); };
 async function compartirSalidas() {
+  fijarTarjetas(semanaAdmin);
   const nombre = `salidas-${clave(semanaAdmin)}.png`;
   const blob = await new Promise(r => imagenSalidas(semanaAdmin).toBlob(r, "image/png"));
   const archivo = new File([blob], nombre, { type: "image/png" });
@@ -1173,6 +1257,7 @@ async function compartirSalidas() {
   avisoSalidas("La imagen se descargó. Adjúntala en WhatsApp.", "ok");
 }
 function copiarSalidas() {
+  fijarTarjetas(semanaAdmin);
   const t = textoWhatsApp(semanaAdmin);
   navigator.clipboard.writeText(t).then(() => avisoSalidas("Texto copiado. Pégalo en el chat de WhatsApp.", "ok"),
     () => prompt("Copia el texto:", t));
