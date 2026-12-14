@@ -364,6 +364,8 @@
         <div class="fila"><label class="ancho" for="asEncSel">Superintendente:</label><select id="asEncSel" onchange="cambiarEncargado()"></select></div>
         <div class="fila" id="filaEncOtro" style="display:none"><input id="asEnc" type="text" autocomplete="off" placeholder="Escribe el nombre" spellcheck="false" autocapitalize="words">
           <button class="btn-guardar-sup" onclick="guardarSuper($('asEnc').value)">Guardar</button></div>
+        <div class="fila"><label class="ancho" for="asLugar">Lugar de salida:</label><input id="asLugar" type="text" autocomplete="off" spellcheck="false" placeholder="Ej.: Casa de Diego Orozco">
+          <button class="btn-guardar-sup" onclick="guardarLugar()">Guardar</button></div>
         <p class="aviso-guardar" id="avisoSup"></p>
         <p class="sub">2. Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
         <div class="manzanas elegir" id="asTarjetas"></div>
@@ -632,6 +634,7 @@ async function cargarAdmin() {
     sel.innerHTML = `<option value="">Todos los grupos</option>` + grupos.map(g => `<option>${esc(g)}</option>`).join("");
     sel.value = antes;
     await Promise.all([traerCambiosHoja(), traerDatos()]);
+    fijarTarjetas(lunesDe(hoy())); fijarTarjetas(conDias(lunesDe(hoy()), 7));
     pintarSalidasAdmin();
     pintarAdmin();
     pintarAsignacion();
@@ -798,6 +801,7 @@ const diasHasta = f => Math.round((deClave(f) - hoy()) / 864e5);
 let AJUSTES = (() => { try { return JSON.parse(localStorage.getItem("ajustes") || "{}"); } catch (e) { return {}; } })();
 const numGrupo = g => String(GRUPOS.indexOf(g) + 1);
 const supDe = g => (AJUSTES.superintendentes || {})[numGrupo(g)] || "";
+const lugarDe = g => (AJUSTES.lugares || {})[numGrupo(g)] || "";
 const supDeAsig = a => supDe(a.grupo) || a.enc || "";
 const quien = a => a.grupo + (supDeAsig(a) ? ` (${supDeAsig(a)})` : "");
 const numsAsig = () => Object.keys(ASIG).map(Number).filter(n => TARJETAS.some(t => t.n === n) && ASIG[n].grupo).sort((a, b) => a - b);
@@ -919,8 +923,9 @@ function pintarEncargados() {
   const nombres = [...new Set([...ENCARGADOS_FINDE, ...sup].filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   $("asEncSel").innerHTML = `<option value="">Elige al superintendente…</option>` + nombres.map(x => `<option>${esc(x)}</option>`).join("") + `<option value="__otro">Otro… (escribir)</option>`;
 }
-function mostrarSuper() {   // muestra el superintendente guardado del grupo elegido
+function mostrarSuper() {   // muestra el superintendente y el lugar guardados del grupo elegido
   $("asEncSel").value = supDe($("asGrupo").value);
+  $("asLugar").value = lugarDe($("asGrupo").value);
   $("filaEncOtro").style.display = "none"; $("asEnc").value = "";
   textoBotonAsignar();
 }
@@ -930,24 +935,32 @@ function cambiarEncargado() {
   $("filaEncOtro").style.display = "none";
   guardarSuper(v);
 }
-async function guardarSuper(nombre) {
-  const g = $("asGrupo").value; nombre = (nombre || "").trim();
-  if (!GRUPOS.includes(g)) return avisoSup("Elige primero el grupo.", "espera");
-  if ($("asEncSel").value === "__otro" && nombre.length < 2) { $("asEnc").focus(); return avisoSup("Escribe el nombre.", "espera"); }
-  const sup = { ...(AJUSTES.superintendentes || {}) };
-  if (nombre) sup[numGrupo(g)] = nombre; else delete sup[numGrupo(g)];
+async function guardarAjuste(campo, g, valor, listo) {
+  const obj = { ...(AJUSTES[campo] || {}) };
+  if (valor) obj[numGrupo(g)] = valor; else delete obj[numGrupo(g)];
   avisoSup("Guardando…");
   try {
-    const j = await enviarAdmin({ accion: "guardarDatos", nombre: "ajustes", cambio: { superintendentes: Object.keys(sup).length ? sup : null } });
+    const j = await enviarAdmin({ accion: "guardarDatos", nombre: "ajustes", cambio: { [campo]: Object.keys(obj).length ? obj : null } });
     if (!j.ok) {
       avisoSup(j.error === "clave" ? "La clave ya no sirve: vuelve a entrar." : j.error === "bloqueado" ? "Demasiados intentos con la clave. Espera 15 minutos."
         : "El registro de Google todavía no tiene el código de asignaciones (versión 3).", "espera");
       mostrarSuper(); return;
     }
     AJUSTES = j.datos || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
-    pintarEncargados(); pintarAsignacion(); pintarMisTarjetas();
-    avisoSup(nombre ? `✓ Guardado: el superintendente del ${g} es ${nombre}.` : `✓ El ${g} quedó sin superintendente.`, "ok");
+    pintarEncargados(); pintarAsignacion(); pintarMisTarjetas(); pintarSalidasAdmin();
+    avisoSup(listo, "ok");
   } catch (e) { avisoSup("Sin conexión. Intenta de nuevo con internet.", "espera"); mostrarSuper(); }
+}
+function guardarLugar() {
+  const g = $("asGrupo").value, v = $("asLugar").value.trim();
+  if (!GRUPOS.includes(g)) return avisoSup("Elige primero el grupo.", "espera");
+  guardarAjuste("lugares", g, v, v ? `✓ Guardado: las salidas que apoyen al ${g} serán en ${v}.` : `✓ El ${g} quedó sin lugar de salida.`);
+}
+async function guardarSuper(nombre) {
+  const g = $("asGrupo").value; nombre = (nombre || "").trim();
+  if (!GRUPOS.includes(g)) return avisoSup("Elige primero el grupo.", "espera");
+  if ($("asEncSel").value === "__otro" && nombre.length < 2) { $("asEnc").focus(); return avisoSup("Escribe el nombre.", "espera"); }
+  guardarAjuste("superintendentes", g, nombre, nombre ? `✓ Guardado: el superintendente del ${g} es ${nombre}.` : `✓ El ${g} quedó sin superintendente.`);
 }
 const avisoAsig = (t, cl) => { $("avisoAsig").textContent = t; $("avisoAsig").className = "aviso-guardar " + (cl || ""); };
 async function guardarAsig(cambio, listo) {
@@ -1110,11 +1123,19 @@ function planTarjetas(lunes) {
   const grupos = [...new Set(nums.map(n => ASIG[n].grupo))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
   const pend = {};
   grupos.forEach(g => pend[g] = nums.filter(n => ASIG[n].grupo === g && !avanceAsig(n, ASIG[n]).terminada));
-  const semana = Math.round((lunes - deClave(SEMANA_CERO)) / (7 * 864e5)), G = grupos.length, plan = [];
+  const guardado = leerCambios()[clave(lunes)] || {}, hoyK = clave(hoy()), G = grupos.length, plan = [];
   for (let i = 0; i < 7; i++) {
-    let elegida = null; const dia = clave(conDias(lunes, i));
+    const f = conDias(lunes, i), dia = clave(f);
+    const ya = guardado[i] && Number(guardado[i].plan);
+    if (dia < hoyK && ya) {   // un día que ya pasó se queda como estaba
+      grupos.forEach(g => { const j = pend[g].indexOf(ya); if (j >= 0) pend[g].splice(j, 1); });
+      plan.push(ya); continue;
+    }
+    // Turno: desde el día de inicio, cada salida apoya al grupo siguiente (Grupo 1, 2, 3…)
+    const turno = Math.round((f - deClave(INICIO_ASIGNACIONES)) / 864e5);
+    let elegida = null;
     for (let k = 0; k < G && !elegida; k++) {
-      const g = grupos[(((semana * 7 + i + k) % G) + G) % G];
+      const g = grupos[(((turno + k) % G) + G) % G];
       const j = pend[g].findIndex(n => ASIG[n].desde <= dia);   // solo tarjetas cuya asignación ya empezó
       if (j >= 0) elegida = pend[g].splice(j, 1)[0];
     }
@@ -1125,25 +1146,30 @@ function planTarjetas(lunes) {
 function programa(lunes) {
   const cambios = leerCambios()[clave(lunes)] || {}, plan = planTarjetas(lunes);
   return SALIDAS.map((s, i) => {
-    const f = conDias(lunes, i), festivo = esFestivo(f);
-    const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: s.lugar,
-                   enc: s.enc || encargadoFinde(lunes, i === 5), tarjeta: (plan && plan[i]) || tarjetaDel(f) };
-    const d = { i, f, dia: s.dia, festivo, base, ...base, ...(cambios[i] || {}) };
-    d.tarjeta = TARJETAS.some(t => t.n === Number(d.tarjeta)) ? Number(d.tarjeta) : base.tarjeta;
-    const asg = ASIG[d.tarjeta];
-    d.grupo = asg && asg.grupo && (!asg.desde || asg.desde <= clave(f)) ? asg.grupo : "";   // solo si ese día la asignación ya empezó
+    const f = conDias(lunes, i), festivo = esFestivo(f), ch = cambios[i] || {};
+    // Tarjeta: la que puso el administrador a mano; si no, la del plan (recalculado o guardado); si no, una por día del año
+    const auto = (plan && plan[i]) || Number(ch.plan) || tarjetaDel(f);
+    const valida = n => TARJETAS.some(t => t.n === Number(n));
+    const tarjeta = valida(ch.tarjeta) ? Number(ch.tarjeta) : valida(auto) ? Number(auto) : tarjetaDel(f);
+    const asg = ASIG[tarjeta];
+    const grupo = asg && asg.grupo && (!asg.desde || asg.desde <= clave(f)) ? asg.grupo : "";   // solo si ese día la asignación ya empezó
+    const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: (grupo && lugarDe(grupo)) || s.lugar,
+                   enc: s.enc || encargadoFinde(lunes, i === 5), tarjeta: valida(auto) ? Number(auto) : tarjetaDel(f) };
+    const d = { i, f, dia: s.dia, festivo, base, ...base, ...ch };
+    d.tarjeta = tarjeta; d.grupo = grupo;
     return d;
   });
 }
-// Al compartir la hoja, las tarjetas del plan quedan guardadas para todos
+// Guarda para todos el plan de los días que faltan (se recalcula con cada reporte nuevo al entrar el administrador)
 function fijarTarjetas(lunes) {
-  if (!planTarjetas(lunes)) return;
-  const c = leerCambios(), k = clave(lunes); let nuevo = false;
-  programa(lunes).forEach(d => {
-    const dia = (c[k] = c[k] || {})[d.i] = c[k][d.i] || {};
-    if (!dia.tarjeta) { dia.tarjeta = String(d.tarjeta); nuevo = true; }
+  const plan = planTarjetas(lunes); if (!plan) return;
+  const c = leerCambios(), k = clave(lunes), hoyK = clave(hoy()); let nuevo = false;
+  plan.forEach((n, i) => {
+    if (!n || clave(conDias(lunes, i)) < hoyK) return;
+    const dia = (c[k] = c[k] || {})[i] = c[k][i] || {};
+    if (dia.plan !== String(n)) { dia.plan = String(n); nuevo = true; }
   });
-  if (nuevo) { fijarCambios(c); subirCambios(k); }
+  if (nuevo) { fijarCambios(c); subirCambios(k, true); }
 }
 function textoSemana(lunes) {
   const dom = conDias(lunes, 6), y1 = lunes.getFullYear(), y2 = dom.getFullYear();
@@ -1304,13 +1330,14 @@ function cambiarSalida(i, campo, valor) {
 function restablecerSemana() {
   const c = leerCambios(), k = clave(semanaAdmin); delete c[k]; fijarCambios(c); pintarSalidasAdmin(); subirCambios(k);
 }
-async function subirCambios(k) {
-  if (!SALIDAS_EN_HOJA) { avisoSalidas("Cambio guardado en este celular y en la imagen.", "ok"); return; }
-  avisoSalidas("Guardando el cambio para todos…", "espera");
+async function subirCambios(k, callado) {
+  if (!SALIDAS_EN_HOJA) { if (!callado) avisoSalidas("Cambio guardado en este celular y en la imagen.", "ok"); return; }
+  if (!callado) avisoSalidas("Guardando el cambio para todos…", "espera");
   try {
     const resp = await fetch(URL_SALIDAS, { method: "POST", body: JSON.stringify({ accion: "guardarSalidas",
       semana: k, cambios: leerCambios()[k] || {}, clave: sessionStorage.getItem("claveAdmin") }) });
     const j = await resp.json();
+    if (callado && j.ok) return;
     avisoSalidas(j.ok ? "✓ Guardado: los hermanos ya lo ven en la app."
       : j.error === "bloqueado" ? "La clave está bloqueada por muchos intentos. Espera 15 minutos."
       : "No se pudo guardar para todos (" + (j.error || "error") + ").", j.ok ? "ok" : "espera");

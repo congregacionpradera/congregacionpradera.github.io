@@ -37,6 +37,7 @@ function registroFalso() {
   return r;
 }
 
+const TARJ_LETRAS = { 1: "A,B,C,D", 2: "A,B,C,D,E", 3: "F,G,H,I", 6: "A,B,C,D", 7: "A,B,C,D,E", 8: "F,G,H,I" };
 const navegador = await chromium.launch();
 async function celular(registro, extra = {}) {
   const ctx = await navegador.newContext({ ...devices["iPhone 13"], serviceWorkers: "block", ...extra });
@@ -257,18 +258,35 @@ console.log("\nAsignación de tarjetas");
   ok(new Set(nums).size === 7 && nums.every(n => n <= 10), "la semana no repite tarjeta y solo usa las asignadas", nums.join(","));
   await admin.evaluate(() => copiarSalidas()); await admin.waitForTimeout(600);
   const k = await admin.evaluate(() => clave(semanaAdmin));
-  ok(reg.salidas[k] && Object.keys(reg.salidas[k]).length === 7 && reg.salidas[k][0].tarjeta == nums[0], "al compartir la hoja, las tarjetas quedan fijas para todos");
+  const desdeHoy = await admin.evaluate(() => (new Date().getDay() + 6) % 7);
+  ok(reg.salidas[k] && nums.every((n, i) => i < desdeHoy || (reg.salidas[k][i] && reg.salidas[k][i].plan == n)), "las tarjetas de los días que faltan quedan guardadas para todos", JSON.stringify(reg.salidas[k]));
   reg.asignaciones[11] = { grupo: "Grupo 3", desde: "2099-01-01", hasta: "2099-02-01" };
   await admin.click("text=Actualizar"); await admin.waitForTimeout(800);
   ok(!(await admin.evaluate(() => programa(semanaAdmin).map(d => d.tarjeta))).includes(11), "una tarjeta que todavía no empieza no sale en las salidas");
   delete reg.asignaciones[11]; await admin.click("text=Actualizar"); await admin.waitForTimeout(800);
   const herm = await celular(reg);
   await herm.goto(URL + "#salidas"); await herm.waitForTimeout(900);
-  ok((await herm.textContent("#salProg")).includes(`tarjeta ${nums[0]} · Grupo`), "el hermano ve en las salidas la tarjeta y el grupo al que se apoya");
+  const hoyI = await herm.evaluate(() => (new Date().getDay() + 6) % 7);
+  ok((await herm.textContent("#salProg")).includes(`tarjeta ${nums[hoyI]} · Grupo`), "el hermano ve en las salidas la tarjeta y el grupo al que se apoya");
   delete reg.salidas[k];
 
   await admin.evaluate(() => devolver(numsAsig(), true)); await admin.waitForTimeout(500);
   ok(!Object.keys(reg.asignaciones).length, "«Quitar todas las asignaciones» deja todas libres");
+
+  // Lugar de salida del grupo y recálculo con reportes nuevos
+  await admin.click("#asGrupos button >> text=Grupo 2"); await admin.fill("#asLugar", "Casa de Prueba G2"); await admin.click("#asLugar + .btn-guardar-sup"); await admin.waitForTimeout(400);
+  ok(reg.ajustes.lugares && reg.ajustes.lugares["2"] === "Casa de Prueba G2", "el lugar de salida del Grupo 2 queda guardado");
+  for (const n of Object.keys(reg.asignaciones)) delete reg.asignaciones[n];
+  [1, 2, 3].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 1", desde: hace(10), hasta: hace(-30) });
+  [6, 7, 8].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 2", desde: hace(10), hasta: hace(-30) });
+  await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
+  const sem = await admin.evaluate(() => { semanaAdmin = conDias(lunesDe(hoy()), 7); return programa(semanaAdmin).map(d => [d.tarjeta, d.grupo, d.lugar]); });
+  ok(sem.filter(d => d[1] === "Grupo 2").every(d => d[2] === "Casa de Prueba G2"), "las salidas que apoyan al Grupo 2 son en su lugar");
+  const antes = sem.find(d => d[1] === "Grupo 1")[0];
+  reg.reportes.push({ id: "r9", fecha: hace(0), tarjeta: antes, manzanas: TARJ_LETRAS[antes], capitan: "X", grupo: "Grupo 1", estado: "" });
+  await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
+  const despues = await admin.evaluate(() => programa(semanaAdmin).filter(d => d.grupo === "Grupo 1").map(d => d.tarjeta));
+  ok(!despues.includes(antes), "si reportan una tarjeta terminada, la lista pasa sola a la siguiente", antes + " → " + despues);
 
   // Registro todavía sin la versión 3: avisa sin romperse
   reg.sinDatos = true;
