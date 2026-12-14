@@ -274,14 +274,20 @@ console.log("\nAsignación de tarjetas");
   ok(!Object.keys(reg.asignaciones).length, "«Quitar todas las asignaciones» deja todas libres");
 
   // Lugar de salida del grupo y recálculo con reportes nuevos
-  await admin.click("#asGrupos button >> text=Grupo 2"); await admin.fill("#asLugar", "Casa de Prueba G2"); await admin.click("#asLugar + .btn-guardar-sup"); await admin.waitForTimeout(400);
-  ok(reg.ajustes.lugares && reg.ajustes.lugares["2"] === "Casa de Prueba G2", "el lugar de salida del Grupo 2 queda guardado");
+  await admin.click("#asGrupos button >> text=Grupo 2"); await admin.fill("#asLugar", "Casa de Prueba G2\nOtra Casa G2"); await admin.click("text=Guardar casas del grupo"); await admin.waitForTimeout(400);
+  ok(reg.ajustes.lugares && reg.ajustes.lugares["2"] === "Casa de Prueba G2|Otra Casa G2", "las casas del Grupo 2 quedan guardadas");
+  await admin.fill("#lugaresDomingo", "Casa Domingo"); await admin.click("text=Guardar casas del domingo"); await admin.waitForTimeout(400);
+  ok(reg.ajustes.lugares["dom"] === "Casa Domingo", "las casas del domingo quedan guardadas");
   for (const n of Object.keys(reg.asignaciones)) delete reg.asignaciones[n];
   [1, 2, 3].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 1", desde: hace(10), hasta: hace(-30) });
   [6, 7, 8].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 2", desde: hace(10), hasta: hace(-30) });
   await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
   const sem = await admin.evaluate(() => { semanaAdmin = conDias(lunesDe(hoy()), 7); return programa(semanaAdmin).map(d => [d.tarjeta, d.grupo, d.lugar]); });
-  ok(sem.filter(d => d[1] === "Grupo 2").every(d => d[2] === "Casa de Prueba G2"), "las salidas que apoyan al Grupo 2 son en su lugar");
+  ok(sem[1][1] === "Grupo 2" && ["Casa de Prueba G2", "Otra Casa G2"].includes(sem[1][2]), "el martes apoya al Grupo 2, en una de sus casas", JSON.stringify(sem[1]));
+  ok(sem[0][1] === "Grupo 1", "el lunes apoya al Grupo 1");
+  ok(sem[6][2] === "Casa Domingo", "el domingo es en una casa de la lista del domingo");
+  const sem2 = await admin.evaluate(() => programa(conDias(semanaAdmin, 7))[1][2]);
+  ok(sem2 !== sem[1][2], "las casas del grupo se turnan de una semana a otra", sem[1][2] + " / " + sem2);
   const antes = sem.find(d => d[1] === "Grupo 1")[0];
   reg.reportes.push({ id: "r9", fecha: hace(0), tarjeta: antes, manzanas: TARJ_LETRAS[antes], capitan: "X", grupo: "Grupo 1", estado: "" });
   await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
