@@ -400,10 +400,17 @@
         <div id="asignadas"></div>
         <details class="casas" id="panelCasas">
           <summary>🏠 Casas para las salidas (<span id="numCasas">0</span>)</summary>
-          <p class="sub">Marca a qué grupos les queda cerca cada casa (1 a 6) y si sirve para el domingo (Dom). Las casas de cada grupo se turnan semana a semana. El domingo se apoya al grupo más atrasado, en una casa del domingo que le quede cerca.</p>
+          <p class="sub">Marca a qué grupos les queda cerca cada casa (1 a 6) y si sirve para el domingo (Dom). Las casas de cada grupo se turnan semana a semana. El domingo se apoya a uno de los 3 grupos más atrasados, en una casa del domingo que le quede cerca.</p>
           <ul class="lista-casas" id="listaCasas"></ul>
           <div class="fila" style="margin-top:8px"><input id="casaNueva" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otra casa…"><button class="btn-guardar-sup" onclick="agregarCasa()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoCasas"></p>
+        </details>
+        <details class="casas" id="panelVarones">
+          <summary>👥 Varones que sacan el grupo (<span id="numVarones">0</span>)</summary>
+          <p class="sub">Desde enero, el sábado y el domingo los sacan estos hermanos por turnos (nadie repite hasta que pasen todos). De aquí también salen los superintendentes.</p>
+          <ul class="lista-casas" id="listaVarones"></ul>
+          <div class="fila" style="margin-top:8px"><input id="varonNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otro hermano…"><button class="btn-guardar-sup" onclick="agregarVaron()">Agregar</button></div>
+          <p class="aviso-guardar" id="avisoVarones"></p>
         </details>
         <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
       </div>
@@ -895,7 +902,7 @@ function pintarAsignacion() {
   const grupos = [...new Set([...GRUPOS, ...REPORTES.map(r => r.grupo).filter(Boolean)])];
   selG.innerHTML = grupos.map(g => `<option>${esc(g)}</option>`).join(""); if (antes) selG.value = antes;
   pintarBotonesGrupo();
-  pintarEncargados(); pintarCasas();
+  pintarEncargados(); pintarCasas(); pintarVarones();
   const libres = estados.filter(e => !ASIG[e.t.n]);
   elegidas = new Set([...elegidas].filter(n => !ASIG[n]));
   $("asTarjetas").innerHTML = libres.map(e => `<button data-n="${e.t.n}" class="${vieja(e) ? "vieja" : ""} ${elegidas.has(e.t.n) ? "on" : ""}"
@@ -969,7 +976,7 @@ const avisoSup = (t, cl) => { $("avisoSup").textContent = t; $("avisoSup").class
 // Lista de hermanos para elegir al superintendente (o «Otro…» para escribirlo)
 function pintarEncargados() {
   const sup = Object.values(AJUSTES.superintendentes || {});
-  const nombres = [...new Set([...ENCARGADOS_FINDE, ...sup].filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  const nombres = [...new Set([...listaVarones(), ...sup].filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   $("asEncSel").innerHTML = `<option value="">Elige al superintendente…</option>` + nombres.map(x => `<option>${esc(x)}</option>`).join("") + `<option value="__otro">Otro… (escribir)</option>`;
 }
 function mostrarSuper() {   // muestra el superintendente y el lugar guardados del grupo elegido
@@ -1046,6 +1053,25 @@ function quitarCasa(i) {
   const L = { ...lugaresObj() };
   Object.keys(L).forEach(k => L[k] = listaLugares(k).filter(x => x !== c).join("|"));
   guardarLugares(L, `✓ Quitada: ${c}.`);
+}
+// Lista de varones que sacan el grupo (sábado y domingo, y de ahí los superintendentes)
+function pintarVarones() {
+  const l = listaVarones();
+  $("numVarones").textContent = l.length;
+  $("listaVarones").innerHTML = l.map((v, i) => `<li><div class="nom"><span>${esc(v)}</span><button title="Quitar" onclick="quitarVaron(${i})">✕</button></div></li>`).join("");
+}
+const avisoVarones = (t, cl) => { $("avisoVarones").textContent = t; $("avisoVarones").className = "aviso-guardar " + (cl || ""); };
+function guardarVarones(l, listo) { guardarAjuste("varones", "lista", l.join("|"), listo, "avisoVarones"); }
+function agregarVaron() {
+  const v = $("varonNuevo").value.trim().replace(/\|/g, " ").replace(/\s+/g, " ");
+  if (v.length < 3) return avisoVarones("Escribe el nombre.", "espera");
+  if (listaVarones().some(x => limpiar(x) === limpiar(v))) return avisoVarones("Ese hermano ya está en la lista.", "espera");
+  $("varonNuevo").value = "";
+  guardarVarones([...listaVarones(), v], `✓ Agregado: ${v}.`);
+}
+function quitarVaron(i) {
+  const v = listaVarones()[i]; if (!v || !confirm(`¿Quitar a ${v} de la lista?`)) return;
+  guardarVarones(listaVarones().filter(x => x !== v), `✓ Quitado: ${v}.`);
 }
 async function guardarSuper(nombre) {
   const g = $("asGrupo").value; nombre = (nombre || "").trim();
@@ -1183,6 +1209,17 @@ const ENCARGADOS_FINDE = [
   "Jhonatan Jehu Infante", "Nelson Javier Jiménez", "Juan Pablo Londoño", "Alirio Morales", "Víctor Morales",
   "César Augusto Murillo", "Ricardo Andrés Salgado", "Víctor Sánchez", "José Jairo Solís",
 ];
+// Desde enero de 2027: los varones que dio el hermano Hayderson (sin Uwe Bunk).
+// El administrador la puede cambiar en «Varones que sacan el grupo» (se guarda en «ajustes» → varones.lista).
+const VARONES_INICIALES = [
+  "Enrique Pineda", "Darío Chalarca", "Diego Orozco", "Hernán Londoño", "Juan David Bunk", "José Daniel Henao", "Jaime Gómez",
+  "Jorge Gómez", "Genderson Ocampo", "Carlos Mario Buitrago", "Benjamín Arango", "Jhon Eider Montoya Jiménez", "Luis Castrillón",
+  "Juan Manuel Henao", "Jorge Iván Betancourth", "Jhojan Felipe Duque", "Hayderson Espejo", "Orlando Franco", "Jhonatan Jehu Infante",
+  "Nelson Javier Jiménez", "Juan Pablo Londoño",
+  "Alirio Morales", "Víctor Morales", "César Augusto Murillo", "Ricardo Andrés Salgado", "Víctor Sánchez", "José Jairo Solís",
+];
+const SEMANA_LISTA_NUEVA = "2027-01-04";   // desde este lunes se usa la lista de varones nueva (diciembre sigue igual)
+const listaVarones = () => { const l = String((AJUSTES.varones || {}).lista || "").split("|").map(x => x.trim()).filter(Boolean); return l.length ? l : VARONES_INICIALES; };
 const SEMANA_CERO = "2026-12-14";   // primera semana de la rotación (lunes)
 const HORA_FESTIVO = "9:30 a. m.";  // si el día es festivo, la salida de la mañana es a esta hora
 const CONGREGACION = "Congregación La Pradera";
@@ -1221,20 +1258,23 @@ function tarjetaDel(f) {
 // Vuelta número v de la lista: mezcla fija (la misma en todos los celulares). El primero de una
 // vuelta nunca es el último de la anterior, para que nadie saque domingo y sábado seguidos.
 const VUELTAS = {};
-function vuelta(v) {
-  if (VUELTAS[v]) return VUELTAS[v];
-  const l = [...ENCARGADOS_FINDE];
+// Una «vuelta» es la lista mezclada (igual en todos los celulares); nadie repite hasta que pase toda la lista
+function vuelta(v, lista = ENCARGADOS_FINDE) {
+  const k = v + "·" + lista.join("|");
+  if (VUELTAS[k]) return VUELTAS[k];
+  const l = [...lista];
   let s = 1000 + v * 7919; const azar = () => (s = (s * 48271) % 2147483647) / 2147483647;
   for (let k = l.length - 1; k > 0; k--) { const j = Math.floor(azar() * (k + 1)); [l[k], l[j]] = [l[j], l[k]]; }
-  if (v > 0 && l.length > 1) { const ant = vuelta(v - 1); if (l[0] === ant[ant.length - 1]) [l[0], l[1]] = [l[1], l[0]]; }
-  return VUELTAS[v] = l;
+  if (v > 0 && l.length > 1) { const ant = vuelta(v - 1, lista); if (l[0] === ant[ant.length - 1]) [l[0], l[1]] = [l[1], l[0]]; }
+  return VUELTAS[k] = l;
 }
 function encargadoFinde(lunes, sabado) {
-  if (!ENCARGADOS_FINDE.length) return "Por asignar";
-  const semanas = Math.round((lunes - deClave(SEMANA_CERO)) / (7 * 864e5));
+  const nueva = clave(lunes) >= SEMANA_LISTA_NUEVA, lista = nueva ? listaVarones() : ENCARGADOS_FINDE;
+  if (!lista.length) return "Por asignar";
+  const semanas = Math.round((lunes - deClave(nueva ? SEMANA_LISTA_NUEVA : SEMANA_CERO)) / (7 * 864e5));
   if (semanas < 0) return "Por asignar";
-  const n = ENCARGADOS_FINDE.length, puesto = semanas * 2 + (sabado ? 0 : 1);
-  return vuelta(Math.floor(puesto / n))[puesto % n];
+  const n = lista.length, puesto = semanas * 2 + (sabado ? 0 : 1);
+  return vuelta(Math.floor(puesto / n), lista)[puesto % n];
 }
 // Cambios hechos por el administrador: { "2026-12-14": { "3": { lugar:"…" } } }
 const leerCambios = () => { try { return JSON.parse(localStorage.getItem("salidasCambios") || "{}"); } catch (e) { return {}; } };

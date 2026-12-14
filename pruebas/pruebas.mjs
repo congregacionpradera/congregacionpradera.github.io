@@ -152,9 +152,11 @@ console.log("\nSalidas al servicio");
     };
     // Rotación del fin de semana: 60 semanas
     const turnos = [];
-    for (let w = 0; w < 60; w++) { const l = conDias(deClave(SEMANA_CERO), 7 * w); turnos.push(encargadoFinde(l, true), encargadoFinde(l, false)); }
-    const n = ENCARGADOS_FINDE.length;
+    for (let w = 0; w < 60; w++) { const l = conDias(deClave(SEMANA_LISTA_NUEVA), 7 * w); turnos.push(encargadoFinde(l, true), encargadoFinde(l, false)); }
+    const n = listaVarones().length;
     res.vueltaCompleta = [0, 1, 2].every(v => new Set(turnos.slice(v * n, v * n + n)).size === n);
+    res.nVarones = n; res.sinUwe = !turnos.includes("Uwe Bunk");
+    res.diciembre = encargadoFinde(deClave("2026-12-14"), true) === vuelta(0)[0];
     res.sinSeguidos = turnos.every((x, i) => i === 0 || x !== turnos[i - 1]);
     res.textoSemana = textoSemana(f("2026-12-28"));
     return res;
@@ -163,7 +165,9 @@ console.log("\nSalidas al servicio");
   ok(calc.festivos2027 === "2027-01-01 2027-01-11 2027-03-22 2027-03-25 2027-03-26 2027-05-01 2027-05-10 2027-05-31 2027-06-07 2027-07-05 2027-07-20 2027-08-07 2027-08-16 2027-10-18 2027-11-01 2027-11-15 2027-12-08 2027-12-25",
      "festivos de Colombia 2027 correctos", calc.festivos2027);
   ok(calc.festivoHora === "9:30 a. m.", "un lunes festivo, la salida de la mañana pasa a 9:30 a. m.", calc.festivoHora);
-  ok(calc.vueltaCompleta, "en cada vuelta salen los 28 hermanos sin repetir");
+  ok(calc.vueltaCompleta && calc.nVarones === 27, "desde enero, en cada vuelta salen los 27 hermanos sin repetir", calc.nVarones);
+  ok(calc.sinUwe, "desde enero ya no sale Uwe Bunk");
+  ok(calc.diciembre, "diciembre sigue con la lista de antes");
   ok(calc.sinSeguidos, "nadie saca el grupo dos días seguidos (sábado-domingo ni domingo-sábado)");
   ok(calc.textoSemana === "Semana del 28 de diciembre de 2026 al 3 de enero de 2027", "semana que cruza el año bien escrita", calc.textoSemana);
   await p.click("#salProg .pill >> nth=0"); await p.waitForTimeout(400);
@@ -320,6 +324,13 @@ console.log("\nAsignación de tarjetas");
 
   const lunesEnero = await admin.evaluate(() => [programa(deClave("2026-12-28"))[0].enc, programa(deClave("2027-01-04"))[0].enc]);
   ok(lunesEnero[0] === "Javier Marín" && lunesEnero[1] !== "Javier Marín", "Javier Marín saca el lunes solo hasta diciembre", lunesEnero.join(" / "));
+
+  await admin.click("#panelVarones summary");
+  ok(await admin.locator("#listaVarones li").count() === 27, "la lista de varones trae los 27 hermanos");
+  await admin.fill("#varonNuevo", "Hermano Prueba"); await admin.click("#varonNuevo + button"); await admin.waitForTimeout(350);
+  ok(reg.ajustes.varones && reg.ajustes.varones.lista.split("|").length === 28 && reg.ajustes.varones.lista.endsWith("Hermano Prueba"), "se puede agregar un varón y queda guardado");
+  await admin.locator("#listaVarones li", { hasText: "Hermano Prueba" }).locator("button").click(); await admin.waitForTimeout(350);
+  ok(!reg.ajustes.varones.lista.includes("Hermano Prueba"), "se puede quitar un varón");
 
   // Registro todavía sin la versión 3: avisa sin romperse
   reg.sinDatos = true;
