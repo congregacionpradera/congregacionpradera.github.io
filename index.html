@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Territorios · La Pradera</title>
 <meta name="theme-color" content="#1f3b4d">
@@ -148,7 +149,10 @@
   .grupos button small.sin { color:var(--gris); font-weight:500; }
   #panelAsig textarea { width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid var(--borde); border-radius:8px; font:inherit; font-size:16px; background:#fff; }
   .btn-guardar-sup { padding:9px 16px; border-radius:8px; border:none; background:var(--acento); color:#fff; font-weight:700; font-size:.95em; cursor:pointer; }
-  input, select, textarea { color:#1f2a3a; -webkit-text-fill-color:#1f2a3a; }
+  :root { color-scheme:light; }
+  input, select, textarea { color:#1f2a3a; -webkit-text-fill-color:#1f2a3a; background-color:#fff; caret-color:#1f2a3a; }
+  input::placeholder, textarea::placeholder { color:#8a949c; -webkit-text-fill-color:#8a949c; }
+  select option { color:#1f2a3a; background:#fff; }
   #panelAsig select, #panelAsig input { background:#fff; }
   .elegir button.vieja { border-color:#e0a3a3; color:#9b2c2c; }
   .elegir button.vieja.on { color:var(--azul); }
