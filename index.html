@@ -892,7 +892,7 @@ async function guardarAsig(cambio, listo) {
       return false;
     }
     ASIG = j.datos || {}; localStorage.setItem("asignaciones", JSON.stringify(ASIG));
-    pintarAsignacion(); pintarMisTarjetas();
+    pintarAsignacion(); pintarMisTarjetas(); pintarSalidasAdmin();
     avisoAsig(listo, "ok");
     return true;
   } catch (e) { avisoAsig("Sin conexión. Intenta de nuevo con internet.", "espera"); return false; }
