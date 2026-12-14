@@ -204,7 +204,7 @@ console.log("\nAsignación de tarjetas");
   await admin.fill("#clave", "buena"); await admin.click("#entrada .guardar"); await admin.waitForTimeout(800);
   ok(await admin.isVisible("#panelAsig"), "el administrador ve «Asignación de tarjetas por grupo»");
   ok((await admin.textContent("#avisosAsig")).includes("sin trabajarse"), "avisa de las tarjetas sin trabajarse hace mucho");
-  await admin.click("#asGrupos button >> text=Grupo 1"); await admin.fill("#asEnc", "Diego Orozco");
+  await admin.click("#asGrupos button >> text=Grupo 1"); await admin.selectOption("#asEncSel", "Diego Orozco");
   for (const n of ["1", "2", "3", "4", "5"]) await admin.click(`#asTarjetas button[data-n='${n}']`);
   ok((await admin.textContent("#btnAsignar")).includes("Asignar 5 tarjetas al Grupo 1"), "el botón dice «Asignar 5 tarjetas al Grupo 1»");
   await admin.click("#btnAsignar"); await admin.waitForTimeout(500);
@@ -213,7 +213,7 @@ console.log("\nAsignación de tarjetas");
   ok(!(await admin.locator("#asTarjetas button[data-n='5']").count()), "una tarjeta asignada ya no sale para asignar otra vez");
   ok(await admin.locator("#asGrupos button").count() === 6, "se ven los 6 grupos como botones");
   await admin.click("#asGrupos button >> text=Grupo 2"); await admin.click("#asGrupos button >> text=Grupo 1");
-  ok((await admin.inputValue("#asEnc")) === "Diego Orozco", "al elegir el grupo propone su encargado");
+  ok((await admin.inputValue("#asEncSel")) === "Diego Orozco", "al elegir el grupo propone su encargado");
 
   // Vencida y terminada
   reg.asignaciones[7] = { grupo: "Grupo 3", desde: hace(40), hasta: hace(3) };
@@ -230,7 +230,8 @@ console.log("\nAsignación de tarjetas");
   await cap.goto(URL); await cap.waitForTimeout(800);
   ok((await cap.locator("#misTarjetas .chips button").count()) === 5, "el hermano del Grupo 1 ve las 5 tarjetas de su grupo en el inicio");
   await cap.click("#misTarjetas .chips button >> nth=4"); await cap.waitForTimeout(400);
-  ok((await cap.textContent("#asignada")).includes("Grupo 1 (Diego Orozco)"), "en la tarjeta dice a qué grupo está asignada");
+  ok((await cap.textContent("#asignada")).includes("Grupo 1 · Superintendente: Diego Orozco"), "en la tarjeta dice el grupo y su superintendente");
+  ok((await cap.textContent("#misTarjetas")).includes("Diego Orozco"), "en el inicio sale el superintendente del grupo");
 
   admin.on("dialog", d => d.accept());
   await admin.evaluate(() => devolver([5])); await admin.waitForTimeout(500);
