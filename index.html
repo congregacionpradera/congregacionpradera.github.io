@@ -176,6 +176,12 @@
   .mini button { flex:1; padding:6px; border-radius:8px; border:1.5px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.85em; cursor:pointer; }
   .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
   .chips button { border:1px solid var(--borde); background:#f6f8f9; border-radius:999px; padding:2px 9px; font-size:.82em; cursor:pointer; color:var(--azul); }
+  #avisos { margin:0 0 8px; display:grid; gap:6px; }
+  #avisos > div { background:rgba(255,255,255,.94); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); display:flex; gap:8px; align-items:flex-start; }
+  #avisos > div.turno { border-left-color:#2e8b57; }
+  #avisos > div.urgente { border-left-color:#c0392b; }
+  #avisos > div span:first-child { font-size:1.15em; line-height:1.2; }
+  #avisos .cerrar-aviso { margin-left:auto; background:none; border:0; color:#8a96a8; font-size:1.2em; line-height:1; padding:0 2px; cursor:pointer; }
   #misTarjetas { margin:0 0 10px; }
   #misTarjetas > div { background:rgba(255,255,255,.92); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); }
   #misTarjetas > div.vencida { border-left-color:#c0392b; }
@@ -278,6 +284,7 @@
       <h2>¿Listo para buscar tu territorio?</h2>
       <p>Aquí lo tendrás. ¡Jehová te bendiga!</p>
     </div>
+    <div id="avisos"></div>
     <div id="misTarjetas"></div>
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 27 o Ciudad Jardín">
     <button class="ver-lista" id="verLista" onclick="alternarLista()">☰ Ver lista completa</button>
@@ -571,7 +578,7 @@ async function guardarReporte(callado = false) {
   if (!$("grupo").value) { alert("Elige tu grupo."); $("grupo").focus(); return false; }
   localStorage.setItem("capitan", $("capitan").value.trim());
   localStorage.setItem("grupo", $("grupo").value);
-  pintarMisTarjetas();
+  pintarMisTarjetas(); pintarAvisos();
   if (!URL_REGISTRO) { if (!callado) avisoGuardar("El registro todavía no está conectado. Avisa por WhatsApp.", "espera"); return true; }
   const r = datosReporte();
   avisoGuardar("Guardando…");
@@ -861,7 +868,7 @@ async function traerDatos() {
       AJUSTES = j.datos.ajustes || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
     }
   } catch (e) { /* sin internet: se queda con lo guardado en el celular */ }
-  pintarMisTarjetas(); pintarAsignadaVisor();
+  pintarMisTarjetas(); pintarAsignadaVisor(); pintarAvisos();
 }
 // Avance de una tarjeta desde que se asignó (cuenta lo que reporte cualquiera)
 function avanceAsig(n, a) {
@@ -1096,6 +1103,53 @@ function pintarMisTarjetas() {
   $("misTarjetas").innerHTML = `<div class="${d < 0 ? "vencida" : ""}">📌 <b>Tarjetas del ${esc(g)}</b>${supDeAsig(ASIG[mias[0]]) ? ` · ${esc(supDeAsig(ASIG[mias[0]]))}` : ""} · ${cuando}
     <div class="chips">${mias.map(n => `<button onclick="abrir(${n})">${dos(n)} · ${esc(TARJETAS.find(t => t.n === n).b.split(" - ")[0])}</button>`).join("")}</div></div>`;
 }
+// ===== Avisos al abrir la app =====
+// Salida de hoy (o de mañana, ya en la noche), «te toca sacar el grupo» y tarjetas del grupo por vencer o vencidas.
+// El ícono de la app muestra cuántos avisos importantes hay (en los celulares que lo permiten).
+// Mismo hermano aunque escriba el nombre un poco distinto: al menos dos palabras que empiecen igual (o el nombre completo igual)
+function mismoNombre(a, b) {
+  const pa = limpiar(a || "").split(/\s+/).filter(x => x.length > 2), pb = limpiar(b || "").split(/\s+/).filter(x => x.length > 2);
+  if (!pa.length || !pb.length) return false;
+  if (pa.join(" ") === pb.join(" ")) return true;
+  const igual = (x, y) => x === y || (x.length >= 5 && y.length >= 5 && x.slice(0, 5) === y.slice(0, 5));
+  return pa.filter(x => pb.some(y => igual(x, y))).length >= 2;
+}
+function avisosDelDia() {
+  const lista = [], ahora = new Date(), h = hoy();
+  const dia = ahora.getHours() >= 18 ? conDias(h, 1) : h;
+  const sal = programa(lunesDe(dia))[(dia.getDay() + 6) % 7];
+  if (sal) lista.push({ ico: "📅", clase: "", texto: `<b>${dia === h ? "Hoy" : "Mañana"}:</b> salida a las ${esc(sal.hora)} en ${esc(sal.lugar)} · tarjeta ${dos(sal.tarjeta)}${sal.grupo ? " (apoyo al " + esc(sal.grupo) + ")" : ""}${sal.enc ? " · saca el grupo " + esc(sal.enc) : ""}`, n: sal.tarjeta });
+  // ¿Me toca sacar el grupo en los próximos 7 días?
+  const yo = localStorage.getItem("capitan");
+  if (yo) for (let i = 0; i < 8; i++) {
+    const f = conDias(h, i), s = programa(lunesDe(f))[(f.getDay() + 6) % 7];
+    if (s && mismoNombre(s.enc, yo)) {
+      lista.push({ ico: "🙋", clase: "turno", importante: true, clave: "turno" + clave(f),
+        texto: `<b>Te toca sacar el grupo ${i === 0 ? "hoy" : i === 1 ? "mañana" : "el " + s.dia.toLowerCase() + " " + f.getDate()}</b> a las ${esc(s.hora)} en ${esc(s.lugar)} · tarjeta ${dos(s.tarjeta)}` });
+      break;
+    }
+  }
+  // Tarjetas del grupo por vencer o vencidas
+  const g = localStorage.getItem("grupo");
+  if (g) numsAsig().filter(n => ASIG[n].grupo === g).forEach(n => {
+    const e = estadoAsig(n, ASIG[n]);
+    if (e.av.terminada || diasHasta(ASIG[n].desde) > 0 || e.d > DIAS_POR_VENCER) return;
+    lista.push({ ico: "⏰", clase: e.d < 0 ? "urgente" : "", importante: true, clave: "vence" + n + ASIG[n].hasta, n,
+      texto: `<b>Tarjeta ${dos(n)} del ${esc(g)}:</b> ${e.d < 0 ? "el plazo venció el " + fechaCorta(ASIG[n].hasta) : e.d === 0 ? "se entrega hoy" : "quedan " + e.d + (e.d === 1 ? " día" : " días")} · ${faltanTxt(e)}` });
+  });
+  return lista;
+}
+const avisosCerrados = () => { try { return JSON.parse(localStorage.getItem("avisosCerrados") || "[]"); } catch (e) { return []; } };
+function pintarAvisos() {
+  const cerrados = avisosCerrados(), lista = avisosDelDia().filter(a => !a.clave || !cerrados.includes(a.clave));
+  $("avisos").innerHTML = lista.map(a => `<div class="${a.clase}"><span>${a.ico}</span><span${a.n ? ` onclick="abrir(${a.n})" style="cursor:pointer"` : ""}>${a.texto}</span>${a.clave ? `<button class="cerrar-aviso" onclick="cerrarAviso('${a.clave}')" aria-label="Cerrar aviso">×</button>` : ""}</div>`).join("");
+  const n = lista.filter(a => a.importante).length;
+  try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {}
+}
+function cerrarAviso(k) {
+  localStorage.setItem("avisosCerrados", JSON.stringify([...avisosCerrados(), k].slice(-40)));
+  pintarAvisos();
+}
 function pintarAsignadaVisor() {
   const a = actual && ASIG[actual], el = $("asignada");
   if (!a || !a.grupo) { el.textContent = ""; return; }
@@ -1107,7 +1161,7 @@ function pintarAsignadaVisor() {
 // ===== Salidas al servicio =====
 // Salida de cada día (lunes a domingo). enc: null = lo saca un hermano de la lista del fin de semana.
 const SALIDAS = [
-  { dia:"Lunes",     hora:"9:15 a. m.", lugar:"Casa de Benjamín Mejía", enc:"Javier Marín" },
+  { dia:"Lunes",     hora:"9:15 a. m.", lugar:"Casa de Benjamín Mejía", enc:"Javier Marín", encHasta:"2027-01-01", encDespues:"" },   // Javier Marín solo hasta diciembre de 2026
   { dia:"Martes",    hora:"2:30 p. m.", lugar:"Familia Ocampo",         enc:"Luis Castrillón" },
   { dia:"Miércoles", hora:"9:15 a. m.", lugar:"Familia Castrillón",     enc:"Daniel Henao" },
   { dia:"Jueves",    hora:"9:15 a. m.", lugar:"Familia Pineda",         enc:"Jorge Betancourt" },
@@ -1254,7 +1308,7 @@ function programa(lunes) {
     const asg = ASIG[tarjeta];
     const grupo = asg && asg.grupo && (!asg.desde || asg.desde <= clave(f)) ? asg.grupo : "";   // solo si ese día la asignación ya empezó
     const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: (i === 6 ? lugarDomingo(grupo, lunes) : grupo && lugarTurno(numGrupo(grupo), lunes)) || s.lugar,
-                   enc: s.enc || encargadoFinde(lunes, i === 5), tarjeta: valida(auto) ? Number(auto) : tarjetaDel(f) };
+                   enc: s.encHasta && clave(f) >= s.encHasta ? (s.encDespues || "Por asignar") : s.enc || encargadoFinde(lunes, i === 5), tarjeta: valida(auto) ? Number(auto) : tarjetaDel(f) };
     const d = { i, f, dia: s.dia, festivo, base, ...base, ...ch };
     d.tarjeta = tarjeta; d.grupo = grupo;
     return d;
@@ -1494,6 +1548,8 @@ enviarPendientes();
 
 pintarLista();
 pintarMisTarjetas();
+try { pintarAvisos(); } catch (e) {}
+traerCambiosHoja().then(() => pintarAvisos());
 traerDatos();
 const inicial = parseInt(location.hash.slice(1), 10);
 if (location.hash === "#admin") abrirAdmin(false);

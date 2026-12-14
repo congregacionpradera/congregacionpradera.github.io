@@ -237,6 +237,20 @@ console.log("\nAsignación de tarjetas");
   await cap.click("#misTarjetas .chips button >> nth=4"); await cap.waitForTimeout(400);
   ok((await cap.textContent("#asignada")).includes("Grupo 1 · Superintendente: Diego Orozco"), "en la tarjeta dice el grupo y su superintendente");
   ok((await cap.textContent("#misTarjetas")).includes("Diego Orozco"), "en el inicio sale el superintendente del grupo");
+  // Avisos al abrir la app
+  await cap.evaluate(() => { mostrarInicio(); localStorage.setItem("grupo", "Grupo 3"); pintarAvisos(); });
+  const avIni = await cap.textContent("#avisos");
+  ok(/(Hoy|Mañana): salida a las/.test(avIni), "el inicio avisa la salida de hoy (o de mañana en la noche)", avIni.slice(0, 90));
+  ok(/Tarjeta 07 del Grupo 3:[^·]*venció/.test(avIni), "el inicio avisa que la tarjeta del grupo está vencida", avIni);
+  const finde = await cap.evaluate(() => {
+    for (let i = 0; i < 8; i++) { const f = conDias(hoy(), i), s = programa(lunesDe(f))[(f.getDay() + 6) % 7]; if (i && [0, 6].includes(f.getDay())) return s.enc; }
+  });
+  await cap.evaluate(n => { localStorage.setItem("capitan", n.toUpperCase().replace(/a/i, "á")); pintarAvisos(); }, finde);
+  ok((await cap.textContent("#avisos")).includes("Te toca sacar el grupo"), "avisa al hermano que le toca sacar el grupo (aunque escriba el nombre distinto)", finde);
+  await cap.click("#avisos .turno .cerrar-aviso");
+  ok(!(await cap.textContent("#avisos")).includes("Te toca sacar"), "un aviso se puede cerrar con la ×");
+  await cap.evaluate(() => { localStorage.setItem("capitan", "Jaime Pérez Gil"); localStorage.removeItem("avisosCerrados"); localStorage.setItem("grupo", "Grupo 1"); pintarAvisos(); });
+  ok(!(await cap.textContent("#avisos")).includes("Te toca sacar"), "con otro nombre no sale el aviso de turno");
 
   admin.on("dialog", d => d.accept());
   await admin.evaluate(() => devolver([5])); await admin.waitForTimeout(500);
@@ -303,6 +317,9 @@ console.log("\nAsignación de tarjetas");
   await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
   const dom = await admin.evaluate(() => { const d = programa(semanaAdmin)[6]; return [d.grupo, d.lugar]; });
   ok(dom[0] === "Grupo 2" && ["Familia Ocampo", "Casa de Elsy Marín"].includes(dom[1]), "el domingo apoya a uno de los 3 más atrasados que tenga cerca una casa del domingo", JSON.stringify(dom));
+
+  const lunesEnero = await admin.evaluate(() => [programa(deClave("2026-12-28"))[0].enc, programa(deClave("2027-01-04"))[0].enc]);
+  ok(lunesEnero[0] === "Javier Marín" && lunesEnero[1] !== "Javier Marín", "Javier Marín saca el lunes solo hasta diciembre", lunesEnero.join(" / "));
 
   // Registro todavía sin la versión 3: avisa sin romperse
   reg.sinDatos = true;
