@@ -143,6 +143,8 @@
   .etq.pronto { background:#fff3d6; color:#8a5a00; }
   .etq.lista { background:#e3f4ea; color:#1f6b3b; }
   .etq.aldia { background:#e6f0f5; color:#1f4a5e; }
+  .grupos button { font-size:.95em; }
+  .grupos button small { font-weight:600; color:var(--gris); }
   .elegir button.vieja { border-color:#e0a3a3; color:#9b2c2c; }
   .elegir button.vieja.on { color:var(--azul); }
   .grupo-asig { border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:0 0 10px; }
@@ -352,9 +354,11 @@
         <h3>Asignación de tarjetas por grupo</h3>
         <p class="sub">Asigna a cada grupo sus tarjetas con fecha de entrega. Los hermanos del grupo las verán al abrir la app, y aquí te avisa cuándo vencen o cuándo una tarjeta lleva mucho sin trabajarse.</p>
         <ul class="seguir" id="avisosAsig"></ul>
-        <div class="fila"><label class="ancho" for="asGrupo">Grupo:</label><select id="asGrupo" onchange="sugerirEncargado()"></select></div>
+        <p class="sub" style="margin-bottom:6px">1. Elige el grupo:</p>
+        <div class="manzanas grupos" id="asGrupos"></div>
+        <select id="asGrupo" hidden onchange="sugerirEncargado()"></select>
         <div class="fila"><label class="ancho" for="asEnc">Encargado:</label><input id="asEnc" type="text" list="listaCapitanes" placeholder="Ej.: Diego Orozco (opcional)"><datalist id="listaCapitanes"></datalist></div>
-        <p class="sub">Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
+        <p class="sub">2. Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
         <div class="manzanas elegir" id="asTarjetas"></div>
         <div class="fila"><label class="ancho" for="asPlazo">Plazo:</label><select id="asPlazo">
           <option value="15d">15 días</option><option value="1">1 mes</option><option value="2" selected>2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option>
@@ -817,6 +821,7 @@ function pintarAsignacion() {
   const selG = $("asGrupo"), antes = selG.value;
   const grupos = [...new Set([...GRUPOS, ...REPORTES.map(r => r.grupo).filter(Boolean)])];
   selG.innerHTML = grupos.map(g => `<option>${esc(g)}</option>`).join(""); if (antes) selG.value = antes;
+  pintarBotonesGrupo();
   const nombres = [...new Set([...ENCARGADOS_FINDE, ...REPORTES.map(r => r.capitan).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "es"));
   $("listaCapitanes").innerHTML = nombres.map(x => `<option value="${esc(x)}">`).join("");
   const libres = estados.filter(e => !ASIG[e.t.n]);
@@ -875,6 +880,14 @@ function textoBotonAsignar() {
   const k = elegidas.size;
   $("btnAsignar").textContent = k ? `Asignar ${k} tarjeta${k === 1 ? "" : "s"} al ${$("asGrupo").value}` : "Asignar tarjetas";
 }
+function pintarBotonesGrupo() {
+  const sel = $("asGrupo").value, nums = numsAsig();
+  $("asGrupos").innerHTML = [...$("asGrupo").options].map(o => {
+    const k = nums.filter(n => ASIG[n].grupo === o.value).length;
+    return `<button class="${o.value === sel ? "on" : ""}" onclick="elegirGrupo('${esc(o.value)}')">${esc(o.value)}${k ? ` <small>(${k})</small>` : ""}</button>`;
+  }).join("");
+}
+function elegirGrupo(g) { $("asGrupo").value = g; pintarBotonesGrupo(); sugerirEncargado(); }
 function sugerirEncargado() {   // si el grupo ya tiene tarjetas, propone el mismo encargado
   const g = $("asGrupo").value, n = numsAsig().find(n => ASIG[n].grupo === g && ASIG[n].enc);
   $("asEnc").value = n ? ASIG[n].enc : "";

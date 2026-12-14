@@ -204,14 +204,15 @@ console.log("\nAsignación de tarjetas");
   await admin.fill("#clave", "buena"); await admin.click("#entrada .guardar"); await admin.waitForTimeout(800);
   ok(await admin.isVisible("#panelAsig"), "el administrador ve «Asignación de tarjetas por grupo»");
   ok((await admin.textContent("#avisosAsig")).includes("sin trabajarse"), "avisa de las tarjetas sin trabajarse hace mucho");
-  await admin.selectOption("#asGrupo", "Grupo 1"); await admin.fill("#asEnc", "Diego Orozco");
+  await admin.click("#asGrupos button >> text=Grupo 1"); await admin.fill("#asEnc", "Diego Orozco");
   for (const n of ["1", "2", "3", "4", "5"]) await admin.click(`#asTarjetas button[data-n='${n}']`);
   ok((await admin.textContent("#btnAsignar")).includes("Asignar 5 tarjetas al Grupo 1"), "el botón dice «Asignar 5 tarjetas al Grupo 1»");
   await admin.click("#btnAsignar"); await admin.waitForTimeout(500);
   ok([1, 2, 3, 4, 5].every(n => reg.asignaciones[n] && reg.asignaciones[n].grupo === "Grupo 1" && reg.asignaciones[n].enc === "Diego Orozco"), "las 5 tarjetas quedan asignadas al Grupo 1 (Diego Orozco)");
   ok((await admin.textContent("#asignadas")).includes("Grupo 1 · Diego Orozco"), "«Asignadas ahora» las muestra por grupo");
   ok(!(await admin.locator("#asTarjetas button[data-n='5']").count()), "una tarjeta asignada ya no sale para asignar otra vez");
-  await admin.selectOption("#asGrupo", "Grupo 2"); await admin.selectOption("#asGrupo", "Grupo 1");
+  ok(await admin.locator("#asGrupos button").count() === 6, "se ven los 6 grupos como botones");
+  await admin.click("#asGrupos button >> text=Grupo 2"); await admin.click("#asGrupos button >> text=Grupo 1");
   ok((await admin.inputValue("#asEnc")) === "Diego Orozco", "al elegir el grupo propone su encargado");
 
   // Vencida y terminada
