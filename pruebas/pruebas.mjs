@@ -298,6 +298,12 @@ console.log("\nAsignación de tarjetas");
   const despues = await admin.evaluate(() => programa(semanaAdmin).filter(d => d.grupo === "Grupo 1").map(d => d.tarjeta));
   ok(!despues.includes(antes), "si reportan una tarjeta terminada, la lista pasa sola a la siguiente", antes + " → " + despues);
 
+  [11, 12, 13, 14].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 1", desde: hace(10), hasta: hace(-30) });
+  [16, 17, 18, 19].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 2", desde: hace(10), hasta: hace(-30) });
+  await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
+  const dom = await admin.evaluate(() => { const d = programa(semanaAdmin)[6]; return [d.grupo, d.lugar]; });
+  ok(dom[0] === "Grupo 2" && ["Familia Ocampo", "Casa de Elsy Marín"].includes(dom[1]), "el domingo apoya a uno de los 3 más atrasados que tenga cerca una casa del domingo", JSON.stringify(dom));
+
   // Registro todavía sin la versión 3: avisa sin romperse
   reg.sinDatos = true;
   await admin.evaluate(() => { elegirTarjeta(8); asignarTarjetas(); }); await admin.waitForTimeout(500);

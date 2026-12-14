@@ -831,11 +831,17 @@ const NO_DOMINGO = ["Familia Montoya", "Familia Morales (Víctor Morales)", "Fam
 const lugaresObj = () => ({ todas: CASAS_INICIALES.join("|"), dom: CASAS_INICIALES.filter(c => !NO_DOMINGO.includes(c)).join("|"), ...(AJUSTES.lugares || {}) });
 const listaLugares = k => String(lugaresObj()[k] || "").split("|").map(x => x.trim()).filter(Boolean);
 const turnoSemana = lunes => Math.round((lunes - deClave(SEMANA_CERO)) / (7 * 864e5));
-// Domingo: una casa del domingo que le quede cerca al grupo que se apoya; si no hay, cualquiera del domingo
+// Domingo: las casas del domingo se recorren por turnos desde la de esta semana; se usa la primera que le quede
+// cerca al grupo que se apoya. Si ninguna le queda cerca, la casa del domingo que toque esta semana.
+const DOMINGO_GRUPOS = 3;   // el domingo se apoya a uno de los 3 grupos más atrasados
+function casasDomingoEnTurno(lunes) {
+  const l = listaLugares("dom"); if (!l.length) return [];
+  const t = ((turnoSemana(lunes) % l.length) + l.length) % l.length;
+  return [...l.slice(t), ...l.slice(0, t)];
+}
 function lugarDomingo(grupo, lunes) {
-  const cerca = grupo ? listaLugares("dom").filter(c => listaLugares(numGrupo(grupo)).includes(c)) : [];
-  const l = cerca.length ? cerca : listaLugares("dom");
-  return l.length ? l[((turnoSemana(lunes) % l.length) + l.length) % l.length] : "";
+  const l = casasDomingoEnTurno(lunes), cerca = grupo ? listaLugares(numGrupo(grupo)) : [];
+  return l.find(c => cerca.includes(c)) || l[0] || "";
 }
 const lugarTurno = (k, lunes) => { const l = listaLugares(k); return l.length ? l[((turnoSemana(lunes) % l.length) + l.length) % l.length] : ""; };
 const supDeAsig = a => supDe(a.grupo) || a.enc || "";
@@ -1200,6 +1206,15 @@ function avanceGrupo(g) {   // fracción de manzanas hechas en las tarjetas asig
   numsAsig().filter(n => ASIG[n].grupo === g).forEach(n => { const av = avanceAsig(n, ASIG[n]); hechas += av.listas.length; total += av.letras.length; });
   return total ? hechas / total : 1;
 }
+function ordenDomingo(grupos, pend, dia, lunes) {
+  const atras = [...grupos].sort((a, b) => avanceGrupo(a) - avanceGrupo(b) || a.localeCompare(b, "es", { numeric: true }));
+  const top = atras.filter(g => pend[g].some(n => ASIG[n].desde <= dia)).slice(0, DOMINGO_GRUPOS);
+  for (const casa of casasDomingoEnTurno(lunes)) {
+    const g = top.find(g => listaLugares(numGrupo(g)).includes(casa));
+    if (g) return [g, ...atras.filter(x => x !== g)];
+  }
+  return atras;   // ninguna casa del domingo le queda cerca a esos grupos: el más atrasado
+}
 function planTarjetas(lunes) {
   if (!reportesCargados) return null;
   const nums = numsAsig(); if (!nums.length) return null;
@@ -1216,8 +1231,8 @@ function planTarjetas(lunes) {
     }
     // Turno fijo por día: lunes Grupo 1, martes Grupo 2… sábado Grupo 6 (si a ese grupo no le queda tarjeta, pasa al siguiente).
     // El domingo: el grupo que más atrasado va (menos manzanas hechas de sus tarjetas asignadas).
-    const orden = i < 6 ? GRUPOS.map((_, k) => GRUPOS[(i + k) % GRUPOS.length]).filter(g => pend[g])
-      : [...grupos].sort((a, b) => avanceGrupo(a) - avanceGrupo(b) || a.localeCompare(b, "es", { numeric: true }));
+    // El domingo: entre los 3 grupos más atrasados, el que tenga cerca la casa del domingo que toca (por turnos).
+    const orden = i < 6 ? GRUPOS.map((_, k) => GRUPOS[(i + k) % GRUPOS.length]).filter(g => pend[g]) : ordenDomingo(grupos, pend, dia, lunes);
     let elegida = null;
     for (const g of orden) {
       if (elegida) break;
