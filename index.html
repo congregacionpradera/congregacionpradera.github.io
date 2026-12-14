@@ -143,10 +143,12 @@
   .etq.pronto { background:#fff3d6; color:#8a5a00; }
   .etq.lista { background:#e3f4ea; color:#1f6b3b; }
   .etq.aldia { background:#e6f0f5; color:#1f4a5e; }
-  .grupos button { font-size:.95em; }
+  .grupos button { font-size:.95em; height:auto; min-height:42px; padding:6px 14px; line-height:1.2; }
+  .grupos button small { display:block; font-weight:600; font-size:.78em; color:#1f6b3b; }
+  .grupos button small.sin { color:var(--gris); font-weight:500; }
+  .btn-guardar-sup { padding:9px 16px; border-radius:8px; border:none; background:var(--acento); color:#fff; font-weight:700; font-size:.95em; cursor:pointer; }
   input, select, textarea { color:#1f2a3a; -webkit-text-fill-color:#1f2a3a; }
   #panelAsig select, #panelAsig input { background:#fff; }
-  .grupos button small { font-weight:600; color:var(--gris); }
   .elegir button.vieja { border-color:#e0a3a3; color:#9b2c2c; }
   .elegir button.vieja.on { color:var(--azul); }
   .grupo-asig { border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:0 0 10px; }
@@ -358,13 +360,15 @@
         <ul class="seguir" id="avisosAsig"></ul>
         <p class="sub" style="margin-bottom:6px">1. Elige el grupo:</p>
         <div class="manzanas grupos" id="asGrupos"></div>
-        <select id="asGrupo" hidden onchange="sugerirEncargado()"></select>
+        <select id="asGrupo" hidden onchange="mostrarSuper()"></select>
         <div class="fila"><label class="ancho" for="asEncSel">Superintendente:</label><select id="asEncSel" onchange="cambiarEncargado()"></select></div>
-        <div class="fila" id="filaEncOtro" style="display:none"><label class="ancho" for="asEnc">Nombre:</label><input id="asEnc" type="text" autocomplete="off" placeholder="Escribe el nombre" spellcheck="false" autocapitalize="words"></div>
+        <div class="fila" id="filaEncOtro" style="display:none"><input id="asEnc" type="text" autocomplete="off" placeholder="Escribe el nombre" spellcheck="false" autocapitalize="words">
+          <button class="btn-guardar-sup" onclick="guardarSuper($('asEnc').value)">Guardar</button></div>
+        <p class="aviso-guardar" id="avisoSup"></p>
         <p class="sub">2. Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
         <div class="manzanas elegir" id="asTarjetas"></div>
         <div class="fila"><label class="ancho" for="asPlazo">Plazo:</label><select id="asPlazo">
-          <option value="15d">15 días</option><option value="1">1 mes</option><option value="2" selected>2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option>
+          <option value="1" selected>1 mes</option><option value="2">2 meses</option><option value="3">3 meses</option>
         </select></div>
         <button class="guardar" id="btnAsignar" onclick="asignarTarjetas()">Asignar tarjetas</button>
         <p class="aviso-guardar" id="avisoAsig"></p>
@@ -787,7 +791,12 @@ const DIAS_SIN_TRABAJAR = 60;   // aviso si una tarjeta sin asignar lleva más d
 const DIAS_POR_VENCER = 7;      // aviso cuando a una asignación le quedan estos días o menos
 let ASIG = (() => { try { return JSON.parse(localStorage.getItem("asignaciones") || "{}"); } catch (e) { return {}; } })();
 const diasHasta = f => Math.round((deClave(f) - hoy()) / 864e5);
-const quien = a => a.grupo + (a.enc ? ` (${a.enc})` : "");
+// Superintendente de cada grupo: se guarda aparte (en «ajustes»), aunque el grupo no tenga tarjetas todavía
+let AJUSTES = (() => { try { return JSON.parse(localStorage.getItem("ajustes") || "{}"); } catch (e) { return {}; } })();
+const numGrupo = g => String(GRUPOS.indexOf(g) + 1);
+const supDe = g => (AJUSTES.superintendentes || {})[numGrupo(g)] || "";
+const supDeAsig = a => supDe(a.grupo) || a.enc || "";
+const quien = a => a.grupo + (supDeAsig(a) ? ` (${supDeAsig(a)})` : "");
 const numsAsig = () => Object.keys(ASIG).map(Number).filter(n => TARJETAS.some(t => t.n === n) && ASIG[n].grupo).sort((a, b) => a - b);
 function sumarPlazo(f, plazo) {
   const d = new Date(f);
@@ -798,7 +807,10 @@ async function traerDatos() {
   if (!URL_REGISTRO) return;
   try {
     const j = await (await fetch(URL_REGISTRO, { method: "POST", body: JSON.stringify({ accion: "leerDatos" }) })).json();
-    if (j.ok && j.datos) { ASIG = j.datos.asignaciones || {}; localStorage.setItem("asignaciones", JSON.stringify(ASIG)); }
+    if (j.ok && j.datos) {
+      ASIG = j.datos.asignaciones || {}; localStorage.setItem("asignaciones", JSON.stringify(ASIG));
+      AJUSTES = j.datos.ajustes || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
+    }
   } catch (e) { /* sin internet: se queda con lo guardado en el celular */ }
   pintarMisTarjetas(); pintarAsignadaVisor();
 }
@@ -833,7 +845,7 @@ function pintarAsignacion() {
     title="${esc(e.t.b)} · ${e.ultimo ? "hace " + diasDesde(e.ultimo) + " días" : "nunca trabajada"}" onclick="elegirTarjeta(${e.t.n})">${dos(e.t.n)}</button>`).join("")
     || `<span class="gris">Todas las tarjetas están asignadas.</span>`;
   textoBotonAsignar();
-  if (!encargadoElegido()) sugerirEncargado();
+  mostrarSuper();
 
   // Avisos, juntos por grupo: vencidas, terminadas y por vencer
   const av = [], juntas = {};
@@ -860,7 +872,7 @@ function pintarAsignacion() {
   const porGrupo = {};
   nums.forEach(n => (porGrupo[ASIG[n].grupo] = porGrupo[ASIG[n].grupo] || []).push(n));
   $("asignadas").innerHTML = Object.keys(porGrupo).sort((a, b) => a.localeCompare(b, "es", { numeric: true })).map(g => {
-    const ns = porGrupo[g], enc = ns.map(n => ASIG[n].enc).find(Boolean);
+    const ns = porGrupo[g], enc = supDe(g) || ns.map(n => ASIG[n].enc).find(Boolean);
     const filas = ns.map(n => {
       const a = ASIG[n], e = estadoAsig(n, a), t = TARJETAS.find(x => x.n === n);
       const avance = e.av.letras[0] === "Todo" ? (e.av.terminada ? "Hecha" : "Sin terminar") : `Hechas: ${e.av.listas.join(", ") || "ninguna"} (${e.av.listas.length} de ${e.av.letras.length})`;
@@ -888,33 +900,48 @@ function pintarBotonesGrupo() {
   const sel = $("asGrupo").value, nums = numsAsig();
   $("asGrupos").innerHTML = [...$("asGrupo").options].map(o => {
     const k = nums.filter(n => ASIG[n].grupo === o.value).length;
-    return `<button class="${o.value === sel ? "on" : ""}" onclick="elegirGrupo('${esc(o.value)}')">${esc(o.value)}${k ? ` <small>(${k})</small>` : ""}</button>`;
+    const sup = supDe(o.value);
+    return `<button class="${o.value === sel ? "on" : ""}" onclick="elegirGrupo('${esc(o.value)}')">${esc(o.value)}${k ? ` (${k})` : ""}
+      ${sup ? `<small>${esc(sup)}</small>` : `<small class="sin">Sin superintendente</small>`}</button>`;
   }).join("");
 }
-function elegirGrupo(g) { $("asGrupo").value = g; pintarBotonesGrupo(); sugerirEncargado(); }
-// Encargado: se elige de la lista de hermanos (o «Otro…» para escribirlo)
+function elegirGrupo(g) { $("asGrupo").value = g; pintarBotonesGrupo(); mostrarSuper(); avisoSup(""); }
+const avisoSup = (t, cl) => { $("avisoSup").textContent = t; $("avisoSup").className = "aviso-guardar " + (cl || ""); };
+// Lista de hermanos para elegir al superintendente (o «Otro…» para escribirlo)
 function pintarEncargados() {
-  const sel = $("asEncSel"), antes = sel.value;
-  const nombres = [...new Set([...ENCARGADOS_FINDE, ...numsAsig().map(n => ASIG[n].enc).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "es"));
-  sel.innerHTML = `<option value="">Elige al superintendente…</option>` + nombres.map(x => `<option>${esc(x)}</option>`).join("") + `<option value="__otro">Otro… (escribir)</option>`;
-  sel.value = [...sel.options].some(o => o.value === antes) ? antes : "";
+  const sup = Object.values(AJUSTES.superintendentes || {});
+  const nombres = [...new Set([...ENCARGADOS_FINDE, ...sup].filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  $("asEncSel").innerHTML = `<option value="">Elige al superintendente…</option>` + nombres.map(x => `<option>${esc(x)}</option>`).join("") + `<option value="__otro">Otro… (escribir)</option>`;
+}
+function mostrarSuper() {   // muestra el superintendente guardado del grupo elegido
+  $("asEncSel").value = supDe($("asGrupo").value);
+  $("filaEncOtro").style.display = "none"; $("asEnc").value = "";
+  textoBotonAsignar();
 }
 function cambiarEncargado() {
-  const otro = $("asEncSel").value === "__otro";
-  $("filaEncOtro").style.display = otro ? "flex" : "none";
-  if (otro) $("asEnc").focus();
+  const v = $("asEncSel").value;
+  if (v === "__otro") { $("filaEncOtro").style.display = "flex"; $("asEnc").focus(); return; }
+  $("filaEncOtro").style.display = "none";
+  guardarSuper(v);
 }
-const encargadoElegido = () => $("asEncSel").value === "__otro" ? $("asEnc").value.trim() : $("asEncSel").value;
-function ponerEncargado(nombre) {
-  const sel = $("asEncSel");
-  if (nombre && ![...sel.options].some(o => o.value === nombre)) sel.insertBefore(new Option(nombre, nombre), sel.lastChild);
-  sel.value = nombre || ""; $("asEnc").value = ""; cambiarEncargado();
-}
-function sugerirEncargado() {   // si el grupo ya tiene tarjetas, propone su mismo encargado
-  const g = $("asGrupo").value, n = numsAsig().find(n => ASIG[n].grupo === g && ASIG[n].enc);
-  if (n) ponerEncargado(ASIG[n].enc);
-  else if (!encargadoElegido() || numsAsig().some(m => ASIG[m].enc === encargadoElegido())) ponerEncargado("");
-  textoBotonAsignar();
+async function guardarSuper(nombre) {
+  const g = $("asGrupo").value; nombre = (nombre || "").trim();
+  if (!GRUPOS.includes(g)) return avisoSup("Elige primero el grupo.", "espera");
+  if ($("asEncSel").value === "__otro" && nombre.length < 2) { $("asEnc").focus(); return avisoSup("Escribe el nombre.", "espera"); }
+  const sup = { ...(AJUSTES.superintendentes || {}) };
+  if (nombre) sup[numGrupo(g)] = nombre; else delete sup[numGrupo(g)];
+  avisoSup("Guardando…");
+  try {
+    const j = await enviarAdmin({ accion: "guardarDatos", nombre: "ajustes", cambio: { superintendentes: Object.keys(sup).length ? sup : null } });
+    if (!j.ok) {
+      avisoSup(j.error === "clave" ? "La clave ya no sirve: vuelve a entrar." : j.error === "bloqueado" ? "Demasiados intentos con la clave. Espera 15 minutos."
+        : "El registro de Google todavía no tiene el código de asignaciones (versión 3).", "espera");
+      mostrarSuper(); return;
+    }
+    AJUSTES = j.datos || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
+    pintarEncargados(); pintarAsignacion(); pintarMisTarjetas();
+    avisoSup(nombre ? `✓ Guardado: el superintendente del ${g} es ${nombre}.` : `✓ El ${g} quedó sin superintendente.`, "ok");
+  } catch (e) { avisoSup("Sin conexión. Intenta de nuevo con internet.", "espera"); mostrarSuper(); }
 }
 const avisoAsig = (t, cl) => { $("avisoAsig").textContent = t; $("avisoAsig").className = "aviso-guardar " + (cl || ""); };
 async function guardarAsig(cambio, listo) {
@@ -934,7 +961,7 @@ async function guardarAsig(cambio, listo) {
   } catch (e) { avisoAsig("Sin conexión. Intenta de nuevo con internet.", "espera"); return false; }
 }
 async function asignarTarjetas() {
-  const g = $("asGrupo").value, enc = encargadoElegido(), ns = [...elegidas].sort((a, b) => a - b);
+  const g = $("asGrupo").value, enc = supDe(g), ns = [...elegidas].sort((a, b) => a - b);
   if (!g) return avisoAsig("Elige el grupo.", "espera");
   if (!ns.length) return avisoAsig("Toca las tarjetas que le vas a asignar.", "espera");
   const hasta = clave(sumarPlazo(hoy(), $("asPlazo").value)), desde = clave(hoy());
@@ -962,14 +989,14 @@ function pintarMisTarjetas() {
   if (!mias.length) { $("misTarjetas").innerHTML = ""; return; }
   const hasta = mias.map(n => ASIG[n].hasta).sort()[0], d = diasHasta(hasta);
   const cuando = d < 0 ? `el plazo venció el ${fechaCorta(hasta)}` : d === 0 ? "se entregan hoy" : `entréguenlas antes del ${fechaCorta(hasta)}`;
-  $("misTarjetas").innerHTML = `<div class="${d < 0 ? "vencida" : ""}">📌 <b>Tarjetas del ${esc(g)}</b>${mias.map(n => ASIG[n].enc).find(Boolean) ? ` · ${esc(mias.map(n => ASIG[n].enc).find(Boolean))}` : ""} · ${cuando}
+  $("misTarjetas").innerHTML = `<div class="${d < 0 ? "vencida" : ""}">📌 <b>Tarjetas del ${esc(g)}</b>${supDeAsig(ASIG[mias[0]]) ? ` · ${esc(supDeAsig(ASIG[mias[0]]))}` : ""} · ${cuando}
     <div class="chips">${mias.map(n => `<button onclick="abrir(${n})">${dos(n)} · ${esc(TARJETAS.find(t => t.n === n).b.split(" - ")[0])}</button>`).join("")}</div></div>`;
 }
 function pintarAsignadaVisor() {
   const a = actual && ASIG[actual], el = $("asignada");
   if (!a || !a.grupo) { el.textContent = ""; return; }
   const d = diasHasta(a.hasta);
-  el.textContent = `Asignada al ${a.grupo}${a.enc ? " · Superintendente: " + a.enc : ""} · ${d < 0 ? "venció el" : "hasta el"} ${fechaCorta(a.hasta)}`;
+  el.textContent = `Asignada al ${a.grupo}${supDeAsig(a) ? " · Superintendente: " + supDeAsig(a) : ""} · ${d < 0 ? "venció el" : "hasta el"} ${fechaCorta(a.hasta)}`;
   el.className = "asignada" + (d < 0 ? " vencida" : "");
 }
 

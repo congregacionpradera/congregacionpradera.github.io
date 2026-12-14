@@ -15,7 +15,7 @@ const ok = (cond, nombre, detalle = "") => {
 
 // Registro de Google simulado: guarda en memoria lo que la app le manda
 function registroFalso() {
-  const r = { reportes: [], salidas: {}, asignaciones: {}, llamadas: [] };
+  const r = { reportes: [], salidas: {}, asignaciones: {}, ajustes: {}, llamadas: [] };
   r.manejar = async route => {
     const d = JSON.parse(route.request().postData() || "{}");
     r.llamadas.push(d.accion);
@@ -27,10 +27,10 @@ function registroFalso() {
     else if (d.accion === "guardarSalidas") {
       if (d.clave !== "buena") o = { ok: false, error: "clave" };
       else { if (Object.keys(d.cambios || {}).length) r.salidas[d.semana] = d.cambios; else delete r.salidas[d.semana]; o = { ok: true }; }
-    } else if (d.accion === "leerDatos" && !r.sinDatos) o = { ok: true, datos: { asignaciones: r.asignaciones } };
+    } else if (d.accion === "leerDatos" && !r.sinDatos) o = { ok: true, datos: { asignaciones: r.asignaciones, ajustes: r.ajustes } };
     else if (d.accion === "guardarDatos" && !r.sinDatos) {
       if (d.clave !== "buena") o = { ok: false, error: "clave" };
-      else { for (const [k, v] of Object.entries(d.cambio)) { if (v === null) delete r.asignaciones[k]; else r.asignaciones[k] = v; } o = { ok: true, datos: r.asignaciones }; }
+      else { const t = r[d.nombre]; for (const [k, v] of Object.entries(d.cambio)) { if (v === null) delete t[k]; else t[k] = v; } o = { ok: true, datos: t }; }
     } else o = { ok: false, error: "accion" };
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(o) });
   };
@@ -204,7 +204,9 @@ console.log("\nAsignación de tarjetas");
   await admin.fill("#clave", "buena"); await admin.click("#entrada .guardar"); await admin.waitForTimeout(800);
   ok(await admin.isVisible("#panelAsig"), "el administrador ve «Asignación de tarjetas por grupo»");
   ok((await admin.textContent("#avisosAsig")).includes("sin trabajarse"), "avisa de las tarjetas sin trabajarse hace mucho");
-  await admin.click("#asGrupos button >> text=Grupo 1"); await admin.selectOption("#asEncSel", "Diego Orozco");
+  await admin.click("#asGrupos button >> text=Grupo 1"); await admin.selectOption("#asEncSel", "Diego Orozco"); await admin.waitForTimeout(400);
+  ok(reg.ajustes.superintendentes && reg.ajustes.superintendentes["1"] === "Diego Orozco", "el superintendente del Grupo 1 queda guardado al elegirlo");
+  ok((await admin.textContent("#asGrupos button >> nth=0")).includes("Diego Orozco"), "el botón del Grupo 1 muestra a Diego Orozco");
   for (const n of ["1", "2", "3", "4", "5"]) await admin.click(`#asTarjetas button[data-n='${n}']`);
   ok((await admin.textContent("#btnAsignar")).includes("Asignar 5 tarjetas al Grupo 1"), "el botón dice «Asignar 5 tarjetas al Grupo 1»");
   await admin.click("#btnAsignar"); await admin.waitForTimeout(500);
