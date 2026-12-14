@@ -274,18 +274,22 @@ console.log("\nAsignación de tarjetas");
   ok(!Object.keys(reg.asignaciones).length, "«Quitar todas las asignaciones» deja todas libres");
 
   // Lugar de salida del grupo y recálculo con reportes nuevos
-  await admin.click("#asGrupos button >> text=Grupo 2"); await admin.fill("#asLugar", "Casa de Prueba G2\nOtra Casa G2"); await admin.click("text=Guardar casas del grupo"); await admin.waitForTimeout(400);
-  ok(reg.ajustes.lugares && reg.ajustes.lugares["2"] === "Casa de Prueba G2|Otra Casa G2", "las casas del Grupo 2 quedan guardadas");
-  await admin.fill("#lugaresDomingo", "Casa Domingo"); await admin.click("text=Guardar casas del domingo"); await admin.waitForTimeout(400);
-  ok(reg.ajustes.lugares["dom"] === "Casa Domingo", "las casas del domingo quedan guardadas");
+  await admin.click("#panelCasas summary");
+  ok(await admin.locator("#listaCasas li").count() === 15, "la lista de casas trae las 15 casas");
+  const casaG2 = async nombre => { await admin.locator("#listaCasas li", { hasText: nombre }).locator(".marcas button >> text=2").click(); await admin.waitForTimeout(350); };
+  await casaG2("Familia Ocampo"); await casaG2("Casa de Elsy Marín");
+  ok(reg.ajustes.lugares && reg.ajustes.lugares["2"] === "Familia Ocampo|Casa de Elsy Marín", "marcar casas para el Grupo 2 las guarda", JSON.stringify(reg.ajustes.lugares && reg.ajustes.lugares["2"]));
+  ok(!reg.ajustes.lugares.dom.split("|").includes("Familia Montoya") && reg.ajustes.lugares.dom.split("|").length === 10, "el domingo trae 10 casas (sin Montoya, Víctor Morales, Hernán Londoño, Espejo ni Jorge Gómez)");
+  await admin.fill("#casaNueva", "Casa de Prueba"); await admin.click("#casaNueva + button"); await admin.waitForTimeout(350);
+  ok(reg.ajustes.lugares.todas.endsWith("Casa de Prueba"), "se puede agregar una casa nueva");
   for (const n of Object.keys(reg.asignaciones)) delete reg.asignaciones[n];
   [1, 2, 3].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 1", desde: hace(10), hasta: hace(-30) });
   [6, 7, 8].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 2", desde: hace(10), hasta: hace(-30) });
   await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
   const sem = await admin.evaluate(() => { semanaAdmin = conDias(lunesDe(hoy()), 7); return programa(semanaAdmin).map(d => [d.tarjeta, d.grupo, d.lugar]); });
-  ok(sem[1][1] === "Grupo 2" && ["Casa de Prueba G2", "Otra Casa G2"].includes(sem[1][2]), "el martes apoya al Grupo 2, en una de sus casas", JSON.stringify(sem[1]));
+  ok(sem[1][1] === "Grupo 2" && ["Familia Ocampo", "Casa de Elsy Marín"].includes(sem[1][2]), "el martes apoya al Grupo 2, en una de sus casas", JSON.stringify(sem[1]));
   ok(sem[0][1] === "Grupo 1", "el lunes apoya al Grupo 1");
-  ok(sem[6][2] === "Casa Domingo", "el domingo es en una casa de la lista del domingo");
+  ok(reg.ajustes.lugares.dom.split("|").includes(sem[6][2]), "el domingo es en una casa de la lista del domingo", sem[6][2]);
   const sem2 = await admin.evaluate(() => programa(conDias(semanaAdmin, 7))[1][2]);
   ok(sem2 !== sem[1][2], "las casas del grupo se turnan de una semana a otra", sem[1][2] + " / " + sem2);
   const antes = sem.find(d => d[1] === "Grupo 1")[0];

@@ -147,6 +147,17 @@
   .grupos button { font-size:.95em; height:auto; min-height:42px; padding:6px 14px; line-height:1.2; }
   .grupos button small { display:block; font-weight:600; font-size:.78em; color:#1f6b3b; }
   .grupos button small.sin { color:var(--gris); font-weight:500; }
+  details.casas { border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:14px 0 10px; background:#fbfcfc; }
+  details.casas summary { cursor:pointer; font-weight:700; color:var(--azul); font-size:1.02em; }
+  .lista-casas { list-style:none; margin:0; padding:0; }
+  .lista-casas li { padding:8px 0; border-bottom:1px solid #eef2f4; }
+  .lista-casas li:last-child { border-bottom:none; }
+  .lista-casas .nom { display:flex; justify-content:space-between; gap:8px; font-weight:600; color:var(--azul); }
+  .lista-casas .nom button { border:none; background:none; color:#b03a2e; font-size:1.1em; cursor:pointer; padding:0 4px; }
+  .lista-casas .marcas { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
+  .lista-casas .marcas button { min-width:34px; height:30px; padding:0 8px; border-radius:999px; border:1.5px solid #c9d6dc; background:#f4f7f8; color:var(--azul); font-weight:700; font-size:.85em; cursor:pointer; }
+  .lista-casas .marcas button.on { background:var(--acento); border-color:var(--acento); color:#fff; }
+  .lista-casas .marcas button.dom.on { background:#8a6a2a; border-color:#8a6a2a; }
   #panelAsig textarea { width:100%; box-sizing:border-box; padding:9px 10px; border:1px solid var(--borde); border-radius:8px; font:inherit; font-size:16px; background:#fff; }
   .btn-guardar-sup { padding:9px 16px; border-radius:8px; border:none; background:var(--acento); color:#fff; font-weight:700; font-size:.95em; cursor:pointer; }
   :root { color-scheme:light; }
@@ -369,9 +380,6 @@
         <div class="fila"><label class="ancho" for="asEncSel">Superintendente:</label><select id="asEncSel" onchange="cambiarEncargado()"></select></div>
         <div class="fila" id="filaEncOtro" style="display:none"><input id="asEnc" type="text" autocomplete="off" placeholder="Escribe el nombre" spellcheck="false" autocapitalize="words">
           <button class="btn-guardar-sup" onclick="guardarSuper($('asEnc').value)">Guardar</button></div>
-        <p class="sub" style="margin:0 0 4px">Casas para las salidas que apoyen a este grupo (una por renglón; se turnan cada semana):</p>
-        <textarea id="asLugar" rows="3" spellcheck="false" placeholder="Casa de Diego Orozco&#10;Familia Ocampo&#10;Casa de…"></textarea>
-        <div class="btns" style="margin:6px 0 0"><button class="prim" onclick="guardarLugar()">Guardar casas del grupo</button></div>
         <p class="aviso-guardar" id="avisoSup"></p>
         <p class="sub">2. Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
         <div class="manzanas elegir" id="asTarjetas"></div>
@@ -383,11 +391,13 @@
         <p class="aviso-guardar" id="avisoAsig"></p>
         <h3 style="margin-top:14px">Asignadas ahora</h3>
         <div id="asignadas"></div>
-        <h3 style="margin-top:14px">Salida del domingo</h3>
-        <p class="sub">El domingo se apoya al grupo que más atrasado va con sus tarjetas. Escribe las casas para el domingo (una por renglón; se turnan cada semana):</p>
-        <textarea id="lugaresDomingo" rows="3" spellcheck="false" placeholder="Familia Jaime Gómez&#10;Casa de…"></textarea>
-        <div class="btns" style="margin:6px 0 0"><button class="prim" onclick="guardarDomingo()">Guardar casas del domingo</button></div>
-        <p class="aviso-guardar" id="avisoDom"></p>
+        <details class="casas" id="panelCasas">
+          <summary>🏠 Casas para las salidas (<span id="numCasas">0</span>)</summary>
+          <p class="sub">Marca a qué grupos les queda cerca cada casa (1 a 6) y si sirve para el domingo (Dom). Las casas de cada grupo se turnan semana a semana. El domingo se apoya al grupo más atrasado, en una casa del domingo que le quede cerca.</p>
+          <ul class="lista-casas" id="listaCasas"></ul>
+          <div class="fila" style="margin-top:8px"><input id="casaNueva" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otra casa…"><button class="btn-guardar-sup" onclick="agregarCasa()">Agregar</button></div>
+          <p class="aviso-guardar" id="avisoCasas"></p>
+        </details>
         <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
       </div>
       <div class="btns">
@@ -813,8 +823,20 @@ let AJUSTES = (() => { try { return JSON.parse(localStorage.getItem("ajustes") |
 const numGrupo = g => String(GRUPOS.indexOf(g) + 1);
 const supDe = g => (AJUSTES.superintendentes || {})[numGrupo(g)] || "";
 // Casas de cada grupo (y del domingo, clave "dom"): varias, separadas por «|»; se turnan semana a semana
-const listaLugares = k => String((AJUSTES.lugares || {})[k] || "").split("|").map(x => x.trim()).filter(Boolean);
+const CASAS_INICIALES = ["Familia Ocampo", "Familia Espejo", "Familia Montoya", "Casa de Elsy Marín", "Familia Morales (Carmenza y Alirio)",
+  "Familia Morales (Víctor Morales)", "Casa de Graciela Velásquez", "Familia Enrique Pineda", "Familia Darío Chalarca", "Familia Diego Orozco",
+  "Familia Hernán Londoño", "Familia Daniel Henao", "Familia Jaime Gómez", "Familia Jorge Gómez", "Familia Luis Castrillón"];
+const NO_DOMINGO = ["Familia Montoya", "Familia Morales (Víctor Morales)", "Familia Hernán Londoño", "Familia Espejo", "Familia Jorge Gómez"];
+// Mientras no se guarde nada, se usan la lista inicial y las casas del domingo de arriba
+const lugaresObj = () => ({ todas: CASAS_INICIALES.join("|"), dom: CASAS_INICIALES.filter(c => !NO_DOMINGO.includes(c)).join("|"), ...(AJUSTES.lugares || {}) });
+const listaLugares = k => String(lugaresObj()[k] || "").split("|").map(x => x.trim()).filter(Boolean);
 const turnoSemana = lunes => Math.round((lunes - deClave(SEMANA_CERO)) / (7 * 864e5));
+// Domingo: una casa del domingo que le quede cerca al grupo que se apoya; si no hay, cualquiera del domingo
+function lugarDomingo(grupo, lunes) {
+  const cerca = grupo ? listaLugares("dom").filter(c => listaLugares(numGrupo(grupo)).includes(c)) : [];
+  const l = cerca.length ? cerca : listaLugares("dom");
+  return l.length ? l[((turnoSemana(lunes) % l.length) + l.length) % l.length] : "";
+}
 const lugarTurno = (k, lunes) => { const l = listaLugares(k); return l.length ? l[((turnoSemana(lunes) % l.length) + l.length) % l.length] : ""; };
 const supDeAsig = a => supDe(a.grupo) || a.enc || "";
 const quien = a => a.grupo + (supDeAsig(a) ? ` (${supDeAsig(a)})` : "");
@@ -860,7 +882,7 @@ function pintarAsignacion() {
   const grupos = [...new Set([...GRUPOS, ...REPORTES.map(r => r.grupo).filter(Boolean)])];
   selG.innerHTML = grupos.map(g => `<option>${esc(g)}</option>`).join(""); if (antes) selG.value = antes;
   pintarBotonesGrupo();
-  pintarEncargados();
+  pintarEncargados(); pintarCasas();
   const libres = estados.filter(e => !ASIG[e.t.n]);
   elegidas = new Set([...elegidas].filter(n => !ASIG[n]));
   $("asTarjetas").innerHTML = libres.map(e => `<button data-n="${e.t.n}" class="${vieja(e) ? "vieja" : ""} ${elegidas.has(e.t.n) ? "on" : ""}"
@@ -939,8 +961,6 @@ function pintarEncargados() {
 }
 function mostrarSuper() {   // muestra el superintendente y el lugar guardados del grupo elegido
   $("asEncSel").value = supDe($("asGrupo").value);
-  $("asLugar").value = listaLugares(numGrupo($("asGrupo").value)).join("\n");
-  $("lugaresDomingo").value = listaLugares("dom").join("\n");
   $("filaEncOtro").style.display = "none"; $("asEnc").value = "";
   textoBotonAsignar();
 }
@@ -967,16 +987,52 @@ async function guardarAjuste(campo, clave_, valor, listo, dondeAviso) {
     avisoSup(listo, "ok");
   } catch (e) { avisoSup("Sin conexión. Intenta de nuevo con internet.", "espera"); mostrarSuper(); }
 }
-const juntarLugares = t => t.split("\n").map(x => x.trim().replace(/\|/g, "/")).filter(Boolean).join("|");
-function guardarLugar() {
-  const g = $("asGrupo").value, v = juntarLugares($("asLugar").value);
-  if (!GRUPOS.includes(g)) return avisoSup("Elige primero el grupo.", "espera");
-  const k = v ? v.split("|").length : 0;
-  guardarAjuste("lugares", numGrupo(g), v, k ? `✓ Guardado: ${k} casa${k === 1 ? "" : "s"} para las salidas que apoyen al ${g}.` : `✓ El ${g} quedó sin casas.`);
+// Lista de casas: todas («todas»), las de cada grupo («1»…«6») y las del domingo («dom»), separadas por «|»
+function pintarCasas() {
+  const L = lugaresObj(), todas = listaLugares("todas");
+  $("numCasas").textContent = todas.length;
+  $("listaCasas").innerHTML = todas.map((c, i) => {
+    const marca = k => listaLugares(k).includes(c);
+    return `<li><div class="nom"><span>${esc(c)}</span><button title="Quitar" onclick="quitarCasa(${i})">✕</button></div>
+      <div class="marcas">${GRUPOS.map((g, k) => `<button class="${marca(String(k + 1)) ? "on" : ""}" onclick="marcarCasa(${i},'${k + 1}')">${k + 1}</button>`).join("")}
+      <button class="dom ${marca("dom") ? "on" : ""}" onclick="marcarCasa(${i},'dom')">Dom</button></div></li>`;
+  }).join("");
 }
-function guardarDomingo() {
-  const v = juntarLugares($("lugaresDomingo").value), k = v ? v.split("|").length : 0;
-  guardarAjuste("lugares", "dom", v, k ? `✓ Guardado: ${k} casa${k === 1 ? "" : "s"} para el domingo.` : "✓ El domingo quedó sin casas (se usa la de siempre).", "avisoDom");
+const avisoCasas = (t, cl) => { $("avisoCasas").textContent = t; $("avisoCasas").className = "aviso-guardar " + (cl || ""); };
+async function guardarLugares(obj, listo) {
+  avisoCasas("Guardando…");
+  const limpio = {}; Object.keys(obj).forEach(k => { if (obj[k]) limpio[k] = obj[k]; });
+  try {
+    const j = await enviarAdmin({ accion: "guardarDatos", nombre: "ajustes", cambio: { lugares: limpio } });
+    if (!j.ok) {
+      avisoCasas(j.error === "clave" ? "La clave ya no sirve: vuelve a entrar." : j.error === "bloqueado" ? "Demasiados intentos con la clave. Espera 15 minutos."
+        : j.error === "grande" ? "La lista quedó demasiado larga para guardarla." : "El registro de Google todavía no tiene el código de asignaciones (versión 3).", "espera");
+      pintarCasas(); return;
+    }
+    AJUSTES = j.datos || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
+    pintarCasas(); pintarSalidasAdmin(); avisoCasas(listo, "ok");
+  } catch (e) { avisoCasas("Sin conexión. Intenta de nuevo con internet.", "espera"); pintarCasas(); }
+}
+function marcarCasa(i, k) {
+  const L = { ...lugaresObj() }, c = listaLugares("todas")[i], l = listaLugares(k);
+  const esta = l.includes(c);
+  L[k] = (esta ? l.filter(x => x !== c) : [...l, c]).join("|");
+  const donde = k === "dom" ? "el domingo" : "el Grupo " + k;
+  guardarLugares(L, esta ? `✓ ${c} ya no está para ${donde}.` : `✓ ${c} queda para ${donde}.`);
+}
+function agregarCasa() {
+  const c = $("casaNueva").value.trim().replace(/\|/g, "/");
+  if (c.length < 3) return avisoCasas("Escribe el nombre de la casa.", "espera");
+  if (listaLugares("todas").includes(c)) return avisoCasas("Esa casa ya está en la lista.", "espera");
+  const L = { ...lugaresObj() }; L.todas = [...listaLugares("todas"), c].join("|");
+  $("casaNueva").value = "";
+  guardarLugares(L, `✓ Agregada: ${c}. Márcale los grupos que le quedan cerca.`);
+}
+function quitarCasa(i) {
+  const c = listaLugares("todas")[i]; if (!c || !confirm(`¿Quitar «${c}» de la lista de casas?`)) return;
+  const L = { ...lugaresObj() };
+  Object.keys(L).forEach(k => L[k] = listaLugares(k).filter(x => x !== c).join("|"));
+  guardarLugares(L, `✓ Quitada: ${c}.`);
 }
 async function guardarSuper(nombre) {
   const g = $("asGrupo").value; nombre = (nombre || "").trim();
@@ -1182,7 +1238,7 @@ function programa(lunes) {
     const tarjeta = valida(ch.tarjeta) ? Number(ch.tarjeta) : valida(auto) ? Number(auto) : tarjetaDel(f);
     const asg = ASIG[tarjeta];
     const grupo = asg && asg.grupo && (!asg.desde || asg.desde <= clave(f)) ? asg.grupo : "";   // solo si ese día la asignación ya empezó
-    const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: (i === 6 ? lugarTurno("dom", lunes) : grupo && lugarTurno(numGrupo(grupo), lunes)) || s.lugar,
+    const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: (i === 6 ? lugarDomingo(grupo, lunes) : grupo && lugarTurno(numGrupo(grupo), lunes)) || s.lugar,
                    enc: s.enc || encargadoFinde(lunes, i === 5), tarjeta: valida(auto) ? Number(auto) : tarjetaDel(f) };
     const d = { i, f, dia: s.dia, festivo, base, ...base, ...ch };
     d.tarjeta = tarjeta; d.grupo = grupo;
