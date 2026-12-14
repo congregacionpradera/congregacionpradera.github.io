@@ -255,6 +255,17 @@ console.log("\nAsignación de tarjetas");
   ok(!(await cap.textContent("#avisos")).includes("Te toca sacar"), "un aviso se puede cerrar con la ×");
   await cap.evaluate(() => { localStorage.setItem("capitan", "Jaime Pérez Gil"); localStorage.removeItem("avisosCerrados"); localStorage.setItem("grupo", "Grupo 1"); pintarAvisos(); });
   ok(!(await cap.textContent("#avisos")).includes("Te toca sacar"), "con otro nombre no sale el aviso de turno");
+  // Primera vez: el hermano elige su nombre una sola vez
+  const nuevo = await celular(reg);
+  await nuevo.goto(URL); await nuevo.waitForTimeout(800);
+  ok((await nuevo.textContent("#quienSoy")).includes("¿Quién eres?"), "la primera vez pregunta «¿Quién eres?»");
+  ok(await nuevo.locator("#quienNombre option").count() === 28, "trae los 27 varones para elegir");
+  await nuevo.selectOption("#quienNombre", finde); await nuevo.selectOption("#quienGrupo", "Grupo 2"); await nuevo.click("#quienSoy .si");
+  ok((await nuevo.textContent("#quienSoy")).includes(finde + " · Grupo 2") && (await nuevo.textContent("#avisos")).includes("Te toca sacar el grupo"), "al elegir su nombre ya le avisa su turno", finde);
+  await nuevo.reload(); await nuevo.waitForTimeout(600);
+  ok(!(await nuevo.textContent("#quienSoy")).includes("¿Quién eres?"), "no lo vuelve a preguntar");
+  await nuevo.click("#quienSoy .yo button");
+  ok((await nuevo.textContent("#quienSoy")).includes("¿Quién eres?"), "con «Cambiar» puede elegir otro nombre");
 
   admin.on("dialog", d => d.accept());
   await admin.evaluate(() => devolver([5])); await admin.waitForTimeout(500);
@@ -323,7 +334,7 @@ console.log("\nAsignación de tarjetas");
   ok(dom[0] === "Grupo 2" && ["Familia Ocampo", "Casa de Elsy Marín"].includes(dom[1]), "el domingo apoya a uno de los 3 más atrasados que tenga cerca una casa del domingo", JSON.stringify(dom));
 
   const lunesEnero = await admin.evaluate(() => [programa(deClave("2026-12-28"))[0].enc, programa(deClave("2027-01-04"))[0].enc]);
-  ok(lunesEnero[0] === "Javier Marín" && lunesEnero[1] !== "Javier Marín", "Javier Marín saca el lunes solo hasta diciembre", lunesEnero.join(" / "));
+  ok(lunesEnero[0] === "Javier Marín" && lunesEnero[1] === "Alirio Morales", "Javier Marín saca el lunes hasta diciembre; desde enero, Alirio Morales", lunesEnero.join(" / "));
 
   await admin.click("#panelVarones summary");
   ok(await admin.locator("#listaVarones li").count() === 27, "la lista de varones trae los 27 hermanos");

@@ -182,6 +182,13 @@
   #avisos > div.urgente { border-left-color:#c0392b; }
   #avisos > div span:first-child { font-size:1.15em; line-height:1.2; }
   #avisos .cerrar-aviso { margin-left:auto; background:none; border:0; color:#8a96a8; font-size:1.2em; line-height:1; padding:0 2px; cursor:pointer; }
+  #quienSoy > div { background:rgba(255,255,255,.96); border-left:4px solid var(--acento); border-radius:10px; padding:9px 11px; margin:0 0 8px; font-size:.88em; color:var(--azul); }
+  #quienSoy select { width:100%; margin:6px 0; padding:8px; border-radius:8px; border:1px solid var(--borde); font-size:1em; }
+  #quienSoy .botones { display:flex; gap:8px; flex-wrap:wrap; }
+  #quienSoy .botones button { padding:7px 12px; border-radius:8px; border:1px solid var(--borde); background:#fff; color:var(--azul); font-weight:600; cursor:pointer; }
+  #quienSoy .botones button.si { background:var(--acento); border-color:var(--acento); color:#fff; }
+  #quienSoy .yo { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 11px; }
+  #quienSoy .yo button { background:none; border:0; color:var(--acento); font-weight:600; cursor:pointer; padding:0; }
   #misTarjetas { margin:0 0 10px; }
   #misTarjetas > div { background:rgba(255,255,255,.92); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); }
   #misTarjetas > div.vencida { border-left-color:#c0392b; }
@@ -284,6 +291,7 @@
       <h2>¿Listo para buscar tu territorio?</h2>
       <p>Aquí lo tendrás. ¡Jehová te bendiga!</p>
     </div>
+    <div id="quienSoy"></div>
     <div id="avisos"></div>
     <div id="misTarjetas"></div>
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 27 o Ciudad Jardín">
@@ -585,7 +593,7 @@ async function guardarReporte(callado = false) {
   if (!$("grupo").value) { alert("Elige tu grupo."); $("grupo").focus(); return false; }
   localStorage.setItem("capitan", $("capitan").value.trim());
   localStorage.setItem("grupo", $("grupo").value);
-  pintarMisTarjetas(); pintarAvisos();
+  pintarMisTarjetas(); pintarQuienSoy(); pintarAvisos();
   if (!URL_REGISTRO) { if (!callado) avisoGuardar("El registro todavía no está conectado. Avisa por WhatsApp.", "espera"); return true; }
   const r = datosReporte();
   avisoGuardar("Guardando…");
@@ -875,7 +883,7 @@ async function traerDatos() {
       AJUSTES = j.datos.ajustes || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
     }
   } catch (e) { /* sin internet: se queda con lo guardado en el celular */ }
-  pintarMisTarjetas(); pintarAsignadaVisor(); pintarAvisos();
+  pintarMisTarjetas(); pintarAsignadaVisor(); pintarQuienSoy(); pintarAvisos();
 }
 // Avance de una tarjeta desde que se asignó (cuenta lo que reporte cualquiera)
 function avanceAsig(n, a) {
@@ -1172,6 +1180,36 @@ function pintarAvisos() {
   const n = lista.filter(a => a.importante).length;
   try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {}
 }
+// ¿Quién eres? Cada hermano elige su nombre una sola vez (y su grupo, si ya lo sabe) para recibir sus avisos.
+// Se guarda solo en su celular, en las mismas casillas del formulario de reporte.
+let cambiandoQuien = false;
+function pintarQuienSoy() {
+  const yo = localStorage.getItem("capitan"), g = localStorage.getItem("grupo"), nada = localStorage.getItem("quienNo");
+  if ((yo || nada) && !cambiandoQuien) {
+    $("quienSoy").innerHTML = yo ? `<div class="yo"><span>👤 ${esc(yo)}${g ? " · " + esc(g) : ""}</span><button onclick="cambiarQuien()">Cambiar</button></div>` : "";
+    return;
+  }
+  const nombres = [...listaVarones()].sort((a, b) => a.localeCompare(b, "es"));
+  $("quienSoy").innerHTML = `<div><b>👋 ¿Quién eres?</b> Elígelo una sola vez y la app te avisará cuando te toque sacar el grupo.
+    <select id="quienNombre"><option value="">Elige tu nombre…</option>${nombres.map(x => `<option ${mismoNombre(x, yo) ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+    <select id="quienGrupo"><option value="">Mi grupo (si ya lo sé)…</option>${GRUPOS.map(x => `<option ${x === g ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>
+    <div class="botones"><button class="si" onclick="guardarQuien()">Guardar</button><button onclick="noSoyDeLaLista()">No estoy en la lista</button></div></div>`;
+}
+function guardarQuien() {
+  const n = $("quienNombre").value, g = $("quienGrupo").value;
+  if (!n) { $("quienNombre").focus(); return; }
+  localStorage.setItem("capitan", n); $("capitan").value = n;
+  if (g) { localStorage.setItem("grupo", g); $("grupo").value = g; }
+  localStorage.removeItem("quienNo"); cambiandoQuien = false;
+  pintarQuienSoy(); pintarMisTarjetas(); pintarAvisos();
+}
+function noSoyDeLaLista() {
+  const g = $("quienGrupo").value;
+  if (g) { localStorage.setItem("grupo", g); $("grupo").value = g; }
+  localStorage.setItem("quienNo", "1"); cambiandoQuien = false;
+  pintarQuienSoy(); pintarMisTarjetas(); pintarAvisos();
+}
+function cambiarQuien() { cambiandoQuien = true; pintarQuienSoy(); }
 function cerrarAviso(k) {
   localStorage.setItem("avisosCerrados", JSON.stringify([...avisosCerrados(), k].slice(-40)));
   pintarAvisos();
@@ -1187,7 +1225,7 @@ function pintarAsignadaVisor() {
 // ===== Salidas al servicio =====
 // Salida de cada día (lunes a domingo). enc: null = lo saca un hermano de la lista del fin de semana.
 const SALIDAS = [
-  { dia:"Lunes",     hora:"9:15 a. m.", lugar:"Casa de Benjamín Mejía", enc:"Javier Marín", encHasta:"2027-01-01", encDespues:"" },   // Javier Marín solo hasta diciembre de 2026
+  { dia:"Lunes",     hora:"9:15 a. m.", lugar:"Casa de Benjamín Mejía", enc:"Javier Marín", encHasta:"2027-01-01", encDespues:"Alirio Morales" },   // Javier Marín hasta diciembre de 2026; desde enero, Alirio Morales
   { dia:"Martes",    hora:"2:30 p. m.", lugar:"Familia Ocampo",         enc:"Luis Castrillón" },
   { dia:"Miércoles", hora:"9:15 a. m.", lugar:"Familia Castrillón",     enc:"Daniel Henao" },
   { dia:"Jueves",    hora:"9:15 a. m.", lugar:"Familia Pineda",         enc:"Jorge Betancourt" },
@@ -1588,7 +1626,7 @@ enviarPendientes();
 
 pintarLista();
 pintarMisTarjetas();
-try { pintarAvisos(); } catch (e) {}
+try { pintarQuienSoy(); pintarAvisos(); } catch (e) {}
 traerCambiosHoja().then(() => pintarAvisos());
 traerDatos();
 const inicial = parseInt(location.hash.slice(1), 10);
