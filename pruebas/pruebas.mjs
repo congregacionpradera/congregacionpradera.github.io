@@ -15,7 +15,7 @@ const ok = (cond, nombre, detalle = "") => {
 
 // Registro de Google simulado: guarda en memoria lo que la app le manda
 function registroFalso() {
-  const r = { reportes: [], salidas: {}, llamadas: [] };
+  const r = { reportes: [], salidas: {}, asignaciones: {}, llamadas: [] };
   r.manejar = async route => {
     const d = JSON.parse(route.request().postData() || "{}");
     r.llamadas.push(d.accion);
@@ -27,6 +27,10 @@ function registroFalso() {
     else if (d.accion === "guardarSalidas") {
       if (d.clave !== "buena") o = { ok: false, error: "clave" };
       else { if (Object.keys(d.cambios || {}).length) r.salidas[d.semana] = d.cambios; else delete r.salidas[d.semana]; o = { ok: true }; }
+    } else if (d.accion === "leerDatos" && !r.sinDatos) o = { ok: true, datos: { asignaciones: r.asignaciones } };
+    else if (d.accion === "guardarDatos" && !r.sinDatos) {
+      if (d.clave !== "buena") o = { ok: false, error: "clave" };
+      else { for (const [k, v] of Object.entries(d.cambio)) { if (v === null) delete r.asignaciones[k]; else r.asignaciones[k] = v; } o = { ok: true, datos: r.asignaciones }; }
     } else o = { ok: false, error: "accion" };
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(o) });
   };
@@ -188,6 +192,50 @@ console.log("\nAdministrador");
   await admin.evaluate(() => restablecerSemana()); await admin.waitForTimeout(400);
   ok(!Object.keys(reg.salidas).length, "«Quitar mis cambios» los borra también del registro");
   ok(!admin.errores.length && !hermano.errores.length, "sin errores en el administrador", [...admin.errores, ...hermano.errores].join(" | "));
+}
+
+// ---------------------------------------------------------------
+console.log("\nAsignación de tarjetas");
+{
+  const reg = registroFalso(), admin = await celular(reg);
+  const hace = d => { const f = new Date(); f.setDate(f.getDate() - d); return f.toISOString().slice(0, 10); };
+  reg.reportes.push({ id: "v1", fecha: hace(100), tarjeta: 9, manzanas: "A", capitan: "X", grupo: "Grupo 1", estado: "" });
+  await admin.goto(URL + "#admin"); await admin.waitForTimeout(300);
+  await admin.fill("#clave", "buena"); await admin.click("#entrada .guardar"); await admin.waitForTimeout(800);
+  ok(await admin.isVisible("#panelAsig"), "el administrador ve «Asignación de tarjetas»");
+  ok((await admin.textContent("#avisosAsig")).includes("sin trabajarse"), "avisa de las tarjetas sin trabajarse hace mucho");
+  await admin.selectOption("#asTarjeta", "5"); await admin.fill("#asCapitan", "Darío Chalarca"); await admin.selectOption("#asPlazo", "1");
+  await admin.click("#panelAsig .guardar"); await admin.waitForTimeout(500);
+  ok(reg.asignaciones[5] && reg.asignaciones[5].capitan === "Darío Chalarca", "asignar la tarjeta 05 se guarda en el registro");
+  ok((await admin.textContent("#asignadas")).includes("Tarjeta 05"), "aparece en «Asignadas ahora»");
+  ok(!(await admin.locator("#asTarjeta option[value='5']").count()), "la 05 ya no sale para asignar otra vez");
+
+  // Vencida y terminada
+  reg.asignaciones[7] = { capitan: "Juan", desde: hace(40), hasta: hace(3) };
+  reg.asignaciones[6] = { capitan: "Ana", desde: hace(20), hasta: hace(-10) };
+  reg.reportes.push({ id: "t6", fecha: hace(5), tarjeta: 6, manzanas: "A,B,C,D", capitan: "Ana", grupo: "Grupo 1", estado: "" });
+  await admin.click("text=Actualizar"); await admin.waitForTimeout(800);
+  const avisos = await admin.textContent("#avisosAsig");
+  ok(/Tarjeta 07[\s\S]*Vencida/.test(avisos), "avisa que la tarjeta 07 está vencida");
+  ok(/Tarjeta 06[\s\S]*Terminada/.test(avisos), "avisa que la tarjeta 06 ya se terminó");
+
+  // El capitán la ve en su celular
+  const cap = await celular(reg);
+  await cap.addInitScript(() => localStorage.setItem("capitan", "dario chalarca"));
+  await cap.goto(URL); await cap.waitForTimeout(800);
+  ok((await cap.textContent("#misTarjetas")).includes("tarjeta 05"), "el capitán ve «Tienes asignada la tarjeta 05» en el inicio");
+  await cap.click("#misTarjetas button"); await cap.waitForTimeout(400);
+  ok((await cap.textContent("#asignada")).includes("Darío Chalarca"), "en la tarjeta dice a quién está asignada");
+
+  admin.on("dialog", d => d.accept());
+  await admin.evaluate(() => devolverTarjeta(5)); await admin.waitForTimeout(500);
+  ok(!reg.asignaciones[5], "«Devolver» la quita del registro");
+
+  // Registro todavía sin la versión 3: avisa sin romperse
+  reg.sinDatos = true;
+  await admin.evaluate(() => { $("asTarjeta").value = "1"; $("asCapitan").value = "Prueba"; asignarTarjeta(); }); await admin.waitForTimeout(500);
+  ok((await admin.textContent("#avisoAsig")).includes("versión 3"), "si el registro no está actualizado, lo dice claro");
+  ok(!admin.errores.length && !cap.errores.length, "sin errores en las asignaciones", [...admin.errores, ...cap.errores].join(" | "));
 }
 
 await navegador.close();

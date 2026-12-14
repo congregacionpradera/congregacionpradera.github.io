@@ -139,6 +139,22 @@
   .etq.nunca { background:#fde8e8; color:#9b2c2c; }
   .etq.hecha { background:#e3f4ea; color:#1f6b3b; }
   .gris { color:var(--gris); font-size:.88em; }
+  .etq.vencida { background:#fde8e8; color:#9b2c2c; }
+  .etq.pronto { background:#fff3d6; color:#8a5a00; }
+  .etq.lista { background:#e3f4ea; color:#1f6b3b; }
+  .etq.aldia { background:#e6f0f5; color:#1f4a5e; }
+  .asig li { list-style:none; padding:10px 0; border-bottom:1px solid #eef2f4; }
+  .asig { margin:0 0 12px; padding:0; }
+  .asig li:last-child { border-bottom:none; }
+  .asig .mini { display:flex; gap:6px; margin-top:6px; }
+  .asig .mini button { flex:1; padding:6px; border-radius:8px; border:1.5px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.85em; cursor:pointer; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .chips button { border:1px solid var(--borde); background:#f6f8f9; border-radius:999px; padding:2px 9px; font-size:.82em; cursor:pointer; color:var(--azul); }
+  #misTarjetas { margin:0 0 10px; }
+  #misTarjetas button { display:block; width:100%; text-align:left; background:rgba(255,255,255,.92); border:none; border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; margin:0 0 6px; font-size:.86em; color:var(--azul); cursor:pointer; }
+  #misTarjetas button.vencida { border-left-color:#c0392b; }
+  .asignada { margin:2px 0 0; font-size:.86em; color:var(--acento); font-weight:600; }
+  .asignada.vencida { color:#b03a2e; }
   table.tabla { width:100%; border-collapse:collapse; font-size:.9em; }
   .tabla th, .tabla td { text-align:left; padding:7px 6px; border-bottom:1px solid #eef2f4; vertical-align:top; }
   .tabla th { color:var(--gris); font-weight:600; font-size:.85em; }
@@ -234,6 +250,7 @@
       <h2>¿Listo para buscar tu territorio?</h2>
       <p>Aquí lo tendrás. ¡Jehová te bendiga!</p>
     </div>
+    <div id="misTarjetas"></div>
     <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 27 o Ciudad Jardín">
     <button class="ver-lista" id="verLista" onclick="alternarLista()">☰ Ver lista completa</button>
     <button class="ver-salidas" onclick="abrirSalidas()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM5 8h14V6H5v2Zm2 4h4v4H7v-4Z"/></svg>Salidas de esta semana</button>
@@ -260,7 +277,7 @@
       <button id="ant" onclick="mover(-1)" aria-label="Tarjeta anterior">◀</button>
       <button id="sig" onclick="mover(1)" aria-label="Tarjeta siguiente">▶</button>
     </div>
-    <div class="tarjeta-tit"><h2 id="titulo"></h2><p id="barrio"></p></div>
+    <div class="tarjeta-tit"><h2 id="titulo"></h2><p id="barrio"></p><p class="asignada" id="asignada"></p></div>
     <div class="marco" id="marco"><img id="imagen" alt=""></div>
     <p class="ayuda">Toca la tarjeta para acercar o alejar.</p>
 
@@ -324,6 +341,20 @@
         <div class="btns">
           <button onclick="restablecerSemana()">Quitar mis cambios de esta semana</button>
         </div>
+      </div>
+      <div class="panel" id="panelAsig">
+        <h3>Asignación de tarjetas</h3>
+        <p class="sub">Asigna una tarjeta a un capitán con fecha de entrega. Él la verá al abrir la app, y aquí te avisa cuándo vence o cuándo una tarjeta lleva mucho sin trabajarse.</p>
+        <ul class="seguir" id="avisosAsig"></ul>
+        <div class="fila"><label class="ancho" for="asTarjeta">Tarjeta:</label><select id="asTarjeta"></select></div>
+        <div class="fila"><label class="ancho" for="asCapitan">Capitán:</label><input id="asCapitan" type="text" list="listaCapitanes" placeholder="Nombre del capitán"><datalist id="listaCapitanes"></datalist></div>
+        <div class="fila"><label class="ancho" for="asPlazo">Plazo:</label><select id="asPlazo">
+          <option value="15d">15 días</option><option value="1" selected>1 mes</option><option value="2">2 meses</option><option value="3">3 meses</option><option value="4">4 meses</option>
+        </select></div>
+        <button class="guardar" onclick="asignarTarjeta()">Asignar tarjeta</button>
+        <p class="aviso-guardar" id="avisoAsig"></p>
+        <h3 style="margin-top:14px">Asignadas ahora</h3>
+        <ul class="asig" id="asignadas"></ul>
       </div>
       <div class="btns">
         <button class="prim" onclick="cargarAdmin()">Actualizar</button>
@@ -438,6 +469,7 @@ function abrir(n, empujar = true) {
   $("inicio").style.display = "none"; $("salidas").style.display = "none"; $("visor").style.display = "block";
   $("titulo").textContent = `Territorio ${dos(n)}`;
   $("barrio").textContent = t.b;
+  pintarAsignadaVisor();
   $("marco").classList.remove("zoom");
   $("imagen").src = t.img; $("imagen").alt = `Tarjeta del territorio ${dos(n)} - ${t.b}`;
   $("ant").disabled = n === 1; $("sig").disabled = n === TARJETAS.length;
@@ -495,6 +527,7 @@ async function guardarReporte(callado = false) {
   if (!$("grupo").value) { alert("Elige tu grupo."); $("grupo").focus(); return false; }
   localStorage.setItem("capitan", $("capitan").value.trim());
   localStorage.setItem("grupo", $("grupo").value);
+  pintarMisTarjetas();
   if (!URL_REGISTRO) { if (!callado) avisoGuardar("El registro todavía no está conectado. Avisa por WhatsApp.", "espera"); return true; }
   const r = datosReporte();
   avisoGuardar("Guardando…");
@@ -577,9 +610,10 @@ async function cargarAdmin() {
     const sel = $("filtroGrupo"), antes = sel.value;
     sel.innerHTML = `<option value="">Todos los grupos</option>` + grupos.map(g => `<option>${esc(g)}</option>`).join("");
     sel.value = antes;
-    await traerCambiosHoja();
+    await Promise.all([traerCambiosHoja(), traerDatos()]);
     pintarSalidasAdmin();
     pintarAdmin();
+    pintarAsignacion();
   } catch (e) {
     $("avisoClave").textContent = "Sin conexión. Intenta de nuevo con internet.";
   }
@@ -728,6 +762,131 @@ function descargarCSV() {
   const blob = new Blob(["﻿" + filas.map(f => f.map(c).join(";")).join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = `reportes-territorio-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+}
+
+// ===== Asignación de tarjetas =====
+// Se guarda en el registro de Google («leerDatos» / «guardarDatos»): todos la leen, solo el administrador la cambia.
+// Forma: { "5": { capitan, desde, hasta } }  (fechas AAAA-MM-DD)
+const DIAS_SIN_TRABAJAR = 60;   // aviso si una tarjeta sin asignar lleva más de esto sin trabajarse
+const DIAS_POR_VENCER = 7;      // aviso cuando a una asignación le quedan estos días o menos
+let ASIG = (() => { try { return JSON.parse(localStorage.getItem("asignaciones") || "{}"); } catch (e) { return {}; } })();
+let datosEnHoja = null;          // null = no se sabe aún; false = el registro todavía no tiene la versión 3
+const mismoNombre = (a, b) => limpiar(a || "") === limpiar(b || "");
+const diasHasta = f => Math.round((deClave(f) - hoy()) / 864e5);
+function sumarPlazo(f, plazo) {
+  const d = new Date(f);
+  if (plazo.endsWith("d")) d.setDate(d.getDate() + parseInt(plazo, 10)); else d.setMonth(d.getMonth() + Number(plazo));
+  return d;
+}
+async function traerDatos() {
+  if (!URL_REGISTRO) return;
+  try {
+    const j = await (await fetch(URL_REGISTRO, { method: "POST", body: JSON.stringify({ accion: "leerDatos" }) })).json();
+    datosEnHoja = !!(j.ok && j.datos);
+    if (datosEnHoja) { ASIG = j.datos.asignaciones || {}; localStorage.setItem("asignaciones", JSON.stringify(ASIG)); }
+  } catch (e) { /* sin internet: se queda con lo guardado en el celular */ }
+  pintarMisTarjetas(); pintarAsignadaVisor();
+}
+// Avance de una tarjeta desde que se asignó (con los reportes del administrador)
+function avanceAsig(n, a) {
+  const t = TARJETAS.find(x => x.n === n), letras = t.letras.length ? t.letras : ["Todo"];
+  const hechas = new Set();
+  REPORTES.filter(r => r.tarjeta === n && r.fecha >= a.desde).forEach(r => r.manzanas.split(",").forEach(l => hechas.add(l.trim())));
+  const listas = letras.filter(l => hechas.has(l));
+  return { letras, listas, terminada: listas.length === letras.length };
+}
+function estadoAsig(n, a) {
+  const av = avanceAsig(n, a), d = diasHasta(a.hasta);
+  const etq = av.terminada ? ["lista", "Terminada"] : d < 0 ? ["vencida", "Vencida"] : d <= DIAS_POR_VENCER ? ["pronto", "Por vencer"] : ["aldia", "Al día"];
+  return { av, d, etq };
+}
+function pintarAsignacion() {
+  const nums = Object.keys(ASIG).map(Number).filter(n => TARJETAS.some(t => t.n === n)).sort((a, b) => a - b);
+  const estados = estadoTarjetas(REPORTES);
+  // Tarjetas para asignar: primero las que llevan más tiempo sin trabajarse
+  const libres = estados.filter(e => !ASIG[e.t.n]).sort((a, b) => (a.ultimo || "").localeCompare(b.ultimo || "") || a.t.n - b.t.n);
+  const sel = $("asTarjeta"), antes = sel.value;
+  sel.innerHTML = libres.map(e => `<option value="${e.t.n}">${dos(e.t.n)} · ${esc(e.t.b)} — ${e.ultimo ? "hace " + diasDesde(e.ultimo) + " días" : "nunca trabajada"}</option>`).join("")
+    || `<option value="">Todas están asignadas</option>`;
+  if ([...sel.options].some(o => o.value === antes)) sel.value = antes;
+  const nombres = [...new Set([...ENCARGADOS_FINDE, ...REPORTES.map(r => r.capitan).filter(Boolean)])].sort((a, b) => a.localeCompare(b, "es"));
+  $("listaCapitanes").innerHTML = nombres.map(x => `<option value="${esc(x)}">`).join("");
+
+  // Avisos
+  const av = [];
+  nums.forEach(n => {
+    const a = ASIG[n], e = estadoAsig(n, a), t = TARJETAS.find(x => x.n === n);
+    const cab = `<b>Tarjeta ${dos(n)}</b> · ${esc(t.b)} · ${esc(a.capitan)}`;
+    if (e.av.terminada) av.push([1, `<li>${cab} <span class="etq lista">Terminada</span><br><span class="gris">Ya se hicieron todas las manzanas: puedes darla por devuelta.</span></li>`]);
+    else if (e.d < 0) av.push([0, `<li>${cab} <span class="etq vencida">Vencida</span><br><span class="gris">Venció hace ${-e.d} día${e.d === -1 ? "" : "s"} · faltan ${e.av.letras.length - e.av.listas.length} de ${e.av.letras.length} manzanas</span></li>`]);
+    else if (e.d <= DIAS_POR_VENCER) av.push([2, `<li>${cab} <span class="etq pronto">Por vencer</span><br><span class="gris">${e.d === 0 ? "Vence hoy" : `Vence en ${e.d} día${e.d === 1 ? "" : "s"}`} · faltan ${e.av.letras.length - e.av.listas.length} de ${e.av.letras.length} manzanas</span></li>`]);
+  });
+  const olvidadas = libres.filter(e => !e.ultimo || diasDesde(e.ultimo) > DIAS_SIN_TRABAJAR).sort((a, b) => a.t.n - b.t.n);
+  if (olvidadas.length) av.push([3, `<li><b>Sin asignar y sin trabajarse hace más de ${DIAS_SIN_TRABAJAR} días</b> <span class="etq nunca">${olvidadas.length}</span>
+    <div class="chips">${olvidadas.map(e => `<button onclick="elegirParaAsignar(${e.t.n})">${dos(e.t.n)}</button>`).join("")}</div></li>`]);
+  $("avisosAsig").innerHTML = av.sort((a, b) => a[0] - b[0]).map(x => x[1]).join("") || `<li class="gris">✓ Todo en orden: ninguna tarjeta vencida ni olvidada.</li>`;
+
+  // Asignadas ahora
+  $("asignadas").innerHTML = nums.map(n => {
+    const a = ASIG[n], e = estadoAsig(n, a), t = TARJETAS.find(x => x.n === n);
+    const avance = e.av.letras[0] === "Todo" ? (e.av.terminada ? "Hecha" : "Sin terminar") : `Hechas: ${e.av.listas.join(", ") || "ninguna"} (${e.av.listas.length} de ${e.av.letras.length})`;
+    return `<li><b>Tarjeta ${dos(n)}</b> · ${esc(t.b)} <span class="etq ${e.etq[0]}">${e.etq[1]}</span><br>
+      <span class="gris">${esc(a.capitan)} · ${fechaCorta(a.desde)} → ${fechaCorta(a.hasta)}<br>${avance}</span>
+      <div class="mini"><button onclick="prorrogar(${n})">+1 mes</button><button onclick="devolverTarjeta(${n})">${e.av.terminada ? "Dar por devuelta" : "Devolver"}</button></div></li>`;
+  }).join("") || `<li class="gris">Ninguna tarjeta asignada.</li>`;
+}
+function elegirParaAsignar(n) { $("asTarjeta").value = n; $("asCapitan").focus(); }
+const avisoAsig = (t, cl) => { $("avisoAsig").textContent = t; $("avisoAsig").className = "aviso-guardar " + (cl || ""); };
+async function guardarAsig(cambio, listo) {
+  avisoAsig("Guardando…");
+  try {
+    const j = await enviarAdmin({ accion: "guardarDatos", nombre: "asignaciones", cambio });
+    if (!j.ok) {
+      avisoAsig(j.error === "clave" ? "La clave ya no sirve: vuelve a entrar."
+        : j.error === "bloqueado" ? "Demasiados intentos con la clave. Espera 15 minutos."
+        : "El registro de Google todavía no tiene el código de asignaciones (versión 3).", "espera");
+      return;
+    }
+    ASIG = j.datos || {}; localStorage.setItem("asignaciones", JSON.stringify(ASIG));
+    pintarAsignacion(); pintarMisTarjetas();
+    avisoAsig(listo, "ok");
+  } catch (e) { avisoAsig("Sin conexión. Intenta de nuevo con internet.", "espera"); }
+}
+function asignarTarjeta() {
+  const n = Number($("asTarjeta").value), cap = $("asCapitan").value.trim();
+  if (!n) return avisoAsig("Elige la tarjeta.", "espera");
+  if (cap.length < 2) { $("asCapitan").focus(); return avisoAsig("Escribe el nombre del capitán.", "espera"); }
+  const hasta = clave(sumarPlazo(hoy(), $("asPlazo").value));
+  $("asCapitan").value = "";
+  guardarAsig({ [n]: { capitan: cap, desde: clave(hoy()), hasta } }, `✓ Tarjeta ${dos(n)} asignada a ${cap} hasta el ${fechaCorta(hasta)}.`);
+}
+function prorrogar(n) {
+  const a = ASIG[n]; if (!a) return;
+  const base = deClave(a.hasta) < hoy() ? hoy() : deClave(a.hasta);
+  const hasta = clave(sumarPlazo(base, "1"));
+  guardarAsig({ [n]: { ...a, hasta } }, `✓ Tarjeta ${dos(n)}: nuevo plazo hasta el ${fechaCorta(hasta)}.`);
+}
+function devolverTarjeta(n) {
+  const a = ASIG[n]; if (!a) return;
+  if (!confirm(`¿Dar por devuelta la tarjeta ${dos(n)} que tenía ${a.capitan}?`)) return;
+  guardarAsig({ [n]: null }, `✓ Tarjeta ${dos(n)} devuelta.`);
+}
+// Para los hermanos: «Tienes asignada…» en el inicio y «Asignada a…» en la tarjeta
+function pintarMisTarjetas() {
+  const yo = localStorage.getItem("capitan");
+  const mias = yo ? Object.keys(ASIG).map(Number).filter(n => mismoNombre(ASIG[n].capitan, yo) && TARJETAS.some(t => t.n === n)).sort((a, b) => a - b) : [];
+  $("misTarjetas").innerHTML = mias.map(n => {
+    const a = ASIG[n], t = TARJETAS.find(x => x.n === n), d = diasHasta(a.hasta);
+    const cuando = d < 0 ? `venció el ${fechaCorta(a.hasta)}` : d === 0 ? "se entrega hoy" : `entrégala antes del ${fechaCorta(a.hasta)}`;
+    return `<button class="${d < 0 ? "vencida" : ""}" onclick="abrir(${n})">📌 Tienes asignada la <b>tarjeta ${dos(n)}</b> · ${esc(t.b)} · ${cuando}</button>`;
+  }).join("");
+}
+function pintarAsignadaVisor() {
+  const a = actual && ASIG[actual], el = $("asignada");
+  if (!a) { el.textContent = ""; return; }
+  const d = diasHasta(a.hasta);
+  el.textContent = `Asignada a ${a.capitan} · ${d < 0 ? "venció el" : "hasta el"} ${fechaCorta(a.hasta)}`;
+  el.className = "asignada" + (d < 0 ? " vencida" : "");
 }
 
 // ===== Salidas al servicio =====
@@ -1049,6 +1208,8 @@ $("clave").addEventListener("keydown", e => { if (e.key === "Enter") entrarAdmin
 enviarPendientes();
 
 pintarLista();
+pintarMisTarjetas();
+traerDatos();
 const inicial = parseInt(location.hash.slice(1), 10);
 if (location.hash === "#admin") abrirAdmin(false);
 else if (location.hash === "#salidas") abrirSalidas(false);
