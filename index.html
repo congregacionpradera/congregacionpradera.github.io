@@ -199,6 +199,13 @@
   #quienSoy .botones button.si { background:var(--acento); border-color:var(--acento); color:#fff; }
   #quienSoy .yo { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 11px; }
   #quienSoy .yo button { background:none; border:0; color:var(--acento); font-weight:600; cursor:pointer; padding:0; }
+  #pregunta { position:fixed; inset:0; background:rgba(15,25,40,.55); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px; }
+  #pregunta[hidden] { display:none; }
+  #pregunta .caja { background:#fff; color:#1f2a3a; border-radius:14px; padding:18px 18px 14px; max-width:360px; width:100%; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  #pregunta p { margin:0 0 14px; white-space:pre-line; line-height:1.4; }
+  #pregunta .botones { display:flex; gap:10px; justify-content:flex-end; }
+  #pregunta button { padding:9px 16px; border-radius:9px; border:1px solid #c9d6dc; background:#fff; color:#1f2a3a; font-weight:600; font-size:1em; cursor:pointer; }
+  #pregunta button.si { background:#b03a2e; border-color:#b03a2e; color:#fff; }
   #misTarjetas { margin:0 0 10px; }
   #misTarjetas > div { background:rgba(255,255,255,.92); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); }
   #misTarjetas > div.vencida { border-left-color:#c0392b; }
@@ -813,6 +820,16 @@ function abrirEditor(id) {
   $("editor").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function cerrarEditor() { editando = null; $("editor").style.display = "none"; }
+// Pregunta «¿Seguro?» dentro de la app (la ventana confirm() del navegador no sale en todas partes, p. ej. en el panel)
+function preguntar(texto) {
+  return new Promise(listo => {
+    const fondo = $("pregunta"); $("preguntaTexto").textContent = texto; fondo.hidden = false;
+    const fin = r => { fondo.hidden = true; $("preguntaSi").onclick = $("preguntaNo").onclick = fondo.onclick = null; listo(r); };
+    $("preguntaSi").onclick = () => fin(true); $("preguntaNo").onclick = () => fin(false);
+    fondo.onclick = e => { if (e.target === fondo) fin(false); };
+    $("preguntaSi").focus();
+  });
+}
 async function enviarAdmin(cuerpo) {
   const resp = await fetch(URL_REGISTRO, { method: "POST",
     body: JSON.stringify({ ...cuerpo, clave: sessionStorage.getItem("claveAdmin") }) });
@@ -835,7 +852,7 @@ async function guardarCorreccion() {
 }
 async function anularReporte() {
   if (!editando) return;
-  if (!confirm(`¿Anular el reporte de la tarjeta ${dos(editando.tarjeta)} del ${fechaCorta(editando.fecha)}?\nQueda tachado en la hoja y deja de contar.`)) return;
+  if (!await preguntar(`¿Anular el reporte de la tarjeta ${dos(editando.tarjeta)} del ${fechaCorta(editando.fecha)}?\nQueda tachado en la hoja y deja de contar.`)) return;
   $("avisoEditor").textContent = "Anulando…";
   try {
     const j = await enviarAdmin({ accion: "anular", id: editando.id });
@@ -1079,8 +1096,8 @@ function agregarCasa() {
   $("casaNueva").value = "";
   guardarLugares(L, `✓ Agregada: ${c}. Márcale los grupos que le quedan cerca.`);
 }
-function quitarCasa(i) {
-  const c = listaLugares("todas")[i]; if (!c || !confirm(`¿Quitar «${c}» de la lista de casas?`)) return;
+async function quitarCasa(i) {
+  const c = listaLugares("todas")[i]; if (!c || !await preguntar(`¿Quitar «${c}» de la lista de casas?`)) return;
   const L = { ...lugaresObj() };
   Object.keys(L).forEach(k => L[k] = listaLugares(k).filter(x => x !== c).join("|"));
   guardarLugares(L, `✓ Quitada: ${c}.`);
@@ -1100,8 +1117,8 @@ function agregarVaron() {
   $("varonNuevo").value = "";
   guardarVarones([...listaVarones(), v], `✓ Agregado: ${v}.`);
 }
-function quitarVaron(i) {
-  const v = listaVarones()[i]; if (!v || !confirm(`¿Quitar a ${v} de la lista?`)) return;
+async function quitarVaron(i) {
+  const v = listaVarones()[i]; if (!v || !await preguntar(`¿Quitar a ${v} de la lista?`)) return;
   guardarVarones(listaVarones().filter(x => x !== v), `✓ Quitado: ${v}.`);
 }
 // ===== Publicadores por grupo (privado: solo con la clave del administrador; nunca se guarda en el celular) =====
@@ -1172,8 +1189,8 @@ function pegarPubs() {
   $("pubsPegar").value = "";
   guardarPubs({ lista: [...PUBS.lista, ...nuevos], grupos: PUBS.grupos }, `✓ Agregados ${nuevos.length} publicadores.`);
 }
-function quitarPub(i) {
-  const n = PUBS.lista[i]; if (!n || !confirm(`¿Quitar a ${n} de la lista?`)) return;
+async function quitarPub(i) {
+  const n = PUBS.lista[i]; if (!n || !await preguntar(`¿Quitar a ${n} de la lista?`)) return;
   const grupos = { ...PUBS.grupos }; delete grupos[n];
   guardarPubs({ lista: PUBS.lista.filter(x => x !== n), grupos }, `✓ Quitado: ${n}.`);
 }
@@ -1215,9 +1232,9 @@ function prorrogar(ns) {
     cambio[n] = { ...a, hasta: clave(sumarPlazo(base, "1")) }; });
   guardarAsig(cambio, ns.length === 1 ? `✓ Tarjeta ${dos(ns[0])}: nuevo plazo hasta el ${fechaCorta(cambio[ns[0]].hasta)}.` : `✓ Un mes más para ${ns.length} tarjetas.`);
 }
-function devolver(ns, todas) {
+async function devolver(ns, todas) {
   const a = ASIG[ns[0]]; if (!a) return;
-  if (!confirm(todas ? `¿Quitar las ${ns.length} tarjetas asignadas a todos los grupos? Quedan todas libres para asignar de nuevo.`
+  if (!await preguntar(todas ? `¿Quitar las ${ns.length} tarjetas asignadas a todos los grupos? Quedan todas libres para asignar de nuevo.`
     : ns.length === 1 ? `¿Dar por devuelta la tarjeta ${dos(ns[0])} del ${quien(a)}?` : `¿Devolver las ${ns.length} tarjetas del ${quien(a)}?`)) return;
   const cambio = {}; ns.forEach(n => cambio[n] = null);
   guardarAsig(cambio, ns.length === 1 ? `✓ Tarjeta ${dos(ns[0])} devuelta.` : `✓ ${ns.length} tarjetas devueltas.`);
@@ -1350,7 +1367,7 @@ const VARONES_INICIALES = [
   "Enrique Pineda", "Darío Chalarca", "Diego Orozco", "Hernán Londoño", "Juan David Bunk", "José Daniel Henao", "Jaime Gómez",
   "Jorge Gómez", "Genderson Ocampo", "Carlos Mario Buitrago", "Benjamín Arango", "Jhon Eider Montoya Jiménez", "Luis Castrillón",
   "Juan Manuel Henao", "Jorge Iván Betancourth", "Jhojan Felipe Duque", "Hayderson Espejo", "Orlando Franco", "Jhonatan Jehu Infante",
-  "Nelson Javier Jiménez", "Juan Pablo Londoño",
+  "Nelson Javier Jiménez", "Juan Pablo Londoño", "Danilo Giraldo",
   "Alirio Morales", "Víctor Morales", "César Augusto Murillo", "Ricardo Andrés Salgado", "Víctor Sánchez", "José Jairo Solís",
 ];
 const SEMANA_LISTA_NUEVA = "2027-01-04";   // desde este lunes se usa la lista de varones nueva (diciembre sigue igual)
@@ -1786,5 +1803,7 @@ if ("serviceWorker" in navigator) {
   }).catch(() => {});
 }
 </script>
+<div id="pregunta" role="dialog" aria-modal="true" hidden><div class="caja"><p id="preguntaTexto"></p>
+  <div class="botones"><button id="preguntaNo">Cancelar</button><button id="preguntaSi" class="si">Sí</button></div></div></div>
 </body>
 </html>

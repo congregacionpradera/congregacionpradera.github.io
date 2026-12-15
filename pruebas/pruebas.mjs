@@ -169,7 +169,7 @@ console.log("\nSalidas al servicio");
   ok(calc.festivos2027 === "2027-01-01 2027-01-11 2027-03-22 2027-03-25 2027-03-26 2027-05-01 2027-05-10 2027-05-31 2027-06-07 2027-07-05 2027-07-20 2027-08-07 2027-08-16 2027-10-18 2027-11-01 2027-11-15 2027-12-08 2027-12-25",
      "festivos de Colombia 2027 correctos", calc.festivos2027);
   ok(calc.festivoHora === "9:30 a. m.", "un lunes festivo, la salida de la mañana pasa a 9:30 a. m.", calc.festivoHora);
-  ok(calc.vueltaCompleta && calc.nVarones === 27, "desde enero, en cada vuelta salen los 27 hermanos sin repetir", calc.nVarones);
+  ok(calc.vueltaCompleta && calc.nVarones === 28, "desde enero, en cada vuelta salen los 28 hermanos sin repetir", calc.nVarones);
   ok(calc.sinUwe, "desde enero ya no sale Uwe Bunk");
   ok(calc.diciembre, "diciembre sigue con la lista de antes");
   ok(calc.sinSeguidos, "nadie saca el grupo dos días seguidos (sábado-domingo ni domingo-sábado)");
@@ -263,7 +263,7 @@ console.log("\nAsignación de tarjetas");
   const nuevo = await celular(reg);
   await nuevo.goto(URL); await nuevo.waitForTimeout(800);
   ok((await nuevo.textContent("#quienSoy")).includes("¿Quién eres?"), "la primera vez pregunta «¿Quién eres?»");
-  ok(await nuevo.locator("#quienNombre option").count() === 28, "trae los 27 varones para elegir");
+  ok(await nuevo.locator("#quienNombre option").count() === 29, "trae los 28 varones para elegir");
   await nuevo.selectOption("#quienNombre", finde); await nuevo.selectOption("#quienGrupo", "Grupo 2"); await nuevo.click("#quienSoy .si");
   ok((await nuevo.textContent("#quienSoy")).includes(finde + " · Grupo 2") && (await nuevo.textContent("#avisos")).includes("Te toca sacar el grupo"), "al elegir su nombre ya le avisa su turno", finde);
   await nuevo.reload(); await nuevo.waitForTimeout(600);
@@ -272,7 +272,9 @@ console.log("\nAsignación de tarjetas");
   ok((await nuevo.textContent("#quienSoy")).includes("¿Quién eres?"), "con «Cambiar» puede elegir otro nombre");
 
   admin.on("dialog", d => d.accept());
-  await admin.evaluate(() => devolver([5])); await admin.waitForTimeout(500);
+  await admin.evaluate(() => { devolver([5]); }); await admin.waitForTimeout(200);
+  ok(await admin.isVisible("#pregunta") && (await admin.textContent("#preguntaTexto")).includes("tarjeta 05"), "«Devolver» pregunta dentro de la app (sirve también en el panel)");
+  await admin.click("#preguntaSi"); await admin.waitForTimeout(500);
   ok(!reg.asignaciones[5] && reg.asignaciones[4], "«Devolver» quita solo esa tarjeta");
   await admin.evaluate(() => prorrogar([1, 2, 3, 4])); await admin.waitForTimeout(500);
   ok(reg.asignaciones[1].hasta > reg.asignaciones[1].desde && reg.asignaciones[1].hasta === reg.asignaciones[4].hasta, "«+1 mes a todas» alarga el plazo del grupo");
@@ -303,7 +305,11 @@ console.log("\nAsignación de tarjetas");
   ok((await herm.textContent("#salProg")).includes(`tarjeta ${nums[hoyI]} · Grupo`), "el hermano ve en las salidas la tarjeta y el grupo al que se apoya");
   delete reg.salidas[k];
 
-  await admin.evaluate(() => devolver(numsAsig(), true)); await admin.waitForTimeout(500);
+  await admin.evaluate(() => { devolver(numsAsig(), true); }); await admin.waitForTimeout(200);
+  await admin.click("#preguntaNo"); await admin.waitForTimeout(300);
+  ok(Object.keys(reg.asignaciones).length > 0 && !(await admin.isVisible("#pregunta")), "con «Cancelar» no se quita nada");
+  await admin.evaluate(() => { devolver(numsAsig(), true); }); await admin.waitForTimeout(200);
+  await admin.click("#preguntaSi"); await admin.waitForTimeout(500);
   ok(!Object.keys(reg.asignaciones).length, "«Quitar todas las asignaciones» deja todas libres");
 
   // Lugar de salida del grupo y recálculo con reportes nuevos
@@ -341,10 +347,10 @@ console.log("\nAsignación de tarjetas");
   ok(lunesEnero[0] === "Javier Marín" && lunesEnero[1] === "Alirio Morales", "Javier Marín saca el lunes hasta diciembre; desde enero, Alirio Morales", lunesEnero.join(" / "));
 
   await admin.click("#panelVarones summary");
-  ok(await admin.locator("#listaVarones li").count() === 27, "la lista de varones trae los 27 hermanos");
+  ok(await admin.locator("#listaVarones li").count() === 28, "la lista de varones trae los 28 hermanos");
   await admin.fill("#varonNuevo", "Hermano Prueba"); await admin.click("#varonNuevo + button"); await admin.waitForTimeout(350);
-  ok(reg.ajustes.varones && reg.ajustes.varones.lista.split("|").length === 28 && reg.ajustes.varones.lista.endsWith("Hermano Prueba"), "se puede agregar un varón y queda guardado");
-  await admin.locator("#listaVarones li", { hasText: "Hermano Prueba" }).locator("button").click(); await admin.waitForTimeout(350);
+  ok(reg.ajustes.varones && reg.ajustes.varones.lista.split("|").length === 29 && reg.ajustes.varones.lista.endsWith("Hermano Prueba"), "se puede agregar un varón y queda guardado");
+  await admin.locator("#listaVarones li", { hasText: "Hermano Prueba" }).locator("button").click(); await admin.click("#preguntaSi"); await admin.waitForTimeout(350);
   ok(!reg.ajustes.varones.lista.includes("Hermano Prueba"), "se puede quitar un varón");
 
   // Publicadores por grupo (solo administrador)
@@ -362,7 +368,7 @@ console.log("\nAsignación de tarjetas");
   await admin.click("#pubsFiltro button >> text=Todos");
   await admin.locator("#listaPubs li", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
   ok(!reg.publicadores.grupos["Nohora Aguirre"], "tocar otra vez el mismo número lo deja sin grupo");
-  await admin.locator("#listaPubs li", { hasText: "Ana Prueba" }).locator(".nom button").click(); await admin.waitForTimeout(350);
+  await admin.locator("#listaPubs li", { hasText: "Ana Prueba" }).locator(".nom button").click(); await admin.click("#preguntaSi"); await admin.waitForTimeout(350);
   ok(!reg.publicadores.lista.includes("Ana Prueba"), "se puede quitar un publicador");
   ok(!(await admin.evaluate(() => JSON.stringify(localStorage))).includes("Yuliana"), "los nombres no quedan guardados en el celular");
   ok(!reg.llamadas.some((a, i) => a === "leerDatos" && false) && !JSON.stringify(reg.ajustes).includes("Yuliana"), "los publicadores no van en los datos públicos");
