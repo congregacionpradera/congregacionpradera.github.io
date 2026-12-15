@@ -397,10 +397,14 @@
           <button onclick="copiarSalidas()">Copiar como texto</button>
         </div>
         <p class="aviso-guardar" id="avisoSalidas"></p>
-        <div id="salEditor"></div>
-        <div class="btns">
-          <button onclick="restablecerSemana()">Quitar mis cambios de esta semana</button>
-        </div>
+        <details class="casas" id="panelEditar">
+          <summary>✏️ Editar las salidas de esta semana</summary>
+          <p class="sub">Cambia la tarjeta, la hora, el lugar o el encargado de cualquier día. Lo que cambies aquí se respeta y no se recalcula.</p>
+          <div id="salEditor"></div>
+          <div class="btns">
+            <button onclick="restablecerSemana()">Quitar mis cambios de esta semana</button>
+          </div>
+        </details>
       </div>
       <div class="panel" id="panelAsig">
         <h3>Asignación de tarjetas por grupo</h3>

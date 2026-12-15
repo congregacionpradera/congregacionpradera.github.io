@@ -191,6 +191,9 @@ console.log("\nAdministrador");
   ok(await admin.isVisible("#tablero"), "con la clave buena se ve el tablero");
   ok(await admin.evaluate(() => document.getElementById("salImagen").naturalWidth === 1080), "la imagen de la hoja de salidas se genera");
   ok((await admin.evaluate(() => textoWhatsApp(semanaAdmin))).startsWith("*Programa de predicación*"), "el texto para WhatsApp se genera");
+  ok(!(await admin.isVisible("#salEditor")), "la zona de edición de las salidas empieza cerrada");
+  await admin.click("#panelEditar summary");
+  ok(await admin.isVisible("#salEditor") && await admin.locator("#salEditor .ed-dia").count() === 7, "con «✏️ Editar» se despliega con los 7 días");
 
   // Cambio del administrador → lo ve un hermano en otro celular
   await admin.evaluate(() => { semanaAdmin = lunesDe(hoy()); cambiarSalida(1, "lugar", "Salón de Prueba"); }); await admin.waitForTimeout(500);
