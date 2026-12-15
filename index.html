@@ -408,7 +408,7 @@
       </div>
       <div class="panel" id="panelAsig">
         <h3>Asignación de tarjetas por grupo</h3>
-        <p class="sub">Asigna a cada grupo sus tarjetas con fecha de entrega. Los hermanos del grupo las verán al abrir la app, y aquí te avisa cuándo vencen o cuándo una tarjeta lleva mucho sin trabajarse.</p>
+        <p class="sub">Asigna a cada grupo sus tarjetas con fecha de entrega. Los hermanos del grupo las verán al abrir la app, y aquí te avisa cuándo vencen.</p>
         <ul class="seguir" id="avisosAsig"></ul>
         <p class="sub" style="margin-bottom:6px">1. Elige el grupo:</p>
         <div class="manzanas grupos" id="asGrupos"></div>
@@ -979,10 +979,7 @@ function pintarAsignacion() {
     else if (tipo === 0) av.push([0, `<li>${tarjetas} <span class="etq vencida">${pl ? "Vencidas" : "Vencida"}</span><br><span class="gris">El plazo venció hace ${-d} día${d === -1 ? "" : "s"}${pl ? "" : " · " + faltanTxt(estadoAsig(ns[0], ASIG[ns[0]]))}</span></li>`]);
     else av.push([2, `<li>${tarjetas} <span class="etq pronto">Por vencer</span><br><span class="gris">${d === 0 ? "Vence hoy" : `Vence${pl ? "n" : ""} en ${d} día${d === 1 ? "" : "s"}`}${pl ? "" : " · " + faltanTxt(estadoAsig(ns[0], ASIG[ns[0]]))}</span></li>`]);
   });
-  const olvidadas = libres.filter(vieja).sort((a, b) => a.t.n - b.t.n);
-  if (olvidadas.length) av.push([3, `<li><b>Sin asignar y sin trabajarse hace más de ${DIAS_SIN_TRABAJAR} días</b> <span class="etq nunca">${olvidadas.length}</span>
-    <div class="chips">${olvidadas.map(e => `<button onclick="elegirTarjeta(${e.t.n}, true)">${dos(e.t.n)}</button>`).join("")}</div></li>`]);
-  $("avisosAsig").innerHTML = av.sort((a, b) => a[0] - b[0]).map(x => x[1]).join("") || `<li class="gris">✓ Todo en orden: ninguna tarjeta vencida ni olvidada.</li>`;
+  $("avisosAsig").innerHTML = av.sort((a, b) => a[0] - b[0]).map(x => x[1]).join("") || "";
 
   // Asignadas ahora, por grupo
   const porGrupo = {};

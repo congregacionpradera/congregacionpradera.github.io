@@ -215,7 +215,7 @@ console.log("\nAsignación de tarjetas");
   await admin.goto(URL + "#admin"); await admin.waitForTimeout(300);
   await admin.fill("#clave", "buena"); await admin.click("#entrada .guardar"); await admin.waitForTimeout(800);
   ok(await admin.isVisible("#panelAsig"), "el administrador ve «Asignación de tarjetas por grupo»");
-  ok((await admin.textContent("#avisosAsig")).includes("sin trabajarse"), "avisa de las tarjetas sin trabajarse hace mucho");
+  ok(!(await admin.textContent("#avisosAsig")).includes("sin trabajarse"), "ya no sale la lista de tarjetas sin asignar y sin trabajarse");
   await admin.click("#asGrupos button >> text=Grupo 1"); await admin.selectOption("#asEncSel", "Diego Orozco"); await admin.waitForTimeout(400);
   ok(reg.ajustes.superintendentes && reg.ajustes.superintendentes["1"] === "Diego Orozco", "el superintendente del Grupo 1 queda guardado al elegirlo");
   ok((await admin.textContent("#asGrupos button >> nth=0")).includes("Diego Orozco"), "el botón del Grupo 1 muestra a Diego Orozco");
