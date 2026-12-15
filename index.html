@@ -148,6 +148,16 @@
   .grupos button small { display:block; font-weight:600; font-size:.78em; color:#1f6b3b; }
   .grupos button small.sin { color:var(--gris); font-weight:500; }
   details.casas { border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:14px 0 10px; background:#fbfcfc; }
+  .pubs-resumen { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .pubs-resumen span { background:#eef4f6; border-radius:8px; padding:4px 8px; font-size:.82em; color:var(--azul); }
+  .pubs-resumen span.falta { background:#fdf1e6; color:#9a5a12; }
+  .pubs-filtro { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
+  .pubs-filtro button { padding:4px 10px; border-radius:999px; border:1.5px solid #c9d6dc; background:#f4f7f8; color:var(--azul); font-weight:600; font-size:.82em; cursor:pointer; }
+  .pubs-filtro button.on { background:var(--azul); border-color:var(--azul); color:#fff; }
+  #pubsBuscar, #pubsPegar { width:100%; box-sizing:border-box; padding:8px; border-radius:8px; border:1px solid var(--borde); margin:4px 0 6px; font-size:.95em; }
+  .lista-casas .sup { font-size:.8em; color:#9a7a12; font-weight:600; }
+  details.pegar { margin-top:8px; font-size:.9em; }
+  details.pegar summary { cursor:pointer; color:var(--acento); font-weight:600; }
   details.casas summary { cursor:pointer; font-weight:700; color:var(--azul); font-size:1.02em; }
   .lista-casas { list-style:none; margin:0; padding:0; }
   .lista-casas li { padding:8px 0; border-bottom:1px solid #eef2f4; }
@@ -420,6 +430,19 @@
           <div class="fila" style="margin-top:8px"><input id="varonNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otro hermano…"><button class="btn-guardar-sup" onclick="agregarVaron()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoVarones"></p>
         </details>
+        <details class="casas" id="panelPubs">
+          <summary>📋 Publicadores por grupo (<span id="numPubs">0</span>)</summary>
+          <p class="sub">Solo lo ve el administrador. Toca el número del grupo de cada publicador; tócalo otra vez para quitarlo. ⭐ = superintendente del grupo.</p>
+          <div class="pubs-resumen" id="pubsResumen"></div>
+          <div class="pubs-filtro" id="pubsFiltro"></div>
+          <input id="pubsBuscar" type="search" autocomplete="off" placeholder="Buscar un nombre…" oninput="pintarPubs()">
+          <ul class="lista-casas" id="listaPubs"></ul>
+          <div class="fila" style="margin-top:8px"><input id="pubNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar un publicador…"><button class="btn-guardar-sup" onclick="agregarPub()">Agregar</button></div>
+          <details class="pegar"><summary>Pegar varios nombres (uno por renglón)</summary>
+            <textarea id="pubsPegar" rows="6" placeholder="Nohora Aguirre&#10;Yuliana Pinzón Aguirre&#10;…"></textarea>
+            <button class="btn-guardar-sup" onclick="pegarPubs()">Agregar todos</button></details>
+          <p class="aviso-guardar" id="avisoPubs"></p>
+        </details>
         <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
       </div>
       <div class="btns">
@@ -676,7 +699,7 @@ async function cargarAdmin() {
     const sel = $("filtroGrupo"), antes = sel.value;
     sel.innerHTML = `<option value="">Todos los grupos</option>` + grupos.map(g => `<option>${esc(g)}</option>`).join("");
     sel.value = antes;
-    await Promise.all([traerCambiosHoja(), traerDatos()]);
+    await Promise.all([traerCambiosHoja(), traerDatos(), traerPubs()]);
     fijarTarjetas(lunesDe(hoy())); fijarTarjetas(conDias(lunesDe(hoy()), 7));
     pintarSalidasAdmin();
     pintarAdmin();
@@ -1011,7 +1034,7 @@ async function guardarAjuste(campo, clave_, valor, listo, dondeAviso) {
       mostrarSuper(); return;
     }
     AJUSTES = j.datos || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
-    pintarEncargados(); pintarAsignacion(); pintarMisTarjetas(); pintarSalidasAdmin();
+    pintarEncargados(); pintarAsignacion(); pintarMisTarjetas(); pintarSalidasAdmin(); pintarPubs();
     avisoSup(listo, "ok");
   } catch (e) { avisoSup("Sin conexión. Intenta de nuevo con internet.", "espera"); mostrarSuper(); }
 }
@@ -1080,6 +1103,79 @@ function agregarVaron() {
 function quitarVaron(i) {
   const v = listaVarones()[i]; if (!v || !confirm(`¿Quitar a ${v} de la lista?`)) return;
   guardarVarones(listaVarones().filter(x => x !== v), `✓ Quitado: ${v}.`);
+}
+// ===== Publicadores por grupo (privado: solo con la clave del administrador; nunca se guarda en el celular) =====
+let PUBS = null, filtroPubs = "";
+async function traerPubs() {
+  try {
+    const j = await enviarAdmin({ accion: "leerPrivado" });
+    PUBS = j.ok && j.datos && j.datos.publicadores ? { lista: j.datos.publicadores.lista || [], grupos: j.datos.publicadores.grupos || {} } : null;
+  } catch (e) { PUBS = null; }
+  pintarPubs();
+}
+const supDelGrupo = k => supDe(GRUPOS[k - 1]);
+function esSuper(n) { for (let k = 1; k <= GRUPOS.length; k++) if (supDelGrupo(k) && mismoNombre(supDelGrupo(k), n)) return k; return 0; }
+function pintarPubs() {
+  if (!$("listaPubs")) return;
+  if (!PUBS) {
+    $("numPubs").textContent = "–"; $("pubsResumen").innerHTML = ""; $("pubsFiltro").innerHTML = ""; $("listaPubs").innerHTML = "";
+    $("avisoPubs").textContent = "Para guardar los publicadores, el registro de Google necesita la versión 4."; $("avisoPubs").className = "aviso-guardar espera";
+    return;
+  }
+  const L = PUBS.lista, G = PUBS.grupos, cuenta = k => L.filter(n => G[n] === String(k)).length, sin = L.filter(n => !G[n]).length;
+  $("numPubs").textContent = L.length;
+  $("pubsResumen").innerHTML = GRUPOS.map((g, i) => `<span>${esc(g)}: <b>${cuenta(i + 1)}</b>${supDelGrupo(i + 1) ? " · ⭐ " + esc(supDelGrupo(i + 1)) : ""}</span>`).join("")
+    + `<span class="${sin ? "falta" : ""}">Sin grupo: <b>${sin}</b></span>`;
+  const fs = [["", "Todos"], ["sin", "Sin grupo"], ...GRUPOS.map((g, i) => [String(i + 1), "Grupo " + (i + 1)])];
+  $("pubsFiltro").innerHTML = fs.map(([v, t]) => `<button class="${filtroPubs === v ? "on" : ""}" onclick="filtroPubs='${v}';pintarPubs()">${t}</button>`).join("");
+  const q = limpiar($("pubsBuscar").value || "");
+  const ver = L.map((n, i) => [n, i]).filter(([n]) => (!filtroPubs || (filtroPubs === "sin" ? !G[n] : G[n] === filtroPubs)) && (!q || limpiar(n).includes(q)))
+    .sort((a, b) => a[0].localeCompare(b[0], "es"));
+  $("listaPubs").innerHTML = ver.map(([n, i]) => {
+    const k = esSuper(n);
+    return `<li><div class="nom"><span>${esc(n)}${k ? ` <span class="sup">⭐ Superintendente del Grupo ${k}</span>` : ""}</span><button title="Quitar" onclick="quitarPub(${i})">✕</button></div>
+      <div class="marcas">${GRUPOS.map((g, j) => `<button class="${G[n] === String(j + 1) ? "on" : ""}" onclick="grupoPub(${i},'${j + 1}')">${j + 1}</button>`).join("")}</div></li>`;
+  }).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Pégalos abajo, uno por renglón."}</li>`;
+}
+const avisoPubs = (t, cl) => { $("avisoPubs").textContent = t; $("avisoPubs").className = "aviso-guardar " + (cl || ""); };
+async function guardarPubs(nuevo, listo) {
+  avisoPubs("Guardando…");
+  try {
+    const j = await enviarAdmin({ accion: "guardarPrivado", publicadores: nuevo });
+    if (!j.ok) {
+      avisoPubs(j.error === "clave" ? "La clave ya no sirve: vuelve a entrar." : j.error === "bloqueado" ? "Demasiados intentos con la clave. Espera 15 minutos."
+        : j.error === "grande" ? "La lista quedó demasiado larga para guardarla." : "El registro de Google necesita la versión 4.", "espera");
+      return pintarPubs();
+    }
+    PUBS = j.datos.publicadores; pintarPubs(); avisoPubs(listo, "ok");
+  } catch (e) { avisoPubs("Sin conexión. Intenta de nuevo con internet.", "espera"); pintarPubs(); }
+}
+function grupoPub(i, k) {
+  const n = PUBS.lista[i], grupos = { ...PUBS.grupos };
+  if (grupos[n] === k) delete grupos[n]; else grupos[n] = k;
+  guardarPubs({ lista: PUBS.lista, grupos }, grupos[n] ? `✓ ${n} quedó en el Grupo ${k}.` : `✓ ${n} quedó sin grupo.`);
+}
+const nombreLimpio = n => n.replace(/\|/g, " ").replace(/\s+/g, " ").trim();
+function agregarPub() {
+  if (!PUBS) return;
+  const n = nombreLimpio($("pubNuevo").value);
+  if (n.length < 3) return avisoPubs("Escribe el nombre.", "espera");
+  if (PUBS.lista.some(x => limpiar(x) === limpiar(n))) return avisoPubs("Ese nombre ya está en la lista.", "espera");
+  $("pubNuevo").value = "";
+  guardarPubs({ lista: [...PUBS.lista, n], grupos: PUBS.grupos }, `✓ Agregado: ${n}.`);
+}
+function pegarPubs() {
+  if (!PUBS) return;
+  const ya = new Set(PUBS.lista.map(limpiar)), nuevos = [];
+  $("pubsPegar").value.split(/\n/).map(nombreLimpio).forEach(n => { if (n.length >= 3 && !ya.has(limpiar(n))) { ya.add(limpiar(n)); nuevos.push(n); } });
+  if (!nuevos.length) return avisoPubs("No hay nombres nuevos para agregar.", "espera");
+  $("pubsPegar").value = "";
+  guardarPubs({ lista: [...PUBS.lista, ...nuevos], grupos: PUBS.grupos }, `✓ Agregados ${nuevos.length} publicadores.`);
+}
+function quitarPub(i) {
+  const n = PUBS.lista[i]; if (!n || !confirm(`¿Quitar a ${n} de la lista?`)) return;
+  const grupos = { ...PUBS.grupos }; delete grupos[n];
+  guardarPubs({ lista: PUBS.lista.filter(x => x !== n), grupos }, `✓ Quitado: ${n}.`);
 }
 async function guardarSuper(nombre) {
   const g = $("asGrupo").value; nombre = (nombre || "").trim();
@@ -1158,6 +1254,7 @@ function avisosDelDia() {
   if (yo) for (let i = 0; i < 8; i++) {
     const f = conDias(h, i), s = programa(lunesDe(f))[(f.getDay() + 6) % 7];
     if (s && mismoNombre(s.enc, yo)) {
+      if (clave(f) === clave(dia)) lista.splice(0, 1);   // ya sale en este aviso: no repetir la salida del día
       lista.push({ ico: "🙋", clase: "turno", importante: true, clave: "turno" + clave(f),
         texto: `<b>Te toca sacar el grupo ${i === 0 ? "hoy" : i === 1 ? "mañana" : "el " + s.dia.toLowerCase() + " " + f.getDate()}</b> a las ${esc(s.hora)} en ${esc(s.lugar)} · tarjeta ${dos(s.tarjeta)}` });
       break;

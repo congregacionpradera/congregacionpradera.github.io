@@ -15,7 +15,7 @@ const ok = (cond, nombre, detalle = "") => {
 
 // Registro de Google simulado: guarda en memoria lo que la app le manda
 function registroFalso() {
-  const r = { reportes: [], salidas: {}, asignaciones: {}, ajustes: {}, llamadas: [] };
+  const r = { reportes: [], salidas: {}, asignaciones: {}, ajustes: {}, publicadores: { lista: [], grupos: {} }, llamadas: [] };
   r.manejar = async route => {
     const d = JSON.parse(route.request().postData() || "{}");
     r.llamadas.push(d.accion);
@@ -31,6 +31,10 @@ function registroFalso() {
     else if (d.accion === "guardarDatos" && !r.sinDatos) {
       if (d.clave !== "buena") o = { ok: false, error: "clave" };
       else { const t = r[d.nombre]; for (const [k, v] of Object.entries(d.cambio)) { if (v === null) delete t[k]; else t[k] = v; } o = { ok: true, datos: t }; }
+    } else if (d.accion === "leerPrivado" && !r.sinPrivado) o = d.clave === "buena" ? { ok: true, datos: { publicadores: r.publicadores } } : { ok: false, error: "clave" };
+    else if (d.accion === "guardarPrivado" && !r.sinPrivado) {
+      if (d.clave !== "buena") o = { ok: false, error: "clave" };
+      else { r.publicadores = d.publicadores; o = { ok: true, datos: { publicadores: r.publicadores } }; }
     } else o = { ok: false, error: "accion" };
     await route.fulfill({ contentType: "application/json", body: JSON.stringify(o) });
   };
@@ -342,6 +346,29 @@ console.log("\nAsignación de tarjetas");
   ok(reg.ajustes.varones && reg.ajustes.varones.lista.split("|").length === 28 && reg.ajustes.varones.lista.endsWith("Hermano Prueba"), "se puede agregar un varón y queda guardado");
   await admin.locator("#listaVarones li", { hasText: "Hermano Prueba" }).locator("button").click(); await admin.waitForTimeout(350);
   ok(!reg.ajustes.varones.lista.includes("Hermano Prueba"), "se puede quitar un varón");
+
+  // Publicadores por grupo (solo administrador)
+  await admin.click("#panelPubs summary");
+  await admin.click("#panelPubs details.pegar summary");
+  await admin.fill("#pubsPegar", "Nohora Aguirre\nYuliana Pinzón Aguirre\n  \nDiego Orozco\nnohora aguirre\nAna Prueba");
+  await admin.click("#panelPubs details.pegar button"); await admin.waitForTimeout(400);
+  ok(reg.publicadores.lista.length === 4, "pegar varios nombres agrega uno por renglón, sin repetir", JSON.stringify(reg.publicadores.lista));
+  await admin.locator("#listaPubs li", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
+  ok(reg.publicadores.grupos["Nohora Aguirre"] === "3", "tocar el 3 pone al publicador en el Grupo 3");
+  ok((await admin.textContent("#pubsResumen")).includes("Grupo 3: 1") && (await admin.textContent("#pubsResumen")).includes("Sin grupo: 3"), "el resumen cuenta por grupo y los que faltan");
+  ok((await admin.locator("#listaPubs li", { hasText: "Diego Orozco" }).textContent()).includes("Superintendente del Grupo 1"), "el superintendente sale marcado con ⭐");
+  await admin.click("#pubsFiltro button >> text=Grupo 3");
+  ok(await admin.locator("#listaPubs li").count() === 1, "el filtro por grupo muestra solo ese grupo");
+  await admin.click("#pubsFiltro button >> text=Todos");
+  await admin.locator("#listaPubs li", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
+  ok(!reg.publicadores.grupos["Nohora Aguirre"], "tocar otra vez el mismo número lo deja sin grupo");
+  await admin.locator("#listaPubs li", { hasText: "Ana Prueba" }).locator(".nom button").click(); await admin.waitForTimeout(350);
+  ok(!reg.publicadores.lista.includes("Ana Prueba"), "se puede quitar un publicador");
+  ok(!(await admin.evaluate(() => JSON.stringify(localStorage))).includes("Yuliana"), "los nombres no quedan guardados en el celular");
+  ok(!reg.llamadas.some((a, i) => a === "leerDatos" && false) && !JSON.stringify(reg.ajustes).includes("Yuliana"), "los publicadores no van en los datos públicos");
+  reg.sinPrivado = true; await admin.evaluate(() => traerPubs()); await admin.waitForTimeout(300);
+  ok((await admin.textContent("#avisoPubs")).includes("versión 4"), "si Google no tiene la versión 4, lo dice claro");
+  reg.sinPrivado = false;
 
   // Registro todavía sin la versión 3: avisa sin romperse
   reg.sinDatos = true;
