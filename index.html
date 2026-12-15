@@ -206,6 +206,8 @@
   #pregunta .botones { display:flex; gap:10px; justify-content:flex-end; }
   #pregunta button { padding:9px 16px; border-radius:9px; border:1px solid #c9d6dc; background:#fff; color:#1f2a3a; font-weight:600; font-size:1em; cursor:pointer; }
   #pregunta button.si { background:#b03a2e; border-color:#b03a2e; color:#fff; }
+  .avance-grupos { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .avance-grupos span { background:#eef4f6; border-radius:8px; padding:3px 8px; font-size:.82em; }
   #misTarjetas { margin:0 0 10px; }
   #misTarjetas > div { background:rgba(255,255,255,.92); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); }
   #misTarjetas > div.vencida { border-left-color:#c0392b; }
@@ -408,7 +410,7 @@
       </div>
       <div class="panel" id="panelAsig">
         <h3>Asignación de tarjetas por grupo</h3>
-        <p class="sub">Asigna a cada grupo sus tarjetas con fecha de entrega. Los hermanos del grupo las verán al abrir la app, y aquí te avisa cuándo vencen.</p>
+        <p class="sub">Asigna a cada grupo sus tarjetas con fecha de entrega. Los hermanos del grupo las verán al abrir la app, y aquí te avisa cuál grupo va más quedado.</p>
         <ul class="seguir" id="avisosAsig"></ul>
         <p class="sub" style="margin-bottom:6px">1. Elige el grupo:</p>
         <div class="manzanas grupos" id="asGrupos"></div>
@@ -419,9 +421,6 @@
         <p class="aviso-guardar" id="avisoSup"></p>
         <p class="sub">2. Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
         <div class="manzanas elegir" id="asTarjetas"></div>
-        <div class="fila"><label class="ancho" for="asPlazo">Plazo:</label><select id="asPlazo" onchange="textoBotonAsignar()">
-          <option value="1" selected>1 mes</option><option value="2">2 meses</option><option value="3">3 meses</option>
-        </select></div>
         <p class="sub" id="notaInicio"></p>
         <button class="guardar" id="btnAsignar" onclick="asignarTarjetas()">Asignar tarjetas</button>
         <p class="aviso-guardar" id="avisoAsig"></p>
@@ -879,7 +878,6 @@ function descargarCSV() {
 // Se guarda en el registro de Google («leerDatos» / «guardarDatos»): todos la leen, solo el administrador la cambia.
 // Forma: { "5": { grupo, enc, desde, hasta } }  (enc = encargado del grupo, opcional; fechas AAAA-MM-DD)
 const DIAS_SIN_TRABAJAR = 60;   // aviso si una tarjeta sin asignar lleva más de esto sin trabajarse
-const DIAS_POR_VENCER = 7;
 const INICIO_ASIGNACIONES = "2027-01-01";   // las asignaciones empiezan a contar desde este día (o desde hoy, si ya pasó)
 const inicioAsig = () => { const h = clave(hoy()); return h > INICIO_ASIGNACIONES ? h : INICIO_ASIGNACIONES; };      // aviso cuando a una asignación le quedan estos días o menos
 let ASIG = (() => { try { return JSON.parse(localStorage.getItem("asignaciones") || "{}"); } catch (e) { return {}; } })();
@@ -913,11 +911,6 @@ const lugarTurno = (k, lunes) => { const l = listaLugares(k); return l.length ? 
 const supDeAsig = a => supDe(a.grupo) || a.enc || "";
 const quien = a => a.grupo + (supDeAsig(a) ? ` (${supDeAsig(a)})` : "");
 const numsAsig = () => Object.keys(ASIG).map(Number).filter(n => TARJETAS.some(t => t.n === n) && ASIG[n].grupo).sort((a, b) => a - b);
-function sumarPlazo(f, plazo) {
-  const d = new Date(f);
-  if (plazo.endsWith("d")) d.setDate(d.getDate() + parseInt(plazo, 10)); else d.setMonth(d.getMonth() + Number(plazo));
-  return d;
-}
 async function traerDatos() {
   if (!URL_REGISTRO) return;
   try {
@@ -938,10 +931,10 @@ function avanceAsig(n, a) {
   return { letras, listas, terminada: listas.length === letras.length };
 }
 function estadoAsig(n, a) {
-  const av = avanceAsig(n, a), d = diasHasta(a.hasta);
+  const av = avanceAsig(n, a);
   const falta = diasHasta(a.desde);
-  const etq = falta > 0 ? ["aldia", "Empieza el " + fechaCorta(a.desde).replace(/ de \d{4}$/, "")] : av.terminada ? ["lista", "Terminada"] : d < 0 ? ["vencida", "Vencida"] : d <= DIAS_POR_VENCER ? ["pronto", "Por vencer"] : ["aldia", "Al día"];
-  return { av, d, etq };
+  const etq = falta > 0 ? ["aldia", "Empieza el " + fechaCorta(a.desde).replace(/ de \d{4}$/, "")] : av.terminada ? ["lista", "Terminada"] : ["aldia", av.listas.length ? "En curso" : "Sin empezar"];
+  return { av, etq };
 }
 const faltanTxt = e => e.av.letras[0] === "Todo" ? "sin terminar" : `faltan ${e.av.letras.length - e.av.listas.length} de ${e.av.letras.length} manzanas`;
 
@@ -963,21 +956,24 @@ function pintarAsignacion() {
   textoBotonAsignar();
   mostrarSuper();
 
-  // Avisos, juntos por grupo: vencidas, terminadas y por vencer
-  const av = [], juntas = {};
-  nums.forEach(n => {
-    const a = ASIG[n], e = estadoAsig(n, a);
-    const tipo = e.av.terminada ? 1 : e.d < 0 ? 0 : e.d <= DIAS_POR_VENCER ? 2 : -1;
-    if (tipo < 0) return;
-    const k = tipo + "|" + quien(a); (juntas[k] = juntas[k] || { tipo, a, d: e.d, ns: [] }).ns.push(n);
-    juntas[k].d = Math.min(juntas[k].d, e.d);
-  });
-  Object.values(juntas).forEach(({ tipo, a, d, ns }) => {
-    const tarjetas = `<b>${ns.length === 1 ? "Tarjeta" : "Tarjetas"} ${ns.map(dos).join(", ")}</b> · ${esc(quien(a))}`;
+  // Avisos: el grupo que menos ha avanzado en sus tarjetas, y las tarjetas ya terminadas
+  const av = [], hoyK = clave(hoy());
+  const enCurso = GRUPOS.map(g => {
+    const ns = nums.filter(n => ASIG[n].grupo === g && ASIG[n].desde <= hoyK); if (!ns.length) return null;
+    let hechas = 0, total = 0; ns.forEach(n => { const x = avanceAsig(n, ASIG[n]); hechas += x.listas.length; total += x.letras.length; });
+    return { g, hechas, total, p: total ? hechas / total : 1 };
+  }).filter(Boolean).sort((a, b) => a.p - b.p || a.g.localeCompare(b.g, "es", { numeric: true }));
+  if (enCurso.length) {
+    const q = enCurso[0], pc = x => Math.round(x.p * 100) + " %";
+    av.push([0, `<li>📉 <b>El grupo más quedado: ${esc(q.g)}</b>${supDe(q.g) ? " · " + esc(supDe(q.g)) : ""} <span class="etq pronto">${pc(q)}</span><br>
+      <span class="gris">Lleva ${q.hechas} de ${q.total} manzanas de sus tarjetas.</span>
+      ${enCurso.length > 1 ? `<div class="avance-grupos">${enCurso.map(x => `<span>${esc(x.g)}: <b>${pc(x)}</b></span>`).join("")}</div>` : ""}</li>`]);
+  }
+  const juntas = {};
+  nums.forEach(n => { const a = ASIG[n]; if (avanceAsig(n, a).terminada) (juntas[quien(a)] = juntas[quien(a)] || { a, ns: [] }).ns.push(n); });
+  Object.values(juntas).forEach(({ a, ns }) => {
     const pl = ns.length > 1;
-    if (tipo === 1) av.push([1, `<li>${tarjetas} <span class="etq lista">${pl ? "Terminadas" : "Terminada"}</span><br><span class="gris">Ya se hicieron todas las manzanas: puedes ${pl ? "darlas" : "darla"} por ${pl ? "devueltas" : "devuelta"}.</span></li>`]);
-    else if (tipo === 0) av.push([0, `<li>${tarjetas} <span class="etq vencida">${pl ? "Vencidas" : "Vencida"}</span><br><span class="gris">El plazo venció hace ${-d} día${d === -1 ? "" : "s"}${pl ? "" : " · " + faltanTxt(estadoAsig(ns[0], ASIG[ns[0]]))}</span></li>`]);
-    else av.push([2, `<li>${tarjetas} <span class="etq pronto">Por vencer</span><br><span class="gris">${d === 0 ? "Vence hoy" : `Vence${pl ? "n" : ""} en ${d} día${d === 1 ? "" : "s"}`}${pl ? "" : " · " + faltanTxt(estadoAsig(ns[0], ASIG[ns[0]]))}</span></li>`]);
+    av.push([1, `<li><b>${pl ? "Tarjetas" : "Tarjeta"} ${ns.map(dos).join(", ")}</b> · ${esc(quien(a))} <span class="etq lista">${pl ? "Terminadas" : "Terminada"}</span><br><span class="gris">Ya se hicieron todas las manzanas: puedes ${pl ? "darlas" : "darla"} por ${pl ? "devueltas" : "devuelta"}.</span></li>`]);
   });
   $("avisosAsig").innerHTML = av.sort((a, b) => a[0] - b[0]).map(x => x[1]).join("") || "";
 
@@ -990,12 +986,12 @@ function pintarAsignacion() {
       const a = ASIG[n], e = estadoAsig(n, a), t = TARJETAS.find(x => x.n === n);
       const avance = e.av.letras[0] === "Todo" ? (e.av.terminada ? "Hecha" : "Sin terminar") : `Hechas: ${e.av.listas.join(", ") || "ninguna"} (${e.av.listas.length} de ${e.av.letras.length})`;
       return `<li><b>Tarjeta ${dos(n)}</b> · ${esc(t.b)} <span class="etq ${e.etq[0]}">${e.etq[1]}</span><br>
-        <span class="gris">Hasta el ${fechaCorta(a.hasta)} · ${avance}</span>
-        <div class="mini"><button onclick="prorrogar([${n}])">+1 mes</button><button onclick="devolver([${n}])">${e.av.terminada ? "Dar por devuelta" : "Devolver"}</button></div></li>`;
+        <span class="gris">Desde el ${fechaCorta(a.desde)} · ${avance}</span>
+        <div class="mini"><button onclick="devolver([${n}])">${e.av.terminada ? "Dar por devuelta" : "Devolver"}</button></div></li>`;
     }).join("");
     return `<div class="grupo-asig"><h4>${esc(g)}${enc ? ` · ${esc(enc)}` : ""} <span class="etq aldia">${ns.length} tarjeta${ns.length === 1 ? "" : "s"}</span></h4>
       <ul class="asig">${filas}</ul>
-      <div class="mini"><button onclick="prorrogar([${ns}])">+1 mes a todas</button><button onclick="devolver([${ns}])">Devolver todas</button></div></div>`;
+      <div class="mini"><button onclick="devolver([${ns}])">Devolver todas</button></div></div>`;
   }).join("") || `<p class="gris">Ningún grupo tiene tarjetas asignadas.</p>`;
   $("quitarTodas").style.display = nums.length ? "flex" : "none";
 }
@@ -1006,8 +1002,7 @@ function elegirTarjeta(n, ir) {
   if (ir) $("asTarjetas").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function textoBotonAsignar() {
-  const ini = inicioAsig(), fin = clave(sumarPlazo(deClave(ini), $("asPlazo").value));
-  $("notaInicio").textContent = `El plazo cuenta desde el ${fechaCorta(ini)} hasta el ${fechaCorta(fin)}.`;
+  $("notaInicio").textContent = `Cuentan desde el ${fechaCorta(inicioAsig())}.`;
   const k = elegidas.size;
   $("btnAsignar").textContent = k ? `Asignar ${k} tarjeta${k === 1 ? "" : "s"} al ${$("asGrupo").value}` : "Asignar tarjetas";
 }
@@ -1222,16 +1217,9 @@ async function asignarTarjetas() {
   const g = $("asGrupo").value, enc = supDe(g), ns = [...elegidas].sort((a, b) => a - b);
   if (!g) return avisoAsig("Elige el grupo.", "espera");
   if (!ns.length) return avisoAsig("Toca las tarjetas que le vas a asignar.", "espera");
-  const desde = inicioAsig(), hasta = clave(sumarPlazo(deClave(desde), $("asPlazo").value));
-  const cambio = {}; ns.forEach(n => cambio[n] = enc ? { grupo: g, enc, desde, hasta } : { grupo: g, desde, hasta });
-  if (await guardarAsig(cambio, `✓ ${g}: tarjetas ${ns.map(dos).join(", ")} hasta el ${fechaCorta(hasta)}.`)) { elegidas.clear(); pintarAsignacion(); }
-}
-function prorrogar(ns) {
-  const cambio = {};
-  ns.forEach(n => { const a = ASIG[n]; if (!a) return;
-    const base = deClave(a.hasta) < hoy() ? hoy() : deClave(a.hasta);
-    cambio[n] = { ...a, hasta: clave(sumarPlazo(base, "1")) }; });
-  guardarAsig(cambio, ns.length === 1 ? `✓ Tarjeta ${dos(ns[0])}: nuevo plazo hasta el ${fechaCorta(cambio[ns[0]].hasta)}.` : `✓ Un mes más para ${ns.length} tarjetas.`);
+  const desde = inicioAsig();
+  const cambio = {}; ns.forEach(n => cambio[n] = enc ? { grupo: g, enc, desde } : { grupo: g, desde });
+  if (await guardarAsig(cambio, `✓ ${g}: tarjetas ${ns.map(dos).join(", ")}.`)) { elegidas.clear(); pintarAsignacion(); }
 }
 async function devolver(ns, todas) {
   const a = ASIG[ns[0]]; if (!a) return;
@@ -1245,14 +1233,14 @@ function pintarMisTarjetas() {
   const g = localStorage.getItem("grupo");
   const mias = g ? numsAsig().filter(n => ASIG[n].grupo === g) : [];
   if (!mias.length) { $("misTarjetas").innerHTML = ""; return; }
-  const hasta = mias.map(n => ASIG[n].hasta).sort()[0], d = diasHasta(hasta);
   const desde = mias.map(n => ASIG[n].desde).sort()[0];
-  const cuando = diasHasta(desde) > 0 ? `empiezan el ${fechaCorta(desde)} · hasta el ${fechaCorta(hasta)}` : d < 0 ? `el plazo venció el ${fechaCorta(hasta)}` : d === 0 ? "se entregan hoy" : `entréguenlas antes del ${fechaCorta(hasta)}`;
-  $("misTarjetas").innerHTML = `<div class="${d < 0 ? "vencida" : ""}">📌 <b>Tarjetas del ${esc(g)}</b>${supDeAsig(ASIG[mias[0]]) ? ` · ${esc(supDeAsig(ASIG[mias[0]]))}` : ""} · ${cuando}
+  let hechas = 0, total = 0; mias.forEach(n => { const x = avanceAsig(n, ASIG[n]); hechas += x.listas.length; total += x.letras.length; });
+  const cuando = diasHasta(desde) > 0 ? `empiezan el ${fechaCorta(desde)}` : `llevan ${hechas} de ${total} manzanas`;
+  $("misTarjetas").innerHTML = `<div>📌 <b>Tarjetas del ${esc(g)}</b>${supDeAsig(ASIG[mias[0]]) ? ` · ${esc(supDeAsig(ASIG[mias[0]]))}` : ""} · ${cuando}
     <div class="chips">${mias.map(n => `<button onclick="abrir(${n})">${dos(n)} · ${esc(TARJETAS.find(t => t.n === n).b.split(" - ")[0])}</button>`).join("")}</div></div>`;
 }
 // ===== Avisos al abrir la app =====
-// Salida de hoy (o de mañana, ya en la noche), «te toca sacar el grupo» y tarjetas del grupo por vencer o vencidas.
+// Salida de hoy (o de mañana, ya en la noche) y «te toca sacar el grupo».
 // El ícono de la app muestra cuántos avisos importantes hay (en los celulares que lo permiten).
 // Mismo hermano aunque escriba el nombre un poco distinto: al menos dos palabras que empiecen igual (o el nombre completo igual)
 function mismoNombre(a, b) {
@@ -1278,14 +1266,6 @@ function avisosDelDia() {
       break;
     }
   }
-  // Tarjetas del grupo por vencer o vencidas
-  const g = localStorage.getItem("grupo");
-  if (g) numsAsig().filter(n => ASIG[n].grupo === g).forEach(n => {
-    const e = estadoAsig(n, ASIG[n]);
-    if (e.av.terminada || diasHasta(ASIG[n].desde) > 0 || e.d > DIAS_POR_VENCER) return;
-    lista.push({ ico: "⏰", clase: e.d < 0 ? "urgente" : "", importante: true, clave: "vence" + n + ASIG[n].hasta, n,
-      texto: `<b>Tarjeta ${dos(n)} del ${esc(g)}:</b> ${e.d < 0 ? "el plazo venció el " + fechaCorta(ASIG[n].hasta) : e.d === 0 ? "se entrega hoy" : "quedan " + e.d + (e.d === 1 ? " día" : " días")} · ${faltanTxt(e)}` });
-  });
   return lista;
 }
 const avisosCerrados = () => { try { return JSON.parse(localStorage.getItem("avisosCerrados") || "[]"); } catch (e) { return []; } };
@@ -1332,9 +1312,8 @@ function cerrarAviso(k) {
 function pintarAsignadaVisor() {
   const a = actual && ASIG[actual], el = $("asignada");
   if (!a || !a.grupo) { el.textContent = ""; return; }
-  const d = diasHasta(a.hasta);
-  el.textContent = `Asignada al ${a.grupo}${supDeAsig(a) ? " · Superintendente: " + supDeAsig(a) : ""} · ${diasHasta(a.desde) > 0 ? "del " + fechaCorta(a.desde) + " al" : d < 0 ? "venció el" : "hasta el"} ${fechaCorta(a.hasta)}`;
-  el.className = "asignada" + (d < 0 ? " vencida" : "");
+  el.textContent = `Asignada al ${a.grupo}${supDeAsig(a) ? " · Superintendente: " + supDeAsig(a) : ""}${diasHasta(a.desde) > 0 ? " · desde el " + fechaCorta(a.desde) : ""}`;
+  el.className = "asignada";
 }
 
 // ===== Salidas al servicio =====

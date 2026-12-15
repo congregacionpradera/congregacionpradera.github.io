@@ -225,19 +225,20 @@ console.log("\nAsignación de tarjetas");
   ok([1, 2, 3, 4, 5].every(n => reg.asignaciones[n] && reg.asignaciones[n].grupo === "Grupo 1" && reg.asignaciones[n].enc === "Diego Orozco"), "las 5 tarjetas quedan asignadas al Grupo 1 (Diego Orozco)");
   ok((await admin.textContent("#asignadas")).includes("Grupo 1 · Diego Orozco"), "«Asignadas ahora» las muestra por grupo");
   const inicio = new Date().toISOString().slice(0, 10) > "2027-01-01" ? new Date().toISOString().slice(0, 10) : "2027-01-01";
-  ok(reg.asignaciones[1].desde === inicio, "el plazo empieza a contar el 1 de enero de 2027", reg.asignaciones[1].desde);
+  ok(reg.asignaciones[1].desde === inicio, "las asignaciones cuentan desde el 1 de enero de 2027", reg.asignaciones[1].desde);
   ok(!(await admin.locator("#asTarjetas button[data-n='5']").count()), "una tarjeta asignada ya no sale para asignar otra vez");
+  ok(!("hasta" in reg.asignaciones[1]) && !(await admin.locator("#asPlazo").count()), "ya no hay plazo de un mes");
   ok(await admin.locator("#asGrupos button").count() === 6, "se ven los 6 grupos como botones");
   await admin.click("#asGrupos button >> text=Grupo 2"); await admin.click("#asGrupos button >> text=Grupo 1");
   ok((await admin.inputValue("#asEncSel")) === "Diego Orozco", "al elegir el grupo propone su encargado");
 
-  // Vencida y terminada
-  reg.asignaciones[7] = { grupo: "Grupo 3", desde: hace(40), hasta: hace(3) };
-  reg.asignaciones[6] = { grupo: "Grupo 2", desde: hace(20), hasta: hace(-10) };
+  // Grupo más quedado y tarjeta terminada
+  reg.asignaciones[7] = { grupo: "Grupo 3", desde: hace(40) };
+  reg.asignaciones[6] = { grupo: "Grupo 2", desde: hace(20) };
   reg.reportes.push({ id: "t6", fecha: hace(5), tarjeta: 6, manzanas: "A,B,C,D", capitan: "Ana", grupo: "Grupo 2", estado: "" });
   await admin.click("text=Actualizar"); await admin.waitForTimeout(800);
   const avisos = await admin.textContent("#avisosAsig");
-  ok(/Tarjeta 07[\s\S]*Vencida/.test(avisos), "avisa que la tarjeta 07 está vencida");
+  ok(/grupo más quedado: Grupo 3[\s\S]*0 %/.test(avisos) && /Grupo 2: 100 %/.test(avisos), "avisa cuál es el grupo más quedado y cómo va cada uno", avisos);
   ok(/Tarjeta 06[\s\S]*Terminada/.test(avisos), "avisa que la tarjeta 06 ya se terminó");
 
   // Un hermano del Grupo 1 las ve en su celular
@@ -252,7 +253,7 @@ console.log("\nAsignación de tarjetas");
   await cap.evaluate(() => { mostrarInicio(); localStorage.setItem("grupo", "Grupo 3"); pintarAvisos(); });
   const avIni = await cap.textContent("#avisos");
   ok(/(Hoy|Mañana): salida a las/.test(avIni), "el inicio avisa la salida de hoy (o de mañana en la noche)", avIni.slice(0, 90));
-  ok(/Tarjeta 07 del Grupo 3:[^·]*venció/.test(avIni), "el inicio avisa que la tarjeta del grupo está vencida", avIni);
+  ok(!/venció|vence/.test(avIni), "ya no hay avisos de plazos vencidos", avIni);
   const finde = await cap.evaluate(() => {
     for (let i = 0; i < 8; i++) { const f = conDias(hoy(), i), s = programa(lunesDe(f))[(f.getDay() + 6) % 7]; if (i && [0, 6].includes(f.getDay())) return s.enc; }
   });
@@ -279,8 +280,7 @@ console.log("\nAsignación de tarjetas");
   ok(await admin.isVisible("#pregunta") && (await admin.textContent("#preguntaTexto")).includes("tarjeta 05"), "«Devolver» pregunta dentro de la app (sirve también en el panel)");
   await admin.click("#preguntaSi"); await admin.waitForTimeout(500);
   ok(!reg.asignaciones[5] && reg.asignaciones[4], "«Devolver» quita solo esa tarjeta");
-  await admin.evaluate(() => prorrogar([1, 2, 3, 4])); await admin.waitForTimeout(500);
-  ok(reg.asignaciones[1].hasta > reg.asignaciones[1].desde && reg.asignaciones[1].hasta === reg.asignaciones[4].hasta, "«+1 mes a todas» alarga el plazo del grupo");
+  ok(!(await admin.textContent("#asignadas")).includes("+1 mes"), "ya no está el botón «+1 mes»");
 
   // Salidas generales: las tarjetas se reparten por turnos entre los grupos
   for (const k of Object.keys(reg.asignaciones)) delete reg.asignaciones[k];
