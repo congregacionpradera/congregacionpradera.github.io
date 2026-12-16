@@ -260,6 +260,7 @@
   #informe .pila { display:flex; height:18px; background:#f0ece2; border-radius:6px; overflow:hidden; margin:4px 0 3px; }
   #informe .mes-d { font-size:.78em; color:#5b6470; }
   #informe .nota { font-size:.85em; color:#5b6470; margin:-6px 0 10px; }
+  #informe .nota.vueltas { margin:12px 0 0; font-size:.9em; color:#1f2a3a; }
   #informe .tarjetas { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; }
   #informe .tj { --c:#b9bec3; display:flex; background:#fff; border:1px solid #ece4d2; border-radius:10px; overflow:hidden; }
   #informe .tj-n { flex:none; width:40px; background:var(--c); color:#fff; display:grid; place-items:center; font-family:var(--serif); font-weight:700; font-size:1.15em; }
@@ -326,7 +327,8 @@
   .ver-salidas svg { width:20px; height:20px; }
   .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f4f2ed; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
   .prog-cab { position:relative; isolation:isolate; text-align:center; padding:22px 14px 120px; background:var(--crema); }
-  .prog-cab::before { content:""; position:absolute; inset:0; z-index:-1; background:url("programa.webp") center 60% / cover no-repeat; opacity:.5; }
+  .prog-cab::before { content:""; position:absolute; inset:0; z-index:-1; background:url("programa.webp") center 60% / cover no-repeat; opacity:.7; }
+  .prog-tit { display:inline-block; max-width:100%; box-sizing:border-box; background:rgba(244,242,237,.29); border-radius:16px; padding:10px 14px 12px; }
   .prog-cab small, .prog-cab h2, .prog-cab p { text-shadow:0 0 6px #fff, 0 0 14px rgba(255,255,255,.9), 0 0 2px #fff; }
   .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#1f2a3a; font-weight:700; }
   .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
@@ -1004,222 +1006,14 @@ async function anularReporte() {
   } catch (e) { $("avisoEditor").textContent = "Sin conexión. Intenta de nuevo con internet."; }
 }
 
-// ===== Registro de servicio para el superintendente de circuito (archivo de Excel .xlsx con formato) =====
-// Se arma aquí mismo, sin librerías: un .xlsx es un ZIP con unos XML adentro.
-const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-function crc32(b) { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
-function hacerZip(archivos) {   // [[nombre, texto]] → Blob (sin comprimir)
-  const enc = new TextEncoder(), partes = [], central = []; let pos = 0;
-  const u16 = n => [n & 255, (n >>> 8) & 255], u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
-  for (const [nombre, texto] of archivos) {
-    const nb = enc.encode(nombre), datos = enc.encode(texto), crc = crc32(datos);
-    const comun = [...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(datos.length), ...u32(datos.length), ...u16(nb.length), ...u16(0)];
-    const local = new Uint8Array([...u32(0x04034b50), ...comun]);
-    partes.push(local, nb, datos);
-    central.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...comun, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(pos)]), nb);
-    pos += local.length + nb.length + datos.length;
-  }
-  const tam = central.reduce((s, p) => s + p.length, 0);
-  const fin = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(archivos.length), ...u16(archivos.length), ...u32(tam), ...u32(pos), ...u16(0)]);
-  return new Blob([...partes, ...central, fin], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-}
-const xmlEsc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const colLetra = i => { let s = ""; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-// Estilos (índices de cellXfs)
-const E = { titulo: 1, subt: 2, cab: 3, celda: 4, centro: 5, pct: 6, seccion: 7, nota: 8, totT: 9, totN: 10, totP: 11, completa: 12, curso: 13, nunca: 14, hecha: 15, pend: 16, etq: 17, gris: 18 };
-const ESTILOS_XLSX = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<fonts count="7"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="18"/><color rgb="FF1F3A2E"/><name val="Calibri"/></font><font><i/><sz val="11"/><color rgb="FF5F6B66"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="13"/><color rgb="FF2E6B3F"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF8A8A8A"/><name val="Calibri"/></font></fonts>
-<fills count="8"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2E6B3F"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF4EC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF1C7"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F1F1"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFBFE3C8"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF7F2E8"/></patternFill></fill></fills>
-<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC9CFCB"/></left><right style="thin"><color rgb="FFC9CFCB"/></right><top style="thin"><color rgb="FFC9CFCB"/></top><bottom style="thin"><color rgb="FFC9CFCB"/></bottom><diagonal/></border></borders>
-<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="19">
-<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
-<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
-<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
-<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
-<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
-<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="9" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
-<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
-<xf numFmtId="0" fontId="5" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
-<xf numFmtId="0" fontId="5" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="9" fontId="5" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="0" fontId="5" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="0" fontId="5" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="0" fontId="6" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="0" fontId="5" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="0" fontId="6" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
-<xf numFmtId="0" fontId="5" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
-<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
-</cellXfs>
-<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
-</styleSheet>`;
-// Una hoja: { nombre, anchos:[...], filas:[{ alto?, celdas:[{ v, s } | null] }], unir:["A1:F1"], fijar? }
-function hojaXml(h) {
-  const filas = h.filas.map((f, i) => {
-    const r = i + 1;
-    const cs = f.celdas.map((c, j) => {
-      if (!c) return "";
-      const ref = colLetra(j) + r, s = c.s ? ` s="${c.s}"` : "";
-      if (c.v === undefined || c.v === null || c.v === "") return `<c r="${ref}"${s}/>`;
-      return typeof c.v === "number" ? `<c r="${ref}"${s}><v>${c.v}</v></c>`
-        : `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(c.v)}</t></is></c>`;
-    }).join("");
-    return `<row r="${r}"${f.alto ? ` ht="${f.alto}" customHeight="1"` : ""}>${cs}</row>`;
-  }).join("");
-  const fijar = h.fijar ? `<pane ySplit="${h.fijar}" topLeftCell="A${h.fijar + 1}" activePane="bottomLeft" state="frozen"/>` : "";
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0">${fijar}</sheetView></sheetViews>
-<sheetFormatPr defaultRowHeight="16"/><cols>${h.anchos.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>
-<sheetData>${filas}</sheetData>${h.unir && h.unir.length ? `<mergeCells count="${h.unir.length}">${h.unir.map(u => `<mergeCell ref="${u}"/>`).join("")}</mergeCells>` : ""}
-<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="1" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
-</worksheet>`;
-}
-function libroXlsx(hojas) {
-  const n = hojas.length, rango = a => a.map((h, i) => i);
-  return hacerZip([
-    ["[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${rango(hojas).map(i => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
-    ["_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ["xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${hojas.map((h, i) => `<sheet name="${xmlEsc(h.nombre)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`],
-    ["xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rango(hojas).map(i => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ["xl/styles.xml", ESTILOS_XLSX],
-    ...hojas.map((h, i) => [`xl/worksheets/sheet${i + 1}.xml`, hojaXml(h)])
-  ]);
-}
-
-// Arma las hojas del informe con los reportes (REPORTES), las asignaciones (ASIG) y los grupos.
-function hojasInforme() {
-  const C = (v, s) => ({ v, s }), hoyK = clave(hoy());
-  const fechaLarga = k => { const d = deClave(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
-  const mz = r => r.manzanas.split(",").map(x => x.trim()).filter(Boolean);
-  const reps = [...REPORTES].sort((a, b) => a.fecha.localeCompare(b.fecha));
-  const estados = estadoTarjetas(REPORTES), totalM = TARJETAS.reduce((s, t) => s + (t.letras.length || 1), 0);
-  const nombreGrupo = g => GRUPOS.includes(g) ? g : g === SALIDA_GENERAL ? SALIDA_GENERAL : "Otros / sin grupo";
-  const pc = (a, b) => b ? a / b : 0;
-  const desde = reps.length ? reps[0].fecha : hoyK;
-
-  // ---- Hoja 1: Informe ----
-  const A = 9, f1 = [], u1 = [];
-  const fila = (celdas, alto) => { f1.push({ celdas, alto }); return f1.length; };
-  const ancha = (v, s, alto) => { const r = fila([C(v, s)], alto); u1.push(`A${r}:${colLetra(A - 1)}${r}`); };
-  ancha(`Registro de servicio · ${CONGREGACION}`, E.titulo, 28);
-  ancha("Informe del territorio para el superintendente de circuito", E.subt);
-  ancha(reps.length ? `Periodo: del ${fechaLarga(desde)} al ${fechaLarga(hoyK)} · Preparado el ${fechaLarga(hoyK)}` : `Todavía no hay reportes de salida · Preparado el ${fechaLarga(hoyK)}`, E.subt);
-  fila([]);
-  ancha("Cómo trabajamos el territorio", E.seccion, 20);
-  const asignadas = numsAsig().length;
-  [
-    `• El territorio tiene ${TARJETAS.length} tarjetas con ${totalM} manzanas en total.`,
-    `• La congregación está organizada en ${GRUPOS.length} grupos de servicio. ${asignadas ? `Hay ${asignadas} tarjetas asignadas a los grupos; cada grupo trabaja las suyas.` : "Las tarjetas se asignan por grupos."}`,
-    "• De lunes a sábado, cada día se apoya a un grupo distinto en su punto de salida, con la siguiente tarjeta pendiente de ese grupo.",
-    `• El domingo (y los días que sobren) se apoya a uno de los ${DOMINGO_GRUPOS} grupos más atrasados en sus tarjetas.`,
-    "• Cada salida se reporta en la aplicación de la congregación: tarjeta, manzanas trabajadas, capitán y si fue salida del grupo o salida general de la congregación.",
-    "• Una tarjeta se cuenta como completada cuando se han trabajado todas sus manzanas; desde ahí vuelve a empezar."
-  ].forEach(t => ancha(t, E.nota, 18));
-  fila([]);
-
-  ancha("Cifras generales", E.seccion, 20);
-  const cub = new Set(); estados.forEach(e => { if (e.enCurso) e.enCurso.hechas.forEach(l => cub.add(e.t.n + l)); });
-  const completas = estados.reduce((s, e) => s + e.ciclos.length, 0);
-  const mzGrupos = reps.filter(r => r.grupo !== SALIDA_GENERAL).reduce((s, r) => s + mz(r).length, 0);
-  const mzGen = reps.filter(r => r.grupo === SALIDA_GENERAL).reduce((s, r) => s + mz(r).length, 0);
-  const salG = new Set(reps.filter(r => r.grupo !== SALIDA_GENERAL).map(r => r.fecha + "|" + r.grupo)).size;
-  const salGen = new Set(reps.filter(r => r.grupo === SALIDA_GENERAL).map(r => r.fecha)).size;
-  const dato = (t, v, s = E.centro) => { const r = fila([C(t, E.etq), null, null, null, C(v, s)]); u1.push(`A${r}:D${r}`); };
-  dato("Tarjetas del territorio", TARJETAS.length);
-  dato("Manzanas en total", totalM);
-  dato("Veces que se completó una tarjeta", completas);
-  dato("Tarjetas completas (al día) / empezadas / sin trabajar",
-    `${estados.filter(e => !e.enCurso && e.ultimo).length} / ${estados.filter(e => e.enCurso).length} / ${estados.filter(e => !e.ultimo).length}`);
-  dato("Manzanas en la vuelta actual de las tarjetas empezadas", cub.size);
-  dato("Reportes de salida recibidos", reps.length);
-  dato("Salidas de los grupos (día y grupo)", salG);
-  dato("Salidas generales de la congregación (días)", salGen);
-  dato("Manzanas trabajadas por los grupos", mzGrupos);
-  dato("Manzanas trabajadas en salidas generales", mzGen);
-  dato("Parte hecha por los grupos", pc(mzGrupos, mzGrupos + mzGen), E.pct);
-  fila([]);
-
-  ancha("Avance por grupo", E.seccion, 20);
-  fila(["Grupo", "Superintendente", "Tarjetas asignadas", "Manzanas de sus tarjetas", "Cubiertas desde la asignación", "Avance", "Manzanas que trabajó el grupo", "Ayuda de la congregación en sus tarjetas", "Salidas del grupo"].map(t => C(t, E.cab)), 46);
-  let tot = [0, 0, 0, 0, 0, 0];
-  GRUPOS.forEach(g => {
-    const ns = numsAsig().filter(n => ASIG[n].grupo === g);
-    let total = 0, hechas = 0, ayuda = 0;
-    ns.forEach(n => {
-      const av = avanceAsig(n, ASIG[n]); total += av.letras.length; hechas += av.listas.length;
-      reps.filter(r => r.tarjeta === n && r.fecha >= ASIG[n].desde && r.grupo !== g).forEach(r => ayuda += mz(r).length);
-    });
-    const propias = reps.filter(r => r.grupo === g), mzP = propias.reduce((s, r) => s + mz(r).length, 0), sal = new Set(propias.map(r => r.fecha)).size;
-    fila([C(g, E.etq), C(supDe(g) || "—", E.celda), C(ns.length ? ns.map(dos).join(", ") : "Sin asignar", E.celda), C(total, E.centro), C(hechas, E.centro),
-      total ? C(pc(hechas, total), E.pct) : C("—", E.centro), C(mzP, E.centro), C(ayuda, E.centro), C(sal, E.centro)]);
-    tot = [tot[0] + total, tot[1] + hechas, tot[2] + mzP, tot[3] + ayuda, tot[4] + sal];
-  });
-  fila([C("Salida general", E.etq), C("Toda la congregación", E.celda), C("Todas", E.centro), C("—", E.centro), C("—", E.centro), C("—", E.centro), C(mzGen, E.centro), C("—", E.centro), C(salGen, E.centro)]);
-  fila([C("Total", E.totT), C("", E.totT), C(asignadas + " tarjetas", E.totN), C(tot[0], E.totN), C(tot[1], E.totN), tot[0] ? C(pc(tot[1], tot[0]), E.totP) : C("—", E.totN), C(tot[2] + mzGen, E.totN), C(tot[3], E.totN), C(tot[4] + salGen, E.totN)]);
-  fila([]);
-  ancha("Las hojas «Mes a mes», «Tarjetas» y «Reportes» de este archivo tienen el detalle.", E.gris);
-
-  // ---- Hoja 2: Mes a mes ----
-  const meses = []; if (reps.length) { let d = deClave(desde.slice(0, 7) + "-01"); const fin = hoyK.slice(0, 7);
-    while (clave(d).slice(0, 7) <= fin) { meses.push(clave(d).slice(0, 7)); d = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12); } }
-  const otros = reps.some(r => nombreGrupo(r.grupo) === "Otros / sin grupo");
-  const colsG = [...GRUPOS, SALIDA_GENERAL, ...(otros ? ["Otros / sin grupo"] : [])];
-  const cab2 = ["Mes", ...colsG, "Total de manzanas", "Días con salida", "Tarjetas completadas", "Manzanas distintas", "Territorio trabajado en el mes"];
-  const f2 = [{ celdas: [C(`Avance mes a mes · ${CONGREGACION}`, E.titulo)], alto: 26 },
-    { celdas: [C("Manzanas trabajadas cada mes por cada grupo y en las salidas generales.", E.subt)] }, { celdas: [] },
-    { celdas: cab2.map(t => C(t, E.cab)), alto: 46 }];
-  const sum = new Array(colsG.length + 3).fill(0);
-  meses.forEach(m => {
-    const rm = reps.filter(r => r.fecha.slice(0, 7) === m), por = colsG.map(g => rm.filter(r => nombreGrupo(r.grupo) === g).reduce((s, r) => s + mz(r).length, 0));
-    const total = por.reduce((a, b) => a + b, 0), dias = new Set(rm.map(r => r.fecha)).size;
-    const comp = estados.reduce((s, e) => s + e.ciclos.filter(c => c.fin.slice(0, 7) === m).length, 0);
-    const dist = new Set(); rm.forEach(r => mz(r).forEach(l => dist.add(r.tarjeta + l)));
-    const [y, mm] = m.split("-"), nom = MESES[Number(mm) - 1];
-    f2.push({ celdas: [C(nom[0].toUpperCase() + nom.slice(1) + " " + y, E.etq), ...por.map(v => C(v, E.centro)), C(total, E.centro), C(dias, E.centro), C(comp, E.centro), C(dist.size, E.centro), C(pc(dist.size, totalM), E.pct)] });
-    por.forEach((v, i) => sum[i] += v); sum[colsG.length] += total; sum[colsG.length + 1] += dias; sum[colsG.length + 2] += comp;
-  });
-  if (!meses.length) f2.push({ celdas: [C("Todavía no hay reportes.", E.celda)] });
-  else f2.push({ celdas: [C("Total", E.totT), ...sum.map(v => C(v, E.totN)), C("", E.totN), C("", E.totN)] });
-  const hoja2 = { nombre: "Mes a mes", anchos: [16, ...colsG.map(() => 11), 12, 11, 12, 12, 14], filas: f2, unir: [`A1:${colLetra(cab2.length - 1)}1`, `A2:${colLetra(cab2.length - 1)}2`], fijar: 4 };
-
-  // ---- Hoja 3: Tarjetas (las manzanas marcadas) ----
-  const maxL = Math.max(...TARJETAS.map(t => t.letras.length || 1));
-  const cab3 = ["Tarjeta", "Barrio", "Grupo asignado", ...Array.from({ length: maxL }, (_, i) => i ? "" : "Manzanas (verde = trabajada)"), "Estado", "Veces completada", "Última vez", "Por los grupos", "En salidas generales", "Fechas en que se completó"];
-  const f3 = [{ celdas: [C(`Tarjetas del territorio · ${CONGREGACION}`, E.titulo)], alto: 26 },
-    { celdas: [C("En verde, las manzanas ya trabajadas: si la tarjeta está completa van todas en verde; si está empezada, las que lleva en la vuelta actual.", E.subt)] }, { celdas: [] },
-    { celdas: cab3.map(t => C(t, E.cab)), alto: 46 }];
-  const u3 = [`A1:${colLetra(cab3.length - 1)}1`, `A2:${colLetra(cab3.length - 1)}2`, `D4:${colLetra(2 + maxL)}4`];
-  estados.forEach(e => {
-    const n = e.t.n, a = ASIG[n] && ASIG[n].grupo ? ASIG[n] : null, rt = reps.filter(r => r.tarjeta === n);
-    const hechas = e.enCurso ? e.enCurso.hechas : e.ultimo ? e.letras : [];   // completa: todas marcadas
-    const marcas = Array.from({ length: maxL }, (_, i) => e.letras[i] === undefined ? C("", E.celda) : C(e.letras[i], hechas.includes(e.letras[i]) ? E.hecha : E.pend));
-    const est = e.enCurso ? C("Empezada", E.curso) : e.ultimo ? C("Completa", E.completa) : C("Sin trabajar", E.nunca);
-    const porG = rt.filter(r => r.grupo !== SALIDA_GENERAL).reduce((s, r) => s + mz(r).length, 0), porGen = rt.filter(r => r.grupo === SALIDA_GENERAL).reduce((s, r) => s + mz(r).length, 0);
-    const fechas = e.ciclos.map(c => `${fechaCorta(c.inicio)} → ${fechaCorta(c.fin)}`).join("; ");
-    f3.push({ celdas: [C(n, E.centro), C(e.t.b, E.celda), C(a ? a.grupo : "—", E.centro), ...marcas, est, C(e.ciclos.length, E.centro), C(e.ultimo ? fechaCorta(e.ultimo) : "—", E.centro), C(porG, E.centro), C(porGen, E.centro), C(fechas || "—", E.celda)],
-      alto: fechas.length > 48 ? 15 * Math.ceil(fechas.length / 48) + 2 : undefined });
-  });
-  const hoja3 = { nombre: "Tarjetas", anchos: [8, 30, 11, ...Array.from({ length: maxL }, () => 5), 13, 11, 15, 11, 12, 44], filas: f3, unir: u3, fijar: 4 };
-
-  // ---- Hoja 4: Reportes ----
-  const f4 = [{ celdas: [C(`Reportes de salida · ${CONGREGACION}`, E.titulo)], alto: 26 }, { celdas: [] },
-    { celdas: ["Fecha", "Tarjeta", "Barrio", "Manzanas", "Salida", "Capitán"].map(t => C(t, E.cab)), alto: 22 },
-    ...reps.map(r => ({ celdas: [C(fechaCorta(r.fecha), E.centro), C(r.tarjeta, E.centro), C(r.barrio || (TARJETAS.find(t => t.n === r.tarjeta) || {}).b || "", E.celda),
-      C(r.manzanas, E.centro), C(r.grupo === SALIDA_GENERAL ? "Salida general" : r.grupo ? "Salida del " + r.grupo : "—", E.celda), C(r.capitan, E.celda)] }))];
-  if (!reps.length) f4.push({ celdas: [C("Todavía no hay reportes.", E.celda)] });
-  const hoja4 = { nombre: "Reportes", anchos: [14, 9, 30, 14, 22, 28], filas: f4, unir: ["A1:F1"], fijar: 3 };
-
-  return [{ nombre: "Informe", anchos: [16, 24, 20, 13, 14, 10, 14, 16, 11], filas: f1, unir: u1 }, hoja2, hoja3, hoja4];
-}
 // Vista del informe: un documento con diseño (portada, cifras, grupos, meses, territorio y reportes)
+const MESES_INFORME = 6;   // el superintendente de circuito revisa los últimos seis meses
+const unDecimal = n => n.toLocaleString("es-CO", { maximumFractionDigits: 1 });
 const COLOR_GRUPO = { "Grupo 1": "#2e6b3f", "Grupo 2": "#2f7f86", "Grupo 3": "#3b5ba5", "Grupo 4": "#7a4e8c", "Grupo 5": "#b4643c", "Grupo 6": "#b08a1e", "Salida general": "#5f6b7a", "Otros / sin grupo": "#9aa3ad" };
 function datosInforme() {
-  const hoyK = clave(hoy()), mz = r => r.manzanas.split(",").map(x => x.trim()).filter(Boolean);
-  const reps = [...REPORTES].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const h = hoy(), hoyK = clave(h), mz = r => r.manzanas.split(",").map(x => x.trim()).filter(Boolean);
+  const desdeK = clave(new Date(h.getFullYear(), h.getMonth() - (MESES_INFORME - 1), 1, 12));   // los últimos seis meses
+  const reps = REPORTES.filter(r => r.fecha >= desdeK).sort((a, b) => a.fecha.localeCompare(b.fecha));
   const estados = estadoTarjetas(REPORTES), totalM = TARJETAS.reduce((s, t) => s + (t.letras.length || 1), 0);
   const nombreGrupo = g => GRUPOS.includes(g) || g === SALIDA_GENERAL ? g : "Otros / sin grupo";
   const gen = reps.filter(r => r.grupo === SALIDA_GENERAL), deG = reps.filter(r => r.grupo !== SALIDA_GENERAL);
@@ -1230,7 +1024,7 @@ function datosInforme() {
     const propias = reps.filter(r => r.grupo === g);
     return { g, sup: supDe(g), ns, total, hechas, ayuda, propio: propias.reduce((s, r) => s + mz(r).length, 0), salidas: new Set(propias.map(r => r.fecha)).size };
   });
-  const meses = []; if (reps.length) { let d = deClave(reps[0].fecha.slice(0, 7) + "-01");
+  const meses = []; if (reps.length) { let d = deClave(desdeK);
     while (clave(d).slice(0, 7) <= hoyK.slice(0, 7)) { meses.push(clave(d).slice(0, 7)); d = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12); } }
   const series = [...GRUPOS, SALIDA_GENERAL, ...(reps.some(r => nombreGrupo(r.grupo) === "Otros / sin grupo") ? ["Otros / sin grupo"] : [])];
   const porMes = meses.map(m => {
@@ -1239,18 +1033,19 @@ function datosInforme() {
     return { m, por, total: Object.values(por).reduce((a, b) => a + b, 0), dias: new Set(rm.map(r => r.fecha)).size,
       comp: estados.reduce((s, e) => s + e.ciclos.filter(c => c.fin.slice(0, 7) === m).length, 0), cobertura: dist.size / totalM };
   });
-  return { hoyK, reps, estados, totalM, grupos, series, porMes, mz,
-    completas: estados.reduce((s, e) => s + e.ciclos.length, 0),
+  const mzG = reps.filter(r => r.grupo !== SALIDA_GENERAL).reduce((s, r) => s + mz(r).length, 0), mzGen = reps.filter(r => r.grupo === SALIDA_GENERAL).reduce((s, r) => s + mz(r).length, 0);
+  return { hoyK, desdeK, reps, estados, totalM, grupos, series, porMes, mz, vueltas: (mzG + mzGen) / totalM,
+    completas: estados.reduce((s, e) => s + e.ciclos.filter(c => c.fin >= desdeK).length, 0),
     alDia: estados.filter(e => !e.enCurso && e.ultimo).length, empezadas: estados.filter(e => e.enCurso).length, nunca: estados.filter(e => !e.ultimo).length,
     salG: new Set(deG.map(r => r.fecha + "|" + r.grupo)).size, salGen: new Set(gen.map(r => r.fecha)).size,
-    mzG: deG.reduce((s, r) => s + mz(r).length, 0), mzGen: gen.reduce((s, r) => s + mz(r).length, 0) };
+    mzG, mzGen };
 }
 function informeHtml() {
   const D = datosInforme(), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const fl = k => { const d = deClave(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
   const nomMes = m => { const [y, mm] = m.split("-"), n = MESES[Number(mm) - 1]; return n[0].toUpperCase() + n.slice(1) + " " + y; };
   const vacio = t => `<p class="vacio">${t}</p>`;
-  const periodo = D.reps.length ? `Del ${fl(D.reps[0].fecha)} al ${fl(D.hoyK)}` : "Todavía no hay reportes de salida";
+  const periodo = `Últimos seis meses: del ${fl(D.desdeK)} al ${fl(D.hoyK)}`;
   const totalMz = D.mzG + D.mzGen, pg = pct(D.mzG, totalMz);
   // Portada
   let h = `<div class="portada"><div class="velo"></div>
@@ -1267,13 +1062,14 @@ function informeHtml() {
       .map(([i, t, d]) => `<div class="paso"><i>${i}</i><b>${t}</b><span>${d}</span></div>`).join("")}</div>`;
   // Cifras
   h += `<div class="kpis">
-    ${[[D.completas, "veces se completó una tarjeta"], [D.salG, "salidas de los grupos"], [D.salGen, "salidas generales"], [totalMz, "manzanas trabajadas"]]
-      .map(([n, t]) => `<div class="kpi"><b data-cuenta="${n}">${n}</b><span>${t}</span></div>`).join("")}</div>
+    ${[[D.completas, "veces se completó una tarjeta"], [unDecimal(D.vueltas), "vueltas al territorio"], [D.salG, "salidas de los grupos"], [D.salGen, "salidas generales"]]
+      .map(([n, t]) => `<div class="kpi"><b${/^\d+$/.test(String(n)) ? ` data-cuenta="${n}"` : ""}>${n}</b><span>${t}</span></div>`).join("")}</div>
     <div class="estado-terr">
       <div class="barra-terr">${[["al", D.alDia, "Completas"], ["cu", D.empezadas, "Empezadas"], ["nu", D.nunca, "Sin trabajar"]]
         .map(([c, n]) => n ? `<span class="${c}" style="flex:${n}"></span>` : "").join("")}</div>
       <div class="ley"><span><i class="al"></i>${D.alDia} completas</span><span><i class="cu"></i>${D.empezadas} empezadas</span><span><i class="nu"></i>${D.nunca} sin trabajar</span></div>
     </div>
+    <p class="nota vueltas">En estos seis meses se trabajaron <b>${totalMz} manzanas</b>; el territorio tiene ${D.totalM}, así que se le dio <b>${unDecimal(D.vueltas)} ${D.vueltas >= .95 && D.vueltas < 1.05 ? "vuelta" : "vueltas"}</b> al territorio.</p>
     <div class="reparto"><div class="dona" style="--p:${pg}"><b>${totalMz ? pg + "%" : "—"}</b></div>
       <p><b>¿Quién trabajó el territorio?</b><br><span class="punto" style="background:#2e6b3f"></span>Los grupos: ${D.mzG} manzanas<br>
       <span class="punto" style="background:#5f6b7a"></span>Salidas generales: ${D.mzGen} manzanas</p></div></section>`;
@@ -1321,25 +1117,241 @@ function pintarInforme() {
   $("informeHoja").innerHTML = informeHtml();
   $("informeHoja").parentElement.scrollTop = 0;
 }
-let hojasVistas = [];
-async function descargarRegistroCircuito() {   // abre la vista previa con los reportes más recientes
+async function descargarRegistroCircuito() {   // abre la vista del informe con los reportes más recientes
   const b = $("btnRegistro"), antes = b.textContent;
   b.disabled = true; b.textContent = "Preparando…";
   try {
     await cargarAdmin();
-    hojasVistas = hojasInforme(); pintarInforme();
-    $("informeAviso").textContent = "También puedes descargar los datos en Excel.";
+    pintarInforme();
+    $("informeAviso").textContent = "El PDF lleva este mismo informe, listo para enviarlo al superintendente.";
     $("informe").hidden = false;
   } finally { b.disabled = false; b.textContent = antes; }
 }
 function cerrarInforme() { $("informe").hidden = true; }
-function descargarInforme() {
-  const blob = libroXlsx(hojasVistas.length ? hojasVistas : hojasInforme());
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-  a.download = `Registro de servicio - La Pradera - ${clave(hoy())}.xlsx`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  $("informeAviso").textContent = "Listo: el archivo de Excel quedó en Descargas.";
+
+// ===== El informe en PDF: cada página se dibuja en un lienzo y se guarda como imagen dentro del PDF =====
+function paginasInforme() {
+  const D = datosInforme(), W = 1240, H = 1754, M = 90, AN = W - 2 * M, PIE = 120;
+  const SERIF = "Georgia, 'Times New Roman', serif", SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0, paginas = []; let ctx, y;
+  const fl = k => { const d = deClave(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+  const nomMes = m => { const [a, mm] = m.split("-"), n = MESES[Number(mm) - 1]; return n[0].toUpperCase() + n.slice(1) + " " + a; };
+  const nueva = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; ctx = c.getContext("2d");
+    ctx.fillStyle = "#fbf8f1"; ctx.fillRect(0, 0, W, H); ctx.textBaseline = "alphabetic"; paginas.push(c); y = M; };
+  const lugar = h => { if (y + h > H - PIE) nueva(); };
+  const txt = (t, x, yy, font, color, align = "left") => { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.fillText(t, x, yy); };
+  const caja = (x, yy, w, h, r, fill, stroke, lw = 2) => { ctx.beginPath(); ctx.roundRect(x, yy, w, h, r); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
+  const partir = (t, ancho, font) => { ctx.font = font; return partirTexto(ctx, t, ancho); };
+  const barra = (x, yy, w, h, partes, fondo = "#ece7db") => {   // partes: [[valor, color]]
+    ctx.save(); caja(x, yy, w, h, h / 2, fondo); ctx.clip(); const tot = partes.reduce((s, p) => s + p[0], 0) || 1; let px = x;
+    partes.forEach(([v, c]) => { const pw = w * v / tot; ctx.fillStyle = c; ctx.fillRect(px, yy, pw, h); px += pw; }); ctx.restore();
+  };
+  const subtitulo = (num, t) => {
+    lugar(160); y += 24;
+    caja(M, y, 70, 42, 21, null, "#d9c38a"); txt(num, M + 35, y + 29, `700 22px ${SANS}`, "#b08a1e", "center");
+    txt(t, M + 92, y + 34, `700 40px ${SERIF}`, "#1f2a3a");
+    const g = ctx.createLinearGradient(M + 92, 0, M + 192, 0); g.addColorStop(0, "#d9b45a"); g.addColorStop(1, "#9fb9d6");
+    ctx.fillStyle = g; ctx.fillRect(M + 92, y + 52, 100, 4); y += 86;
+  };
+
+  // ---- Portada ----
+  nueva();
+  const CH = 520; ctx.fillStyle = "#f4f2ed"; ctx.fillRect(0, 0, W, CH);
+  if (fotoPrograma.complete && fotoPrograma.naturalWidth) {
+    const iw = fotoPrograma.naturalWidth, ih = fotoPrograma.naturalHeight, e = Math.max(W / iw, CH / ih), sw = W / e, sh = CH / e;
+    ctx.save(); ctx.globalAlpha = .55; ctx.drawImage(fotoPrograma, (iw - sw) / 2, (ih - sh) * .6, sw, sh, 0, 0, W, CH); ctx.restore();
+  }
+  const velo = ctx.createLinearGradient(0, 0, 0, CH); velo.addColorStop(0, "rgba(251,248,241,.25)"); velo.addColorStop(1, "rgba(251,248,241,.96)");
+  ctx.fillStyle = velo; ctx.fillRect(0, 0, W, CH);
+  ctx.fillStyle = "#1f2a3a"; ctx.font = `700 26px ${SERIF}`; ctx.textAlign = "left"; conBrillo(ctx, () => espaciado(ctx, "REGISTRO DE SERVICIO", W / 2, 150, 9));
+  ctx.textAlign = "center"; ctx.font = `700 78px ${SERIF}`; conBrillo(ctx, () => ctx.fillText(CONGREGACION, W / 2, 250));
+  ctx.font = `italic 34px ${SERIF}`; conBrillo(ctx, () => ctx.fillText("Informe del territorio para el superintendente de circuito", W / 2, 310));
+  const per = `Últimos seis meses: del ${fl(D.desdeK)} al ${fl(D.hoyK)}`; ctx.font = `600 26px ${SANS}`;
+  const pw = ctx.measureText(per).width + 64; caja((W - pw) / 2, 352, pw, 56, 28, "#1f2a3a"); txt(per, W / 2, 389, `600 26px ${SANS}`, "#fff", "center");
+  ctx.fillStyle = "#d9b45a"; ctx.fillRect(0, CH - 6, W, 6);
+  y = CH + 10;
+
+  // ---- 01 Cómo trabajamos ----
+  subtitulo("01", "Cómo trabajamos el territorio");
+  const pasos = [["🗺️", `${TARJETAS.length} tarjetas`, `${D.totalM} manzanas en todo el territorio.`],
+    ["👥", `${GRUPOS.length} grupos de servicio`, numsAsig().length ? `${numsAsig().length} tarjetas asignadas; cada grupo trabaja las suyas.` : "Cada grupo recibe sus propias tarjetas."],
+    ["📅", "Lunes a sábado", "Cada día se apoya a un grupo distinto, con la siguiente tarjeta que le falta."],
+    ["☀️", "Domingo", `Se apoya a uno de los ${DOMINGO_GRUPOS} grupos más atrasados.`],
+    ["📝", "Cada salida se reporta", "Tarjeta, manzanas, capitán y si fue salida del grupo o general."],
+    ["✅", "Tarjeta completada", "Cuando se trabajan todas sus manzanas; luego vuelve a empezar."]];
+  const pcw = (AN - 2 * 20) / 3;
+  for (let f = 0; f < 2; f++) {
+    const fila = pasos.slice(f * 3, f * 3 + 3), alto = 108 + Math.max(...fila.map(p => partir(p[2], pcw - 40, `22px ${SANS}`).length)) * 30;
+    lugar(alto + 20);
+    fila.forEach(([ic, t, d], i) => {
+      const x = M + i * (pcw + 20); caja(x, y, pcw, alto, 18, "#fff", "#ece4d2");
+      txt(ic, x + 20, y + 48, `34px ${SANS}`, "#000"); txt(t, x + 20, y + 92, `700 25px ${SANS}`, "#1f2a3a");
+      partir(d, pcw - 40, `22px ${SANS}`).forEach((l, k) => txt(l, x + 20, y + 126 + k * 30, `22px ${SANS}`, "#5b6470"));
+    });
+    y += alto + 20;
+  }
+
+  // ---- Cifras ----
+  lugar(190);
+  const kpis = [[String(D.completas), "veces se completó una tarjeta"], [unDecimal(D.vueltas), "vueltas al territorio"], [String(D.salG), "salidas de los grupos"], [String(D.salGen), "salidas generales"]];
+  const kw = (AN - 3 * 18) / 4;
+  kpis.forEach(([n, t], i) => {
+    const x = M + i * (kw + 18), g = ctx.createLinearGradient(x, y, x + kw, y + 170); g.addColorStop(0, "#2e6b3f"); g.addColorStop(1, "#23543a");
+    caja(x, y, kw, 170, 20, g); txt(n, x + 22, y + 82, `700 64px ${SERIF}`, "#fff");
+    partir(t, kw - 44, `22px ${SANS}`).forEach((l, k) => txt(l, x + 22, y + 122 + k * 28, `22px ${SANS}`, "rgba(255,255,255,.92)"));
+  });
+  y += 200;
+  const totalMz = D.mzG + D.mzGen;
+  lugar(120);
+  partir(`En estos seis meses se trabajaron ${totalMz} manzanas. El territorio tiene ${D.totalM}, así que se le dio ${unDecimal(D.vueltas)} ${D.vueltas >= .95 && D.vueltas < 1.05 ? "vuelta" : "vueltas"} al territorio.`, AN, `24px ${SANS}`)
+    .forEach(l => { txt(l, M, y + 24, `24px ${SANS}`, "#1f2a3a"); y += 34; });
+  y += 14; lugar(90);
+  barra(M, y, AN, 22, [[D.alDia, "#4f9a63"], [D.empezadas, "#e0b53e"], [D.nunca, "#cfd3d6"]]);
+  let lx = M; [[`${D.alDia} completas`, "#4f9a63"], [`${D.empezadas} empezadas`, "#e0b53e"], [`${D.nunca} sin trabajar`, "#cfd3d6"]].forEach(([t, c]) => {
+    caja(lx, y + 42, 18, 18, 4, c); txt(t, lx + 28, y + 58, `22px ${SANS}`, "#4a5360"); ctx.font = `22px ${SANS}`; lx += ctx.measureText(t).width + 60; });
+  y += 90; lugar(200);
+  caja(M, y, AN, 180, 18, "#fff", "#ece4d2");
+  const cx = M + 100, cy = y + 90, pg = totalMz ? D.mzG / totalMz : 0;
+  ctx.lineWidth = 30; ctx.beginPath(); ctx.arc(cx, cy, 58, 0, Math.PI * 2); ctx.strokeStyle = totalMz ? "#5f6b7a" : "#e3e6e9"; ctx.stroke();
+  if (pg) { ctx.beginPath(); ctx.arc(cx, cy, 58, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pg); ctx.strokeStyle = "#2e6b3f"; ctx.stroke(); }
+  txt(totalMz ? Math.round(pg * 100) + "%" : "—", cx, cy + 10, `700 28px ${SERIF}`, "#1f2a3a", "center");
+  txt("¿Quién trabajó el territorio?", M + 210, y + 62, `700 26px ${SANS}`, "#1f2a3a");
+  caja(M + 210, y + 88, 16, 16, 8, "#2e6b3f"); txt(`Los grupos: ${D.mzG} manzanas`, M + 236, y + 103, `24px ${SANS}`, "#1f2a3a");
+  caja(M + 210, y + 126, 16, 16, 8, "#5f6b7a"); txt(`Salidas generales: ${D.mzGen} manzanas`, M + 236, y + 141, `24px ${SANS}`, "#1f2a3a");
+  y += 200;
+
+  // ---- 02 Avance por grupo ----
+  subtitulo("02", "Avance por grupo");
+  const gw = (AN - 20) / 2, gh = 318;
+  D.grupos.forEach((x, i) => {
+    if (i % 2 === 0) lugar(gh + 20);
+    const gx = M + (i % 2) * (gw + 20), c = COLOR_GRUPO[x.g], av = pct(x.hechas, x.total), hecho = x.propio + x.ayuda, pp = pct(x.propio, hecho);
+    caja(gx, y, gw, gh, 18, "#fff", "#ece4d2"); ctx.save(); caja(gx, y, gw, gh, 18); ctx.clip(); ctx.fillStyle = c; ctx.fillRect(gx, y, gw, 8); ctx.restore();
+    txt(x.g, gx + 22, y + 52, `700 32px ${SERIF}`, c); txt(x.sup ? "★ " + x.sup : "Superintendente por asignar", gx + 22, y + 84, `22px ${SANS}`, "#5b6470");
+    barra(gx + 22, y + 102, gw - 44, 14, [[av, c], [100 - av, "#eef0ec"]], "#eef0ec");
+    txt(x.total ? `${av}% de sus tarjetas · ${x.hechas} de ${x.total} manzanas` : "Sin tarjetas asignadas todavía", gx + 22, y + 146, `21px ${SANS}`, "#4a5360");
+    let chx = gx + 22; ctx.font = `700 18px ${SANS}`;
+    x.ns.forEach(n => { const w = 46; if (chx + w > gx + gw - 22) return; caja(chx, y + 160, w, 28, 14, null, c, 1.5); txt(dos(n), chx + w / 2, y + 180, `700 18px ${SANS}`, c, "center"); chx += w + 6; });
+    [["Trabajó el grupo", x.propio], ["Ayuda de la congregación", x.ayuda], ["Salidas", x.salidas]].forEach(([t, v], k) => {
+      const ox = gx + 22 + k * ((gw - 44) / 3) + (gw - 44) / 6;
+      const ls = partir(t, (gw - 44) / 3 - 12, `16px ${SANS}`); ls.forEach((l, q) => txt(l, ox, y + 230 - (ls.length - 1) * 18 + q * 18, `16px ${SANS}`, "#6a727c", "center"));
+      txt(String(v), ox, y + 268, `700 32px ${SERIF}`, "#1f2a3a", "center");
+    });
+    if (hecho) { barra(gx + 22, y + 284, gw - 44, 8, [[pp, c], [100 - pp, "#5f6b7a"]]); txt(`El grupo ${pp}%`, gx + 22, y + 308, `16px ${SANS}`, "#6a727c"); txt(`Congregación ${100 - pp}%`, gx + gw - 22, y + 308, `16px ${SANS}`, "#6a727c", "right"); }
+    if (i % 2 === 1 || i === D.grupos.length - 1) y += gh + 20;
+  });
+
+  // ---- 03 Mes a mes ----
+  subtitulo("03", "Mes a mes");
+  if (!D.porMes.length) { lugar(90); caja(M, y, AN, 80, 16, "#fff", "#d9cfb8"); txt("Todavía no hay reportes de salida en estos seis meses.", W / 2, y + 50, `22px ${SANS}`, "#6a727c", "center"); y += 100; }
+  const maxMes = Math.max(1, ...D.porMes.map(m => m.total));
+  D.porMes.forEach(m => {
+    lugar(110); txt(nomMes(m.m), M, y + 26, `700 26px ${SERIF}`, "#1f2a3a");
+    ctx.save(); caja(M, y + 40, AN, 28, 8, "#f0ece2"); ctx.clip(); let bx = M;
+    D.series.forEach(g => { const v = m.por[g]; if (!v) return; const bw = AN * v / maxMes; ctx.fillStyle = COLOR_GRUPO[g]; ctx.fillRect(bx, y + 40, bw, 28); bx += bw; }); ctx.restore();
+    txt(`${m.total} manzanas · ${m.dias} días con salida · ${m.comp} tarjetas completadas · ${Math.round(m.cobertura * 100)}% del territorio`, M, y + 96, `20px ${SANS}`, "#5b6470");
+    y += 118;
+  });
+  if (D.porMes.length) { lugar(70); let lx2 = M, ly = y + 10;
+    D.series.forEach(g => { ctx.font = `20px ${SANS}`; const w = ctx.measureText(g).width + 50; if (lx2 + w > W - M) { lx2 = M; ly += 34; }
+      caja(lx2, ly, 16, 16, 4, COLOR_GRUPO[g]); txt(g, lx2 + 24, ly + 15, `20px ${SANS}`, "#4a5360"); lx2 += w; });
+    y = ly + 50; }
+
+  // ---- 04 Territorio ----
+  subtitulo("04", "El territorio, tarjeta por tarjeta");
+  lugar(40); txt("En verde, las manzanas ya trabajadas. Una tarjeta completa aparece toda en verde.", M, y + 4, `21px ${SANS}`, "#5b6470"); y += 30;
+  const tw = (AN - 2 * 16) / 3, th = 184;
+  D.estados.forEach((e, i) => {
+    if (i % 3 === 0) lugar(th + 16);
+    const tx = M + (i % 3) * (tw + 16), a = ASIG[e.t.n] && ASIG[e.t.n].grupo ? ASIG[e.t.n].grupo : "", c = a ? COLOR_GRUPO[a] : "#b9bec3";
+    const hechas = e.enCurso ? e.enCurso.hechas : e.ultimo ? e.letras : [], est = e.enCurso ? ["Empezada", "#e0b53e", "#1f2a3a"] : e.ultimo ? ["Completa", "#4f9a63", "#fff"] : ["Sin trabajar", "#eceef0", "#6a727c"];
+    caja(tx, y, tw, th, 14, "#fff", "#ece4d2"); ctx.save(); caja(tx, y, tw, th, 14); ctx.clip(); ctx.fillStyle = c; ctx.fillRect(tx, y, 56, th); ctx.restore();
+    txt(dos(e.t.n), tx + 28, y + th / 2 + 12, `700 30px ${SERIF}`, "#fff", "center");
+    const bx = tx + 72, bw = tw - 86; let by = y + 32;
+    partir(e.t.b, bw, `700 20px ${SANS}`).slice(0, 2).forEach(l => { txt(l, bx, by, `700 20px ${SANS}`, "#1f2a3a"); by += 24; });
+    txt(a || "Sin grupo", bx, by + 4, `17px ${SANS}`, "#5b6470"); ctx.font = `17px ${SANS}`; const ex = bx + ctx.measureText((a || "Sin grupo") + " ").width + 4;
+    ctx.font = `700 15px ${SANS}`; const ew = ctx.measureText(est[0]).width + 14; caja(ex, by - 14, ew, 24, 8, est[1]); txt(est[0], ex + 7, by + 3, `700 15px ${SANS}`, est[2]);
+    by += 16; let mx = bx;
+    e.letras.forEach(l => { ctx.font = `700 15px ${SANS}`; const w = Math.max(28, ctx.measureText(l).width + 14); if (mx + w > tx + tw - 10) return;
+      const si = hechas.includes(l); caja(mx, by, w, 28, 6, si ? "#4f9a63" : "#eef0f1"); txt(l, mx + w / 2, by + 20, `700 15px ${SANS}`, si ? "#fff" : "#9aa1a8", "center"); mx += w + 5; });
+    if (e.ciclos.length) txt(`${e.ciclos.length}× completada`, bx, y + th - 34, `15px ${SANS}`, "#7a828b");
+    if (e.ultimo) txt(`Última vez: ${fechaCorta(e.ultimo)}`, bx, y + th - 14, `15px ${SANS}`, "#7a828b");
+    if (i % 3 === 2 || i === D.estados.length - 1) y += th + 16;
+  });
+
+  // ---- 05 Reportes ----
+  subtitulo("05", "Reportes de salida");
+  if (!D.reps.length) { lugar(90); caja(M, y, AN, 80, 16, "#fff", "#d9cfb8"); txt("Aquí aparecerá cada salida reportada en estos seis meses.", W / 2, y + 50, `22px ${SANS}`, "#6a727c", "center"); y += 100; }
+  const colR = [M, M + 190, M + 330, M + 560, M + 800], cabR = () => {
+    caja(M, y, AN, 40, 10, "#2e6b3f"); ["Fecha", "Tarjeta", "Manzanas", "Salida", "Capitán"].forEach((t, k) => txt(t, colR[k] + 14, y + 27, `700 19px ${SANS}`, "#fff")); y += 46; };
+  if (D.reps.length) { lugar(90); cabR(); }
+  [...D.reps].reverse().forEach((r, k) => {
+    if (y + 36 > H - PIE) { nueva(); cabR(); }
+    if (k % 2 === 0) { ctx.fillStyle = "#f4efe3"; ctx.fillRect(M, y, AN, 36); }
+    const tipo = r.grupo === SALIDA_GENERAL ? "Salida general" : r.grupo ? "Salida del " + r.grupo : "—";
+    const corta = (t, w, font) => { ctx.font = font; let s = String(t); while (s.length > 1 && ctx.measureText(s).width > w) s = s.slice(0, -2) + "…"; return s; };
+    txt(fechaCorta(r.fecha), colR[0] + 14, y + 25, `18px ${SANS}`, "#1f2a3a");
+    txt(dos(r.tarjeta), colR[1] + 14, y + 25, `700 18px ${SANS}`, "#1f2a3a");
+    txt(corta(r.manzanas, 210, `18px ${SANS}`), colR[2] + 14, y + 25, `18px ${SANS}`, "#1f2a3a");
+    txt(corta(tipo, 220, `18px ${SANS}`), colR[3] + 14, y + 25, `18px ${SANS}`, COLOR_GRUPO[GRUPOS.includes(r.grupo) || r.grupo === SALIDA_GENERAL ? r.grupo : "Otros / sin grupo"]);
+    txt(corta(r.capitan || "", 240, `18px ${SANS}`), colR[4] + 14, y + 25, `18px ${SANS}`, "#4a5360");
+    y += 36;
+  });
+
+  // ---- Cierre ----
+  lugar(170); y += 40;
+  txt("«¡Aquí estoy yo! ¡Envíame a mí!»", W / 2, y + 30, `italic 30px ${SERIF}`, "#1f2a3a", "center");
+  txt("Isaías 6:8", W / 2, y + 66, `22px ${SERIF}`, "#b08a1e", "center");
+  txt(`Preparado el ${fl(D.hoyK)} · ${CONGREGACION}`, W / 2, y + 104, `18px ${SANS}`, "#7a828b", "center");
+
+  // Pie de cada página
+  paginas.forEach((c, i) => { const x = c.getContext("2d");
+    x.fillStyle = "#e3dccb"; x.fillRect(M, H - 80, AN, 2); x.font = `18px ${SANS}`; x.fillStyle = "#7a828b";
+    x.textAlign = "left"; x.fillText(`Registro de servicio · ${CONGREGACION}`, M, H - 48);
+    x.textAlign = "right"; x.fillText(`Página ${i + 1} de ${paginas.length}`, W - M, H - 48); });
+  return paginas;
+}
+function pdfDeImagenes(jpgs, ancho, alto) {   // jpgs: [{ datos: Uint8Array, w, h }] → Blob PDF (una imagen por página)
+  const enc = new TextEncoder(), partes = [], pos = []; let total = 0;
+  const poner = p => { const b = typeof p === "string" ? enc.encode(p) : p; partes.push(b); total += b.length; };
+  const obj = (n, cuerpo, flujo) => { pos[n] = total; poner(`${n} 0 obj\n${cuerpo}\n`); if (flujo) { poner("stream\n"); poner(flujo); poner("\nendstream\n"); } poner("endobj\n"); };
+  poner("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const n = jpgs.length, kids = jpgs.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${n} >>`);
+  jpgs.forEach((j, i) => {
+    const p = 3 + i * 3, im = p + 1, co = p + 2, dib = enc.encode(`q ${ancho} 0 0 ${alto} 0 0 cm /Im0 Do Q`);
+    obj(p, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ancho} ${alto}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${co} 0 R >>`);
+    obj(im, `<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.datos.length} >>`, j.datos);
+    obj(co, `<< /Length ${dib.length} >>`, dib);
+  });
+  const ultimo = 2 + n * 3, xref = total;
+  poner(`xref\n0 ${ultimo + 1}\n0000000000 65535 f \n` + pos.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
+  poner(`trailer\n<< /Size ${ultimo + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(partes, { type: "application/pdf" });
+}
+async function pdfInforme() {
+  const paginas = paginasInforme(), jpgs = [];
+  for (const c of paginas) {
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", .9));
+    jpgs.push({ datos: new Uint8Array(await blob.arrayBuffer()), w: c.width, h: c.height });
+  }
+  return pdfDeImagenes(jpgs, 595.28, 841.89);   // hoja A4 en puntos
+}
+async function descargarInforme() {
+  const b = $("informeDescargar"), antes = b.textContent;
+  b.disabled = true; b.textContent = "Preparando el PDF…";
+  try {
+    const blob = await pdfInforme(), nombre = `Registro de servicio - La Pradera - ${clave(hoy())}.pdf`;
+    const archivo = new File([blob], nombre, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+      try { await navigator.share({ files: [archivo], title: "Registro de servicio · " + CONGREGACION }); $("informeAviso").textContent = "Listo: el PDF se compartió."; return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    $("informeAviso").textContent = "Listo: el PDF quedó en Descargas. Ya lo puedes enviar por WhatsApp o por correo.";
+  } finally { b.disabled = false; b.textContent = antes; }
 }
 
 // ===== Asignación de tarjetas por grupo =====
@@ -2044,8 +2056,8 @@ function dibujarTrigal(ctx, W, H, top) {
 // Hoja en la app (la ven todos los hermanos)
 function htmlPrograma(lunes, conBotones) {
   const hoyK = clave(hoy());
-  return `<div class="prog"><div class="prog-cab">
-    <small>SALIDAS DE APOYO AL SERVICIO</small><h2>Programa de predicación</h2><p>${textoSemana(lunes)}</p></div>
+  return `<div class="prog"><div class="prog-cab"><div class="prog-tit">
+    <small>SALIDAS DE APOYO AL SERVICIO</small><h2>Programa de predicación</h2><p>${textoSemana(lunes)}</p></div></div>
     <div class="prog-dias">${programa(lunes).map(d => `<div class="prog-dia${clave(d.f) === hoyK ? " hoy" : ""}">
       <div class="d"><b>${d.dia}</b><span>${diaCorto(d.f)}</span>${clave(d.f) === hoyK ? "<br><em>Hoy</em>" : ""}${d.festivo ? "<br><i>Festivo</i>" : ""}</div>
       <div class="c"><div class="l1"><button class="pill" ${conBotones ? `onclick="abrir(${d.tarjeta})"` : "disabled"}>Hoy: tarjeta ${d.tarjeta}${d.grupo ? ` · ${esc(d.grupo)}` : ""}</button>
@@ -2086,7 +2098,7 @@ function dibujarFondoPrograma(ctx, W, H) {
   if (!fotoPrograma.complete || !fotoPrograma.naturalWidth) return dibujarTrigal(ctx, W, H, 215);
   const iw = fotoPrograma.naturalWidth, ih = fotoPrograma.naturalHeight, e = Math.max(W / iw, H / ih);
   const sw = W / e, sh = H / e;
-  ctx.save(); ctx.globalAlpha = .5;
+  ctx.save(); ctx.globalAlpha = .7;
   ctx.drawImage(fotoPrograma, (iw - sw) / 2, (ih - sh) * .6, sw, sh, 0, 0, W, H);
   ctx.restore();
 }
@@ -2109,6 +2121,8 @@ function imagenSalidas(lunes) {
   c.width = W; c.height = H;
   ctx.fillStyle = "#f4f2ed"; ctx.fillRect(0, 0, W, H);
   dibujarFondoPrograma(ctx, W, 322);
+  ctx.font = `700 68px ${S}`; const anchoTit = Math.max(ctx.measureText("Programa de predicación").width, 760) + 80;   // recuadro del título: la foto se ve como al 50 %
+  ctx.fillStyle = "rgba(244,242,237,.29)"; ctx.beginPath(); ctx.roundRect((W - anchoTit) / 2, 22, anchoTit, 186, 22); ctx.fill();
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
   ctx.fillStyle = "#1f2a3a"; ctx.font = `700 25px ${S}`; conBrillo(ctx, () => espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7));
   ctx.textAlign = "center"; ctx.fillStyle = "#1f2a3a";
@@ -2327,7 +2341,7 @@ if ("serviceWorker" in navigator) {
   <div class="barra"><b>Registro de servicio · superintendente de circuito</b><button onclick="cerrarInforme()" aria-label="Cerrar">✕</button></div>
   <div class="pestanas" id="informePestanas"></div>
   <div class="hoja"><div class="doc" id="informeHoja"></div></div>
-  <div class="pie"><button id="informeDescargar" onclick="descargarInforme()">⬇️ Descargar Excel</button><small id="informeAviso">También puedes descargar los datos en Excel.</small></div>
+  <div class="pie"><button id="informeDescargar" onclick="descargarInforme()">⬇️ Descargar PDF</button><small id="informeAviso">El PDF lleva este mismo informe, listo para enviarlo al superintendente.</small></div>
 </div>
 <div id="pregunta" role="dialog" aria-modal="true" hidden><div class="caja"><p id="preguntaTexto"></p>
   <div class="botones"><button id="preguntaNo">Cancelar</button><button id="preguntaSi" class="si">Sí</button></div></div></div>
