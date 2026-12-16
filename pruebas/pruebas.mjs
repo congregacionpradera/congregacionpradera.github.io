@@ -354,6 +354,16 @@ console.log("\nAsignación de tarjetas");
   const dom = await admin.evaluate(() => { const d = programa(semanaAdmin)[6]; return [d.grupo, d.lugar]; });
   ok(dom[0] === "Grupo 2" && ["Familia Ocampo", "Casa de Elsy Marín"].includes(dom[1]), "el domingo apoya a uno de los 3 más atrasados que tenga cerca una casa del domingo", JSON.stringify(dom));
 
+  // Con 5 grupos: el sábado sobra y apoya al más atrasado; cada día un grupo distinto
+  for (const n of Object.keys(reg.asignaciones)) delete reg.asignaciones[n];
+  [[24, 25, 26], [27, 28, 29], [30, 31, 15], [19, 20, 21], [22, 23, 14]].forEach((ns, k) => ns.forEach(n => reg.asignaciones[n] = { grupo: "Grupo " + (k + 1), desde: hace(10) }));
+  reg.reportes.push({ id: "s1", fecha: hace(2), tarjeta: 30, manzanas: await admin.evaluate(() => (TARJETAS[29].letras.length ? TARJETAS[29].letras : ["Todo"]).join(",")), capitan: "X", grupo: "Grupo 3", estado: "" });
+  await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
+  const cinco = await admin.evaluate(() => programa(conDias(lunesDe(hoy()), 7)).map(d => [d.tarjeta, d.grupo]));
+  ok(cinco.slice(0, 5).every((d, i) => d[1] === "Grupo " + (i + 1)), "de lunes a viernes, Grupo 1 a Grupo 5", JSON.stringify(cinco));
+  ok(cinco[2][0] !== 30, "si el grupo ya hizo una tarjeta, se sigue con la siguiente", JSON.stringify(cinco[2]));
+  ok(cinco[5][1] && cinco[5][1] !== "Grupo 6" && cinco[6][1] && cinco[5][1] !== cinco[6][1], "el sábado y el domingo que sobran apoyan a grupos atrasados distintos", JSON.stringify(cinco.slice(5)));
+
   const lunesEnero = await admin.evaluate(() => [programa(deClave("2026-12-28"))[0].enc, programa(deClave("2027-01-04"))[0].enc]);
   ok(lunesEnero[0] === "Javier Marín" && lunesEnero[1] === "Alirio Morales", "Javier Marín saca el lunes hasta diciembre; desde enero, Alirio Morales", lunesEnero.join(" / "));
 

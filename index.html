@@ -1508,14 +1508,16 @@ function avanceGrupo(g) {   // fracción de manzanas hechas en las tarjetas asig
   numsAsig().filter(n => ASIG[n].grupo === g).forEach(n => { const av = avanceAsig(n, ASIG[n]); hechas += av.listas.length; total += av.letras.length; });
   return total ? hechas / total : 1;
 }
-function ordenDomingo(grupos, pend, dia, lunes) {
+// Domingo: entre los 3 grupos más atrasados, el que tenga cerca la casa del domingo que toca (por turnos).
+// Se prefiere uno distinto al del sábado; si solo ese tiene casa cerca, la casa manda.
+function ordenDomingo(grupos, pend, dia, lunes, ayer) {
   const atras = [...grupos].sort((a, b) => avanceGrupo(a) - avanceGrupo(b) || a.localeCompare(b, "es", { numeric: true }));
   const top = atras.filter(g => pend[g].some(n => ASIG[n].desde <= dia)).slice(0, DOMINGO_GRUPOS);
-  for (const casa of casasDomingoEnTurno(lunes)) {
-    const g = top.find(g => listaLugares(numGrupo(g)).includes(casa));
-    if (g) return [g, ...atras.filter(x => x !== g)];
-  }
-  return atras;   // ninguna casa del domingo le queda cerca a esos grupos: el más atrasado
+  const casas = casasDomingoEnTurno(lunes);
+  const primero = casa => top.find(g => g !== ayer && listaLugares(numGrupo(g)).includes(casa)) || top.find(g => listaLugares(numGrupo(g)).includes(casa));
+  for (const casa of casas) { const g = primero(casa); if (g) return [g, ...atras.filter(x => x !== g)]; }
+  // ninguna casa del domingo les queda cerca: el más atrasado (que no sea el del sábado, si se puede)
+  return [...atras.filter(g => g !== ayer), ...atras.filter(g => g === ayer)];
 }
 function planTarjetas(lunes) {
   if (!reportesCargados) return null;
@@ -1523,24 +1525,30 @@ function planTarjetas(lunes) {
   const grupos = [...new Set(nums.map(n => ASIG[n].grupo))].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
   const pend = {};
   grupos.forEach(g => pend[g] = nums.filter(n => ASIG[n].grupo === g && !avanceAsig(n, ASIG[n]).terminada));
-  const guardado = leerCambios()[clave(lunes)] || {}, hoyK = clave(hoy()), G = grupos.length, plan = [];
+  const guardado = leerCambios()[clave(lunes)] || {}, hoyK = clave(hoy()), plan = [], usados = new Map(); let ayer = null;
   for (let i = 0; i < 7; i++) {
     const f = conDias(lunes, i), dia = clave(f);
     const ya = guardado[i] && Number(guardado[i].plan);
     if (dia < hoyK && ya) {   // un día que ya pasó se queda como estaba
-      grupos.forEach(g => { const j = pend[g].indexOf(ya); if (j >= 0) pend[g].splice(j, 1); });
+      grupos.forEach(g => { const j = pend[g].indexOf(ya); if (j >= 0) { pend[g].splice(j, 1); usados.set(g, (usados.get(g) || 0) + 1); ayer = g; } });
       plan.push(ya); continue;
     }
     // Turno fijo por día: lunes Grupo 1, martes Grupo 2… sábado Grupo 6 (si a ese grupo no le queda tarjeta, pasa al siguiente).
-    // El domingo: el grupo que más atrasado va (menos manzanas hechas de sus tarjetas asignadas).
-    // El domingo: entre los 3 grupos más atrasados, el que tenga cerca la casa del domingo que toca (por turnos).
-    const orden = i < 6 ? GRUPOS.map((_, k) => GRUPOS[(i + k) % GRUPOS.length]).filter(g => pend[g]) : ordenDomingo(grupos, pend, dia, lunes);
+    // Días que sobran (el domingo, o el sábado si hay menos de 6 grupos): uno de los 3 grupos más atrasados,
+    // sin repetir en la semana si se puede. El domingo, el que tenga cerca la casa del domingo que toca.
+    const sobra = i === 6 || !pend[GRUPOS[i]];
+    let orden = !sobra ? GRUPOS.map((_, k) => GRUPOS[(i + k) % GRUPOS.length]).filter(g => pend[g])
+      : i === 6 ? ordenDomingo(grupos, pend, dia, lunes, ayer)
+      : [...grupos].sort((a, b) => avanceGrupo(a) - avanceGrupo(b) || a.localeCompare(b, "es", { numeric: true }));
+    // en los días que sobran, primero el que menos veces se ha apoyado esta semana, y nunca el mismo del día anterior
+    if (sobra && i < 6) orden = orden.map((g, k) => [g, k]).sort((a, b) => ((a[0] === ayer) - (b[0] === ayer)) || ((usados.get(a[0]) || 0) - (usados.get(b[0]) || 0)) || a[1] - b[1]).map(x => x[0]);
     let elegida = null;
     for (const g of orden) {
       if (elegida) break;
       const j = pend[g].findIndex(n => ASIG[n].desde <= dia);   // solo tarjetas cuya asignación ya empezó
-      if (j >= 0) elegida = pend[g].splice(j, 1)[0];
+      if (j >= 0) { elegida = pend[g].splice(j, 1)[0]; usados.set(g, (usados.get(g) || 0) + 1); ayer = g; }
     }
+    if (!elegida) ayer = null;
     plan.push(elegida);
   }
   return plan;
