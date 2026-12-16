@@ -148,6 +148,14 @@
   .grupos button small { display:block; font-weight:600; font-size:.78em; color:#1f6b3b; }
   .grupos button small.sin { color:var(--gris); font-weight:500; }
   details.casas { border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:14px 0 10px; background:#fbfcfc; }
+  .esf { border:1px solid #e3eaee; border-radius:10px; padding:9px 11px; margin:8px 0; background:#fff; }
+  .esf h4 { margin:0 0 6px; font-size:.95em; color:var(--azul); }
+  .esf p { margin:4px 0; font-size:.88em; }
+  .esf.total { background:#eef4f6; }
+  .esf-alerta { color:#9b2c2c; font-weight:600; }
+  .barra-esf { display:flex; height:10px; border-radius:6px; overflow:hidden; background:#eef2f4; }
+  .barra-esf .g { background:var(--acento); } .barra-esf .a { background:#e0b45a; }
+  .tipo-salida button { flex:1 1 45%; }
   .pubs-resumen { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
   .pubs-resumen span { background:#eef4f6; border-radius:8px; padding:4px 8px; font-size:.82em; color:var(--azul); }
   .pubs-resumen span.falta { background:#fdf1e6; color:#9a5a12; }
@@ -359,6 +367,11 @@
         <label class="ancho" for="grupo">Tu grupo:</label>
         <select id="grupo"></select>
       </div>
+      <p class="sub" style="margin:8px 0 4px">¿Qué salida fue?</p>
+      <div class="manzanas tipo-salida" id="tipoSalida">
+        <button data-t="grupo" onclick="elegirTipo('grupo', true)">Salida de mi grupo</button>
+        <button data-t="general" onclick="elegirTipo('general', true)">Salida general (congregación)</button>
+      </div>
       <div class="vista" id="vista"></div>
       <button class="guardar" onclick="guardarReporte()">Guardar reporte</button>
       <p class="aviso-guardar" id="avisoGuardar"></p>
@@ -439,6 +452,12 @@
           <ul class="lista-casas" id="listaVarones"></ul>
           <div class="fila" style="margin-top:8px"><input id="varonNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otro hermano…"><button class="btn-guardar-sup" onclick="agregarVaron()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoVarones"></p>
+        </details>
+        <details class="casas" id="panelEsfuerzo" ontoggle="if(this.open)pintarEsfuerzo()">
+          <summary>📊 Reportes por grupo (lo que predicó cada grupo)</summary>
+          <p class="sub">Solo cuenta lo que cada grupo reportó como «Salida de mi grupo» en sus tarjetas asignadas. Lo de las salidas generales sale aparte como ayuda de la congregación.</p>
+          <div class="pubs-filtro" id="esfPeriodo"></div>
+          <div id="esfuerzo"></div>
         </details>
         <details class="casas" id="panelPubs">
           <summary>📋 Publicadores por grupo (<span id="numPubs">0</span>)</summary>
@@ -564,7 +583,7 @@ function pintarLista(filtro = "") {
 
 function abrir(n, empujar = true) {
   const t = TARJETAS.find(x => x.n === n); if (!t) return;
-  actual = n; marcadas = new Set();
+  actual = n; marcadas = new Set(); tipoTocado = false;
   $("inicio").style.display = "none"; $("salidas").style.display = "none"; $("visor").style.display = "block";
   $("titulo").textContent = `Territorio ${dos(n)}`;
   $("barrio").textContent = t.b;
@@ -576,9 +595,24 @@ function abrir(n, empujar = true) {
   $("subReporte").textContent = t.letras.length ? "Marca las manzanas que se hicieron:" : "Esta tarjeta no tiene manzanas con letra:";
   $("manzanas").innerHTML = opciones.map(l =>
     `<button data-l="${l}" onclick="marcar('${l}')">${l === "Todo" ? "Todo el territorio" : l}</button>`).join("");
-  actualizarVista();
+  actualizarVista(); tipoPorDefecto();
   if (empujar) history.pushState({ n }, "", `#${dos(n)}`);
   window.scrollTo(0, 0);
+}
+// ¿El reporte es de una salida del grupo o de la salida general de la congregación?
+// Las generales se guardan con «Salida general» en la columna del grupo, para separar el esfuerzo de cada grupo.
+const SALIDA_GENERAL = "Salida general";
+let tipoSalida = "grupo", tipoTocado = false;
+function elegirTipo(t, tocado) {
+  tipoSalida = t; if (tocado) tipoTocado = true;
+  if ($("vista")) $("vista").textContent = textoReporte();
+  document.querySelectorAll("#tipoSalida button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+}
+function tipoPorDefecto() {   // si ese día la salida general fue con esta tarjeta, se propone «Salida general»
+  if (tipoTocado) return;
+  let general = false;
+  try { const f = deClave($("fecha").value); general = programa(lunesDe(f))[(f.getDay() + 6) % 7].tarjeta === actual; } catch (e) {}
+  elegirTipo(general ? "general" : "grupo");
 }
 function marcar(l) {
   marcadas.has(l) ? marcadas.delete(l) : marcadas.add(l);
@@ -592,7 +626,7 @@ function textoReporte() {
     orden[0] === "Todo" ? "todo el territorio" :
     (orden.length === 1 ? "manzana " : "manzanas ") + orden.join(", ").replace(/, ([^,]*)$/, " y $1");
   const f = $("fecha").value ? new Date($("fecha").value + "T12:00").toLocaleDateString("es-CO", { weekday:"long", day:"numeric", month:"long" }) : "";
-  return `Reporte de territorio\nTarjeta ${dos(t.n)} · ${t.b}\nSe hizo: ${manz}\nFecha: ${f}`;
+  return `Reporte de territorio\nTarjeta ${dos(t.n)} · ${t.b}\nSe hizo: ${manz}\nFecha: ${f}${tipoSalida === "general" ? "\nSalida general de la congregación" : $("grupo").value ? "\n" + $("grupo").value : ""}`;
 }
 function actualizarVista() { $("vista").textContent = textoReporte(); idReporte = null; avisoGuardar(""); }
 function listo() {
@@ -607,7 +641,7 @@ function datosReporte() {
   const orden = (t.letras.length ? t.letras : ["Todo"]).filter(l => marcadas.has(l));
   if (!idReporte) idReporte = nuevoId();
   return { id: idReporte, fecha: $("fecha").value, tarjeta: t.n, barrio: t.b, manzanas: orden.join(","),
-           capitan: $("capitan").value.trim(), grupo: $("grupo").value };
+           capitan: $("capitan").value.trim(), grupo: tipoSalida === "general" ? SALIDA_GENERAL : $("grupo").value };
 }
 function avisoGuardar(texto, clase) { const a = $("avisoGuardar"); a.textContent = texto; a.className = "aviso-guardar " + (clase || ""); }
 const pendientes = () => JSON.parse(localStorage.getItem("reportesPendientes") || "[]");
@@ -623,9 +657,9 @@ async function enviarAlRegistro(r) {
 async function guardarReporte(callado = false) {
   if (!listo()) return false;
   if (!$("capitan").value.trim()) { alert("Escribe tu nombre."); $("capitan").focus(); return false; }
-  if (!$("grupo").value) { alert("Elige tu grupo."); $("grupo").focus(); return false; }
+  if (!$("grupo").value && tipoSalida !== "general") { alert("Elige tu grupo."); $("grupo").focus(); return false; }
   localStorage.setItem("capitan", $("capitan").value.trim());
-  localStorage.setItem("grupo", $("grupo").value);
+  if ($("grupo").value) localStorage.setItem("grupo", $("grupo").value);
   pintarMisTarjetas(); pintarQuienSoy(); pintarAvisos();
   if (!URL_REGISTRO) { if (!callado) avisoGuardar("El registro todavía no está conectado. Avisa por WhatsApp.", "espera"); return true; }
   const r = datosReporte();
@@ -994,6 +1028,7 @@ function pintarAsignacion() {
       <div class="mini"><button onclick="devolver([${ns}])">Devolver todas</button></div></div>`;
   }).join("") || `<p class="gris">Ningún grupo tiene tarjetas asignadas.</p>`;
   $("quitarTodas").style.display = nums.length ? "flex" : "none";
+  pintarEsfuerzo();
 }
 function elegirTarjeta(n, ir) {
   elegidas.has(n) && !ir ? elegidas.delete(n) : elegidas.add(n);
@@ -1116,6 +1151,47 @@ function agregarVaron() {
 async function quitarVaron(i) {
   const v = listaVarones()[i]; if (!v || !await preguntar(`¿Quitar a ${v} de la lista?`)) return;
   guardarVarones(listaVarones().filter(x => x !== v), `✓ Quitado: ${v}.`);
+}
+// ===== Reportes por grupo: cuánto predicó cada grupo en sus tarjetas y cuánto se le ayudó =====
+let periodoEsf = "30";
+function pintarEsfuerzo() {
+  if (!$("esfuerzo")) return;
+  const P = [["30", "Último mes"], ["mes", "Este mes"], ["todo", "Desde que se asignaron"]];
+  $("esfPeriodo").innerHTML = P.map(([v, t]) => `<button class="${periodoEsf === v ? "on" : ""}" onclick="periodoEsf='${v}';pintarEsfuerzo()">${t}</button>`).join("");
+  const h = hoy(), desdeP = periodoEsf === "30" ? clave(conDias(h, -30)) : periodoEsf === "mes" ? clave(new Date(h.getFullYear(), h.getMonth(), 1, 12)) : "0000";
+  const nums = numsAsig(), hoyK = clave(h);
+  const filas = GRUPOS.map(g => {
+    const ns = nums.filter(n => ASIG[n].grupo === g && ASIG[n].desde <= hoyK); if (!ns.length) return null;
+    let delGrupo = 0, ayuda = 0, salidas = new Set(), total = 0; const cubiertas = new Set();
+    ns.forEach(n => {
+      const t = TARJETAS.find(x => x.n === n), letras = t.letras.length ? t.letras : ["Todo"]; total += letras.length;
+      REPORTES.filter(r => r.tarjeta === n && r.fecha >= ASIG[n].desde && r.fecha >= desdeP).forEach(r => {
+        const m = r.manzanas.split(",").map(x => x.trim()).filter(l => letras.includes(l));
+        m.forEach(l => cubiertas.add(n + l));
+        if (r.grupo === g) { delGrupo += m.length; salidas.add(r.fecha); } else ayuda += m.length;
+      });
+    });
+    return { g, ns, delGrupo, ayuda, salidas: salidas.size, total, cubiertas: cubiertas.size };
+  }).filter(Boolean);
+  if (!filas.length) { $("esfuerzo").innerHTML = `<p class="gris">Todavía no hay tarjetas asignadas a los grupos.</p>`; return; }
+  filas.sort((a, b) => a.delGrupo - b.delGrupo || a.g.localeCompare(b.g, "es", { numeric: true }));
+  const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
+  $("esfuerzo").innerHTML = filas.map(x => {
+    const hecho = x.delGrupo + x.ayuda, pg = pc(x.delGrupo, hecho), alerta = !x.delGrupo ? "⚠️ El grupo no ha reportado salidas propias en este tiempo." : pg < 50 ? "⚠️ Más de la mitad la está haciendo la congregación." : "";
+    return `<div class="esf"><h4>${esc(x.g)}${supDe(x.g) ? " · " + esc(supDe(x.g)) : ""} <span class="gris">· tarjetas ${x.ns.map(dos).join(", ")}</span></h4>
+      <div class="barra-esf" title="Grupo ${pg} % · Ayuda ${100 - pg} %"><span class="g" style="width:${hecho ? pg : 0}%"></span><span class="a" style="width:${hecho ? 100 - pg : 0}%"></span></div>
+      <p><b>El grupo:</b> ${x.delGrupo} manzana${x.delGrupo === 1 ? "" : "s"} en ${x.salidas} salida${x.salidas === 1 ? "" : "s"} · <b>Ayuda de la congregación:</b> ${x.ayuda} manzana${x.ayuda === 1 ? "" : "s"}</p>
+      <p class="gris">Territorio cubierto: ${x.cubiertas} de ${x.total} manzanas (${pc(x.cubiertas, x.total)} %)</p>
+      ${alerta ? `<p class="esf-alerta">${alerta}</p>` : ""}</div>`;
+  }).join("") + (() => {
+    // Toda la congregación: todas las tarjetas
+    const enP = REPORTES.filter(r => r.fecha >= desdeP), cub = new Set(); let totalT = 0, grupos = 0, generales = 0;
+    TARJETAS.forEach(t => totalT += (t.letras.length || 1));
+    enP.forEach(r => { const m = r.manzanas.split(",").map(x => x.trim()).filter(Boolean); m.forEach(l => cub.add(r.tarjeta + l)); r.grupo === SALIDA_GENERAL ? generales += m.length : grupos += m.length; });
+    return `<div class="esf total"><h4>Toda la congregación (las 31 tarjetas)</h4>
+      <p>Territorio cubierto: <b>${cub.size} de ${totalT} manzanas (${pc(cub.size, totalT)} %)</b></p>
+      <p class="gris">Por los grupos: ${grupos} manzanas · En salidas generales: ${generales} manzanas</p></div>`;
+  })();
 }
 // ===== Publicadores por grupo (privado: solo con la clave del administrador; nunca se guarda en el celular) =====
 let PUBS = null, filtroPubs = "";
@@ -1690,7 +1766,7 @@ function copiarSalidas() {
 }
 
 $("fecha").valueAsDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
-$("fecha").addEventListener("change", actualizarVista);
+$("fecha").addEventListener("change", () => { actualizarVista(); tipoPorDefecto(); });
 $("marco").addEventListener("click", () => $("marco").classList.toggle("zoom"));
 $("buscar").addEventListener("input", e => pintarLista(e.target.value));
 window.addEventListener("popstate", () => {

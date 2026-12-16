@@ -263,6 +263,14 @@ console.log("\nAsignación de tarjetas");
   ok(!(await cap.textContent("#avisos")).includes("Te toca sacar"), "un aviso se puede cerrar con la ×");
   await cap.evaluate(() => { localStorage.setItem("capitan", "Jaime Pérez Gil"); localStorage.removeItem("avisosCerrados"); localStorage.setItem("grupo", "Grupo 1"); pintarAvisos(); });
   ok(!(await cap.textContent("#avisos")).includes("Te toca sacar"), "con otro nombre no sale el aviso de turno");
+  // Al reportar: salida del grupo o salida general
+  await cap.evaluate(() => { localStorage.setItem("grupo", "Grupo 1"); $("grupo").value = "Grupo 1"; abrir(9); });
+  await cap.click("#tipoSalida button[data-t='general']"); await cap.click("#manzanas button >> nth=0");
+  ok((await cap.evaluate(() => datosReporte().grupo)) === "Salida general" && (await cap.evaluate(() => localStorage.getItem("grupo"))) === "Grupo 1", "«Salida general» se guarda aparte sin cambiar el grupo del hermano");
+  await cap.click("#tipoSalida button[data-t='grupo']");
+  ok((await cap.evaluate(() => datosReporte().grupo)) === "Grupo 1", "«Salida de mi grupo» se guarda con su grupo");
+  await cap.evaluate(() => mostrarInicio());
+
   // Primera vez: el hermano elige su nombre una sola vez
   const nuevo = await celular(reg);
   await nuevo.goto(URL); await nuevo.waitForTimeout(800);
@@ -355,6 +363,20 @@ console.log("\nAsignación de tarjetas");
   ok(reg.ajustes.varones && reg.ajustes.varones.lista.split("|").length === 29 && reg.ajustes.varones.lista.endsWith("Hermano Prueba"), "se puede agregar un varón y queda guardado");
   await admin.locator("#listaVarones li", { hasText: "Hermano Prueba" }).locator("button").click(); await admin.click("#preguntaSi"); await admin.waitForTimeout(350);
   ok(!reg.ajustes.varones.lista.includes("Hermano Prueba"), "se puede quitar un varón");
+
+  // Reportes por grupo: lo del grupo aparte de lo de las salidas generales
+  for (const n of Object.keys(reg.asignaciones)) delete reg.asignaciones[n];
+  [1, 2].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 1", desde: hace(20) });
+  [3].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 2", desde: hace(20) });
+  reg.reportes.push({ id: "e1", fecha: hace(3), tarjeta: 1, manzanas: "A,B", capitan: "X", grupo: "Grupo 1", estado: "" });
+  reg.reportes.push({ id: "e2", fecha: hace(2), tarjeta: 2, manzanas: "A,B,C", capitan: "Y", grupo: "Salida general", estado: "" });
+  reg.reportes.push({ id: "e3", fecha: hace(1), tarjeta: 3, manzanas: "F,G", capitan: "Z", grupo: "Salida general", estado: "" });
+  await admin.click("text=Actualizar"); await admin.waitForTimeout(900);
+  await admin.click("#panelEsfuerzo summary"); await admin.waitForTimeout(200);
+  const esf = await admin.textContent("#esfuerzo");
+  ok(/Grupo 1[^]*El grupo: [1-9]\d* manzanas en \d+ salidas? · Ayuda de la congregación: 3 manzanas/.test(esf), "separa lo que hizo el Grupo 1 de la ayuda de la salida general", JSON.stringify(esf));
+  ok(/Grupo 2[\s\S]*El grupo: 0 manzanas[\s\S]*no ha reportado salidas propias/.test(esf), "avisa si un grupo no ha predicado por su cuenta");
+  ok(/Toda la congregación[\s\S]*Territorio cubierto/.test(esf), "también está el total de toda la congregación");
 
   // Publicadores por grupo (solo administrador)
   await admin.click("#panelPubs summary");
