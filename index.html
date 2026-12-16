@@ -334,9 +334,9 @@
   .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
   .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
   .prog-dias { padding:12px 12px 4px; display:grid; gap:10px; }
-  .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fcfcf9; border:1px solid #dfe6ee; border-radius:12px; padding:12px; gap:10px; }
-  .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #dbe7f3; }
-  .prog-dia .d { border-right:2px solid #9fb9d6; padding-right:8px; }
+  .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fcfcf9; border:1px solid #e1e8d8; border-radius:12px; padding:12px; gap:10px; }
+  .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #dfead2; }
+  .prog-dia .d { border-right:2px solid #93b07a; padding-right:8px; }
   .prog-dia .d b { display:block; font-family:var(--serif); font-size:1.15em; }
   .prog-dia .d span { color:#6b6252; font-size:.88em; }
   .prog-dia .d i { display:inline-block; margin-top:4px; font-style:normal; font-size:.72em; font-weight:700; color:var(--tierra); background:#fbe9d6; border-radius:999px; padding:1px 7px; }
@@ -378,13 +378,13 @@
   /* ===== Movimiento suave (aparecer, subrayados, barras que crecen) ===== */
   @keyframes entrar { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
   @keyframes crecer { from { transform:scaleX(0); } to { transform:scaleX(1); } }
-  @keyframes brillo { 0%,100% { box-shadow:0 0 0 3px #dbe7f3; } 50% { box-shadow:0 0 0 6px rgba(159,185,214,.45); } }
+  @keyframes brillo { 0%,100% { box-shadow:0 0 0 3px #dfead2; } 50% { box-shadow:0 0 0 6px rgba(147,176,122,.45); } }
   @keyframes flotar { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
   @keyframes destello { from { background-position:-120% 0; } to { background-position:220% 0; } }
   .rev { opacity:0; }
   .rev.visto { animation:entrar .6s cubic-bezier(.2,.7,.2,1) both; animation-delay:var(--retraso, 0ms); }
   .panel h3, #informe h2, .invita h2 { position:relative; }
-  .panel h3::after, .invita h2::after { content:""; display:block; height:2px; width:42px; margin-top:5px; border-radius:2px; background:linear-gradient(90deg, #d9b45a, #9fb9d6); transform-origin:left; transform:scaleX(0); transition:transform .8s .25s cubic-bezier(.2,.7,.2,1); }
+  .panel h3::after, .invita h2::after { content:""; display:block; height:2px; width:42px; margin-top:5px; border-radius:2px; background:linear-gradient(90deg, #d9b45a, #93b07a); transform-origin:left; transform:scaleX(0); transition:transform .8s .25s cubic-bezier(.2,.7,.2,1); }
   .invita h2::after { margin:5px auto 0; transform-origin:center; }
   .panel.visto h3::after, .invita.visto h2::after { transform:scaleX(1); }
   #informe h2 span { background:linear-gradient(100deg, transparent 30%, rgba(217,180,90,.35) 50%, transparent 70%) no-repeat; background-size:60% 100%; }
@@ -1154,7 +1154,7 @@ function paginasInforme() {
     lugar(160); y += 24;
     caja(M, y, 70, 42, 21, null, "#d9c38a"); txt(num, M + 35, y + 29, `700 22px ${SANS}`, "#b08a1e", "center");
     txt(t, M + 92, y + 34, `700 40px ${SERIF}`, "#1f2a3a");
-    const g = ctx.createLinearGradient(M + 92, 0, M + 192, 0); g.addColorStop(0, "#d9b45a"); g.addColorStop(1, "#9fb9d6");
+    const g = ctx.createLinearGradient(M + 92, 0, M + 192, 0); g.addColorStop(0, "#d9b45a"); g.addColorStop(1, "#93b07a");
     ctx.fillStyle = g; ctx.fillRect(M + 92, y + 52, 100, 4); y += 86;
   };
 
@@ -2138,9 +2138,9 @@ function imagenSalidas(lunes) {
   let y = 396;
   dias.forEach((d, k) => {
     const { lu, en, alto } = filas[k], mid = y + alto / 2;
-    ctx.fillStyle = "#fcfcf9"; ctx.strokeStyle = "#dfe6ee"; ctx.lineWidth = 1.5;
+    ctx.fillStyle = "#fcfcf9"; ctx.strokeStyle = "#e1e8d8"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(36, y, W - 72, alto, 14); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#9fb9d6"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "#93b07a"; ctx.lineWidth = 2;
     lineas.forEach(x => { ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x, y + alto - 16); ctx.stroke(); });
     ctx.fillStyle = "#1f2a3a"; ctx.font = `700 31px ${S}`; ctx.fillText(d.dia, cols.dia, mid - (d.festivo ? 14 : 2));
     ctx.fillStyle = "#6b6252"; ctx.font = `21px ${S}`; ctx.fillText(diaCorto(d.f), cols.dia, mid + (d.festivo ? 14 : 26));
