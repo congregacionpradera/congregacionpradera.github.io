@@ -248,9 +248,9 @@
   .ver-salidas svg { width:20px; height:20px; }
   .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f7f2e8; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
   .prog-cab { position:relative; isolation:isolate; text-align:center; padding:22px 14px 120px; background:var(--crema); }
-  .prog-cab::before { content:""; position:absolute; inset:0; z-index:-1; background:url("programa.webp") center 60% / cover no-repeat; opacity:.7; }
+  .prog-cab::before { content:""; position:absolute; inset:0; z-index:-1; background:url("programa.webp") center 60% / cover no-repeat; opacity:.5; }
   .prog-cab small, .prog-cab h2, .prog-cab p { text-shadow:0 0 6px #fff, 0 0 14px rgba(255,255,255,.9), 0 0 2px #fff; }
-  .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#3a4656; }
+  .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#1f2a3a; font-weight:700; }
   .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
   .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
   .prog-dias { padding:12px 12px 4px; display:grid; gap:10px; }
@@ -1867,7 +1867,7 @@ function dibujarFondoPrograma(ctx, W, H) {
   if (!fotoPrograma.complete || !fotoPrograma.naturalWidth) return dibujarTrigal(ctx, W, H, 215);
   const iw = fotoPrograma.naturalWidth, ih = fotoPrograma.naturalHeight, e = Math.max(W / iw, H / ih);
   const sw = W / e, sh = H / e;
-  ctx.save(); ctx.globalAlpha = .7;
+  ctx.save(); ctx.globalAlpha = .5;
   ctx.drawImage(fotoPrograma, (iw - sw) / 2, (ih - sh) * .6, sw, sh, 0, 0, W, H);
   ctx.restore();
 }
@@ -1891,7 +1891,7 @@ function imagenSalidas(lunes) {
   ctx.fillStyle = "#f7f2e8"; ctx.fillRect(0, 0, W, H);
   dibujarFondoPrograma(ctx, W, 322);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
-  ctx.font = `25px ${S}`; conBrillo(ctx, () => espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7));
+  ctx.fillStyle = "#1f2a3a"; ctx.font = `700 25px ${S}`; conBrillo(ctx, () => espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7));
   ctx.textAlign = "center"; ctx.fillStyle = "#1f2a3a";
   ctx.font = `700 68px ${S}`; conBrillo(ctx, () => ctx.fillText("Programa de predicación", W / 2, 136));
   ctx.font = `italic 31px ${S}`; conBrillo(ctx, () => ctx.fillText(textoSemana(lunes), W / 2, 182));
