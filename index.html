@@ -328,8 +328,8 @@
   .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f4f2ed; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
   .prog-cab { position:relative; isolation:isolate; text-align:center; padding:22px 14px 120px; background:var(--crema); }
   .prog-cab::before { content:""; position:absolute; inset:0; z-index:-1; background:url("programa.webp") center 60% / cover no-repeat; opacity:.8; }
-  .prog-tit { display:inline-block; max-width:100%; box-sizing:border-box; background:rgba(244,242,237,.375); border-radius:16px; padding:10px 14px 12px; }
-  .prog-cab small, .prog-cab h2, .prog-cab p { text-shadow:0 0 6px #fff, 0 0 14px rgba(255,255,255,.9), 0 0 2px #fff; }
+  .prog-tit { display:inline-block; max-width:100%; box-sizing:border-box; padding:10px 14px 12px; }
+  .prog-cab small, .prog-cab h2, .prog-cab p { text-shadow:0 0 2px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 16px rgba(250,248,242,.9), 0 0 28px rgba(250,248,242,.75), 0 0 44px rgba(250,248,242,.5); }
   .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#1f2a3a; font-weight:700; }
   .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
   .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
@@ -2108,7 +2108,7 @@ function dibujarFondoPrograma(ctx, W, H) {
 }
 function conBrillo(ctx, dibujar) {   // texto con un halo blanco para que se lea sobre la foto
   ctx.save(); ctx.shadowColor = "rgba(255,255,255,.95)";
-  for (const b of [14, 6, 2]) { ctx.shadowBlur = b; dibujar(); }
+  for (const b of [44, 28, 16, 8, 2]) { ctx.shadowBlur = b; dibujar(); }
   ctx.restore();
 }
 function imagenSalidas(lunes) {
@@ -2125,8 +2125,6 @@ function imagenSalidas(lunes) {
   c.width = W; c.height = H;
   ctx.fillStyle = "#f4f2ed"; ctx.fillRect(0, 0, W, H);
   dibujarFondoPrograma(ctx, W, 322);
-  ctx.font = `700 68px ${S}`; const anchoTit = Math.max(ctx.measureText("Programa de predicación").width, 760) + 80;   // recuadro del título: la foto se ve como al 50 %
-  ctx.fillStyle = "rgba(244,242,237,.375)"; ctx.beginPath(); ctx.roundRect((W - anchoTit) / 2, 22, anchoTit, 186, 22); ctx.fill();
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
   ctx.fillStyle = "#1f2a3a"; ctx.font = `700 25px ${S}`; conBrillo(ctx, () => espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7));
   ctx.textAlign = "center"; ctx.fillStyle = "#1f2a3a";
