@@ -1664,7 +1664,7 @@ function pintarPubs() {
     const k = esSuper(n);
     return `<li><div class="nom"><span>${esc(n)}${k ? ` <span class="sup">⭐ Superintendente del Grupo ${k}</span>` : ""}</span><button title="Quitar" onclick="quitarPub(${i})">✕</button></div>
       <div class="marcas">${GRUPOS.map((g, j) => `<button class="${G[n] === String(j + 1) ? "on" : ""}" onclick="grupoPub(${i},'${j + 1}')">${j + 1}</button>`).join("")}</div></li>`;
-  }).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Pégalos abajo, uno por renglón."}</li>`;
+  }).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Agrégalos abajo, uno por uno."}</li>`;
 }
 const avisoPubs = (t, cl) => { $("avisoPubs").textContent = t; $("avisoPubs").className = "aviso-guardar " + (cl || ""); };
 async function guardarPubs(nuevo, listo) {
@@ -2307,7 +2307,7 @@ if ("serviceWorker" in navigator) {
   const ver = el => { el.classList.add("visto"); el.querySelectorAll("[data-cuenta]").forEach(contar); };
   const io = "IntersectionObserver" in window && !quieto ? new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { io.unobserve(e.target); ver(e.target); }
-  }), { threshold: .08 }) : null;
+  }), { threshold: 0, rootMargin: "0px 0px -30px 0px" }) : null;
   const preparar = el => {
     if (el.classList.contains("rev") || el.classList.contains("visto")) return;
     if (!io) { el.classList.add("visto"); return; }

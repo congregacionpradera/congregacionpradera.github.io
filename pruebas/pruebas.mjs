@@ -415,6 +415,13 @@ console.log("\nAsignación de tarjetas");
     await admin.fill("#pubNuevo", n); await admin.click("#panelPubs button >> text=/^Agregar$/"); await admin.waitForTimeout(350);
   }
   ok(reg.publicadores.lista.length === 4, "se agregan uno a uno, sin repetir", JSON.stringify(reg.publicadores.lista));
+  const cuatro = [...reg.publicadores.lista];
+  reg.publicadores.lista.push(...Array.from({ length: 95 }, (_, i) => "Publicador Prueba " + (i + 10)));
+  await admin.evaluate(() => traerPubs()); await admin.waitForTimeout(600);
+  await admin.evaluate(() => document.querySelector("#listaPubs li:nth-child(40)").scrollIntoView()); await admin.waitForTimeout(1200);
+  ok(await admin.evaluate(() => { for (let e = document.querySelector("#listaPubs li:nth-child(40)"); e; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; }),
+    "en el celular se ven los nombres con los números de grupo (la animación no los deja ocultos)");
+  reg.publicadores.lista = cuatro; await admin.evaluate(() => traerPubs()); await admin.waitForTimeout(500);
   await admin.locator("#listaPubs li", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
   ok(reg.publicadores.grupos["Nohora Aguirre"] === "3", "tocar el 3 pone al publicador en el Grupo 3");
   ok((await admin.textContent("#pubsResumen")).includes("Grupo 3: 1") && (await admin.textContent("#pubsResumen")).includes("Sin grupo: 3"), "el resumen cuenta por grupo y los que faltan");
