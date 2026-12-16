@@ -391,9 +391,10 @@ console.log("\nAsignación de tarjetas");
   // Registro de servicio para el superintendente de circuito (Excel con formato)
   ok(!(await admin.locator("text=Abrir hoja de Google").count()) && !(await admin.locator("text=Descargar para Excel").count()), "ya no están los botones de la hoja de Google y del Excel suelto");
   await admin.click("#btnRegistro"); await admin.waitForTimeout(900);
-  ok(await admin.isVisible("#informe") && (await admin.textContent("#informeHoja")).includes("Cómo trabajamos el territorio") && await admin.locator("#informePestanas button").count() === 4, "el botón muestra primero cómo se verá el informe, con sus 4 hojas");
-  await admin.click("#informePestanas button:nth-child(3)");
-  ok((await admin.textContent("#informeHoja")).includes("Tarjetas del territorio") && await admin.locator("#informeHoja td.x15, #informeHoja td.x16").count() > 0, "la hoja de tarjetas marca las manzanas");
+  const doc = await admin.textContent("#informeHoja");
+  ok(await admin.isVisible("#informe") && ["Cómo trabajamos el territorio", "Avance por grupo", "Mes a mes", "El territorio, tarjeta por tarjeta", "Reportes de salida"].every(x => doc.includes(x)), "el botón muestra primero el informe con todas sus partes");
+  ok(await admin.locator("#informeHoja .tj").count() === 31 && await admin.locator("#informeHoja .mzs i.si").count() > 0, "el informe muestra las 31 tarjetas con las manzanas trabajadas en verde");
+  ok(await admin.locator("#informeHoja .grupo").count() === 6 && await admin.locator("#informePestanas button").count() === 5, "trae los 6 grupos y los atajos a cada parte");
   const [descarga] = await Promise.all([admin.waitForEvent("download"), admin.click("#informeDescargar")]);
   const xlsx = (await import("node:fs")).readFileSync(await descarga.path()).toString("latin1");
   ok(/\.xlsx$/.test(descarga.suggestedFilename()) && xlsx.startsWith("PK"), "el botón descarga un archivo de Excel (.xlsx)", descarga.suggestedFilename());

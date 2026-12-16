@@ -216,14 +216,70 @@
   #informe .pestanas button { flex:none; padding:7px 12px; border-radius:16px; border:1px solid #c9d6cc; background:#fff; color:#2e6b3f; font-weight:600; cursor:pointer; }
   #informe .pestanas button.on { background:#2e6b3f; color:#fff; border-color:#2e6b3f; }
   #informe .hoja { flex:1; overflow:auto; padding:14px; }
-  #informe .papel { background:#fff; display:inline-block; min-width:100%; padding:16px; box-shadow:0 1px 6px rgba(0,0,0,.1); border-radius:6px; }
-  #informe table { border-collapse:collapse; font-family:Calibri, Carlito, Arial, sans-serif; font-size:13px; color:#1f2a3a; table-layout:fixed; }
-  #informe td { padding:3px 6px; vertical-align:middle; white-space:normal; }
-  #informe td.b { border:1px solid #c9cfcb; } #informe td.c { text-align:center; } #informe td.n { font-weight:700; }
-  #informe .x1 { font-size:20px; font-weight:700; color:#1f3a2e; padding-top:4px; } #informe .x2, #informe .x18 { font-style:italic; color:#5f6b66; }
-  #informe .x3 { background:#2e6b3f; color:#fff; font-weight:700; text-align:center; } #informe .x7 { font-size:15px; font-weight:700; color:#2e6b3f; padding-top:10px; }
-  #informe .x9, #informe .x10, #informe .x11 { background:#f7f2e8; font-weight:700; } #informe .x12, #informe .x15 { background:#bfe3c8; font-weight:700; }
-  #informe .x13 { background:#fff1c7; font-weight:700; } #informe .x14, #informe .x16 { background:#f1f1f1; color:#8a8a8a; } #informe .x17 { background:#eaf4ec; font-weight:700; }
+  #informe .doc { line-height:1.35; max-width:760px; margin:0 auto; background:#fbf8f1; border-radius:14px; overflow:hidden; box-shadow:0 2px 14px rgba(0,0,0,.12); color:#1f2a3a; }
+  #informe .portada { position:relative; isolation:isolate; text-align:center; padding:34px 18px 30px; color:#1f2a3a; }
+  #informe .portada::before { content:""; position:absolute; inset:0; z-index:-2; background:url("programa.webp") center 60% / cover no-repeat; opacity:.5; }
+  #informe .portada .velo { position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(251,248,241,.35), rgba(251,248,241,.92)); }
+  #informe .portada small { letter-spacing:.3em; font-weight:700; font-size:.72em; font-family:var(--serif); }
+  #informe .portada h1 { font-family:var(--serif); font-size:1.9em; margin:8px 0 6px; line-height:1.1; text-shadow:0 0 12px #fff; }
+  #informe .portada p { font-family:var(--serif); font-style:italic; margin:0 0 12px; }
+  #informe .periodo { display:inline-block; background:#1f2a3a; color:#fff; border-radius:20px; padding:5px 14px; font-size:.85em; }
+  #informe section { padding:20px 18px 6px; border-top:1px solid #ece4d2; }
+  #informe h2 { font-family:var(--serif); font-size:1.25em; margin:0 0 14px; display:flex; align-items:center; gap:10px; }
+  #informe h2 span { font-family:system-ui, sans-serif; font-size:.62em; color:#b08a1e; border:1.5px solid #d9c38a; border-radius:20px; padding:2px 8px; }
+  #informe .pasos { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; }
+  #informe .paso { background:#fff; border:1px solid #ece4d2; border-radius:12px; padding:10px; display:flex; flex-direction:column; gap:2px; }
+  #informe .paso i { font-style:normal; font-size:1.4em; }
+  #informe .paso b { font-size:.95em; } #informe .paso span { font-size:.85em; color:#5b6470; }
+  #informe .kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin:16px 0; }
+  #informe .kpi { background:linear-gradient(160deg, #2e6b3f, #23543a); color:#fff; border-radius:14px; padding:14px 12px; }
+  #informe .kpi b { display:block; font-family:var(--serif); font-size:2em; line-height:1; } #informe .kpi span { font-size:.82em; opacity:.9; }
+  #informe .barra-terr { display:flex; height:14px; border-radius:8px; overflow:hidden; background:#ece7db; }
+  #informe .al { background:#4f9a63; } #informe .cu { background:#e0b53e; } #informe .nu { background:#cfd3d6; }
+  #informe .ley { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.82em; color:#4a5360; margin:8px 0 4px; }
+  #informe .ley i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  #informe .reparto { display:flex; align-items:center; gap:16px; margin:14px 0 10px; background:#fff; border:1px solid #ece4d2; border-radius:12px; padding:12px; }
+  #informe .reparto p { margin:0; font-size:.9em; line-height:1.6; }
+  #informe .dona { --p:0; flex:none; width:84px; height:84px; border-radius:50%; background:conic-gradient(#2e6b3f calc(var(--p) * 1%), #5f6b7a 0); display:grid; place-items:center; }
+  #informe .dona b { width:58px; height:58px; border-radius:50%; background:#fff; display:grid; place-items:center; font-family:var(--serif); }
+  #informe .punto { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; }
+  #informe .grupos { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:10px; }
+  #informe .grupo { background:#fff; border:1px solid #ece4d2; border-top:5px solid var(--c); border-radius:12px; padding:12px; }
+  #informe .g-cab { display:flex; flex-direction:column; margin-bottom:8px; } #informe .g-cab b { font-family:var(--serif); font-size:1.15em; color:var(--c); }
+  #informe .g-cab span { font-size:.82em; color:#5b6470; }
+  #informe .avance { height:10px; background:#eef0ec; border-radius:6px; overflow:hidden; } #informe .avance div { height:100%; background:var(--c); border-radius:6px; }
+  #informe .avance-t { font-size:.82em; margin:5px 0 6px; color:#4a5360; }
+  #informe .chips { display:flex; flex-wrap:wrap; gap:4px; min-height:4px; }
+  #informe .chips span { font-size:.75em; font-weight:700; color:var(--c); border:1px solid var(--c); border-radius:10px; padding:1px 7px; }
+  #informe dl { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:10px 0 6px; }
+  #informe dl div { text-align:center; } #informe dt { font-size:.68em; color:#6a727c; line-height:1.2; min-height:2.4em; display:flex; align-items:flex-end; justify-content:center; } #informe dd { margin:2px 0 0; font-family:var(--serif); font-size:1.3em; font-weight:700; }
+  #informe .mezcla { height:6px; background:#5f6b7a; border-radius:4px; overflow:hidden; } #informe .mezcla span { display:block; height:100%; background:var(--c); }
+  #informe .mezcla-t { display:flex; justify-content:space-between; font-size:.7em; color:#6a727c; margin-top:3px; }
+  #informe .meses { display:flex; flex-direction:column; gap:10px; }
+  #informe .mes-n { font-family:var(--serif); font-weight:700; font-size:.95em; }
+  #informe .pila { display:flex; height:18px; background:#f0ece2; border-radius:6px; overflow:hidden; margin:4px 0 3px; }
+  #informe .mes-d { font-size:.78em; color:#5b6470; }
+  #informe .nota { font-size:.85em; color:#5b6470; margin:-6px 0 10px; }
+  #informe .tarjetas { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:8px; }
+  #informe .tj { --c:#b9bec3; display:flex; background:#fff; border:1px solid #ece4d2; border-radius:10px; overflow:hidden; }
+  #informe .tj-n { flex:none; width:40px; background:var(--c); color:#fff; display:grid; place-items:center; font-family:var(--serif); font-weight:700; font-size:1.15em; }
+  #informe .tj-c { padding:8px 10px; min-width:0; } #informe .tj-c b { display:block; font-size:.88em; line-height:1.2; }
+  #informe .tj-g { font-size:.74em; color:#5b6470; } #informe .tj-g em { font-style:normal; font-weight:700; padding:0 5px; border-radius:6px; color:#1f2a3a; }
+  #informe .tj-g em.nu { background:#eceef0; color:#6a727c; }
+  #informe .mzs { display:flex; flex-wrap:wrap; gap:3px; margin:6px 0 2px; }
+  #informe .mzs i { font-style:normal; font-size:.72em; font-weight:700; min-width:20px; text-align:center; padding:2px 4px; border-radius:5px; background:#eef0f1; color:#9aa1a8; }
+  #informe .mzs i.si { background:#4f9a63; color:#fff; }
+  #informe .tj-u { font-size:.7em; color:#7a828b; }
+  #informe .linea { list-style:none; margin:0; padding:0 0 0 14px; border-left:2px solid #e3dccb; }
+  #informe .linea li { position:relative; padding:0 0 12px 10px; font-size:.88em; }
+  #informe .linea li::before { content:""; position:absolute; left:-21px; top:3px; width:12px; height:12px; border-radius:50%; background:var(--c); border:2px solid #fbf8f1; }
+  #informe .linea li.mes-sep { font-family:var(--serif); font-weight:700; font-size:1em; padding:4px 0 10px 10px; }
+  #informe .linea li.mes-sep::before { background:#b08a1e; }
+  #informe .linea .f { display:block; font-size:.78em; color:#b08a1e; font-weight:700; }
+  #informe .vacio { background:#fff; border:1.5px dashed #d9cfb8; border-radius:12px; padding:16px; text-align:center; color:#6a727c; font-size:.9em; }
+  #informe .cita { text-align:center; padding:22px 18px 24px; font-family:var(--serif); font-style:italic; border-top:1px solid #ece4d2; background:#f4eee1; }
+  #informe .cita em { display:block; font-style:normal; font-size:.82em; color:#b08a1e; margin-top:2px; }
+  #informe .cita small { display:block; font-family:system-ui, sans-serif; font-style:normal; font-size:.72em; color:#7a828b; margin-top:10px; }
   #informe .pie { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; padding:10px; background:#fff; border-top:1px solid #d6ddd8; }
   #informe .pie button { padding:11px 22px; border-radius:10px; border:0; background:#2e6b3f; color:#fff; font-weight:700; font-size:1em; cursor:pointer; }
   #informe .pie small { color:#5f6b66; width:100%; text-align:center; }
@@ -1131,42 +1187,120 @@ function hojasInforme() {
 
   return [{ nombre: "Informe", anchos: [16, 24, 20, 13, 14, 10, 14, 16, 11], filas: f1, unir: u1 }, hoja2, hoja3, hoja4];
 }
-// Vista previa: las mismas hojas del Excel, dibujadas como tablas dentro de la app
-function hojaHtml(h) {
-  const unidas = {}, tapadas = new Set();
-  (h.unir || []).forEach(u => {
-    const [a, b] = u.split(":"), col = x => x.match(/[A-Z]+/)[0].split("").reduce((s, c) => s * 26 + c.charCodeAt(0) - 64, 0) - 1, fila = x => Number(x.match(/\d+/)[0]);
-    unidas[fila(a) + "," + col(a)] = col(b) - col(a) + 1;
-    for (let c = col(a) + 1; c <= col(b); c++) tapadas.add(fila(a) + "," + c);
+// Vista del informe: un documento con diseño (portada, cifras, grupos, meses, territorio y reportes)
+const COLOR_GRUPO = { "Grupo 1": "#2e6b3f", "Grupo 2": "#2f7f86", "Grupo 3": "#3b5ba5", "Grupo 4": "#7a4e8c", "Grupo 5": "#b4643c", "Grupo 6": "#b08a1e", "Salida general": "#5f6b7a", "Otros / sin grupo": "#9aa3ad" };
+function datosInforme() {
+  const hoyK = clave(hoy()), mz = r => r.manzanas.split(",").map(x => x.trim()).filter(Boolean);
+  const reps = [...REPORTES].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const estados = estadoTarjetas(REPORTES), totalM = TARJETAS.reduce((s, t) => s + (t.letras.length || 1), 0);
+  const nombreGrupo = g => GRUPOS.includes(g) || g === SALIDA_GENERAL ? g : "Otros / sin grupo";
+  const gen = reps.filter(r => r.grupo === SALIDA_GENERAL), deG = reps.filter(r => r.grupo !== SALIDA_GENERAL);
+  const grupos = GRUPOS.map(g => {
+    const ns = numsAsig().filter(n => ASIG[n].grupo === g); let total = 0, hechas = 0, ayuda = 0;
+    ns.forEach(n => { const av = avanceAsig(n, ASIG[n]); total += av.letras.length; hechas += av.listas.length;
+      reps.filter(r => r.tarjeta === n && r.fecha >= ASIG[n].desde && r.grupo !== g).forEach(r => ayuda += mz(r).length); });
+    const propias = reps.filter(r => r.grupo === g);
+    return { g, sup: supDe(g), ns, total, hechas, ayuda, propio: propias.reduce((s, r) => s + mz(r).length, 0), salidas: new Set(propias.map(r => r.fecha)).size };
   });
-  const conBorde = new Set([E.cab, E.celda, E.centro, E.pct, E.totT, E.totN, E.totP, E.completa, E.curso, E.nunca, E.hecha, E.pend, E.etq]);
-  const centrado = new Set([E.cab, E.centro, E.pct, E.totN, E.totP, E.completa, E.curso, E.nunca, E.hecha, E.pend]);
-  const filas = h.filas.map((f, i) => {
-    const r = i + 1;
-    if (!f.celdas.length) return `<tr><td colspan="${h.anchos.length}" style="height:12px"></td></tr>`;
-    return `<tr${f.alto ? ` style="height:${Math.round(f.alto * 1.33)}px"` : ""}>` + f.celdas.map((c, j) => {
-      if (tapadas.has(r + "," + j)) return "";
-      const span = unidas[r + "," + j] ? ` colspan="${unidas[r + "," + j]}"` : "";
-      if (!c) return `<td${span}></td>`;
-      const v = typeof c.v === "number" && (c.s === E.pct || c.s === E.totP) ? Math.round(c.v * 100) + " %" : c.v ?? "";
-      const cl = [c.s ? "x" + c.s : "", conBorde.has(c.s) ? "b" : "", centrado.has(c.s) ? "c" : ""].filter(Boolean).join(" ");
-      return `<td${span}${cl ? ` class="${cl}"` : ""}>${esc(v)}</td>`;
-    }).join("") + "</tr>";
-  }).join("");
-  return `<table style="width:${h.anchos.reduce((t, w) => t + Math.round(w * 7.5), 0)}px"><colgroup>${h.anchos.map(w => `<col style="width:${Math.round(w * 7.5)}px">`).join("")}</colgroup>${filas}</table>`;
+  const meses = []; if (reps.length) { let d = deClave(reps[0].fecha.slice(0, 7) + "-01");
+    while (clave(d).slice(0, 7) <= hoyK.slice(0, 7)) { meses.push(clave(d).slice(0, 7)); d = new Date(d.getFullYear(), d.getMonth() + 1, 1, 12); } }
+  const series = [...GRUPOS, SALIDA_GENERAL, ...(reps.some(r => nombreGrupo(r.grupo) === "Otros / sin grupo") ? ["Otros / sin grupo"] : [])];
+  const porMes = meses.map(m => {
+    const rm = reps.filter(r => r.fecha.slice(0, 7) === m), dist = new Set(); rm.forEach(r => mz(r).forEach(l => dist.add(r.tarjeta + l)));
+    const por = Object.fromEntries(series.map(g => [g, rm.filter(r => nombreGrupo(r.grupo) === g).reduce((s, r) => s + mz(r).length, 0)]));
+    return { m, por, total: Object.values(por).reduce((a, b) => a + b, 0), dias: new Set(rm.map(r => r.fecha)).size,
+      comp: estados.reduce((s, e) => s + e.ciclos.filter(c => c.fin.slice(0, 7) === m).length, 0), cobertura: dist.size / totalM };
+  });
+  return { hoyK, reps, estados, totalM, grupos, series, porMes, mz,
+    completas: estados.reduce((s, e) => s + e.ciclos.length, 0),
+    alDia: estados.filter(e => !e.enCurso && e.ultimo).length, empezadas: estados.filter(e => e.enCurso).length, nunca: estados.filter(e => !e.ultimo).length,
+    salG: new Set(deG.map(r => r.fecha + "|" + r.grupo)).size, salGen: new Set(gen.map(r => r.fecha)).size,
+    mzG: deG.reduce((s, r) => s + mz(r).length, 0), mzGen: gen.reduce((s, r) => s + mz(r).length, 0) };
 }
-let hojasVistas = [], hojaVista = 0;
+function informeHtml() {
+  const D = datosInforme(), pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const fl = k => { const d = deClave(k); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
+  const nomMes = m => { const [y, mm] = m.split("-"), n = MESES[Number(mm) - 1]; return n[0].toUpperCase() + n.slice(1) + " " + y; };
+  const vacio = t => `<p class="vacio">${t}</p>`;
+  const periodo = D.reps.length ? `Del ${fl(D.reps[0].fecha)} al ${fl(D.hoyK)}` : "Todavía no hay reportes de salida";
+  const totalMz = D.mzG + D.mzGen, pg = pct(D.mzG, totalMz);
+  // Portada
+  let h = `<div class="portada"><div class="velo"></div>
+    <small>REGISTRO DE SERVICIO</small><h1>Congregación La Pradera</h1>
+    <p>Informe del territorio para el superintendente de circuito</p><span class="periodo">${esc(periodo)}</span></div>`;
+  // Cómo trabajamos
+  h += `<section id="inf-resumen"><h2><span>01</span> Cómo trabajamos el territorio</h2><div class="pasos">
+    ${[["🗺️", `${TARJETAS.length} tarjetas`, `${D.totalM} manzanas en todo el territorio.`],
+       ["👥", `${GRUPOS.length} grupos de servicio`, numsAsig().length ? `${numsAsig().length} tarjetas asignadas; cada grupo trabaja las suyas.` : "Cada grupo recibe sus propias tarjetas."],
+       ["📅", "Lunes a sábado", "Cada día se apoya a un grupo distinto, con la siguiente tarjeta que le falta."],
+       ["☀️", "Domingo", `Se apoya a uno de los ${DOMINGO_GRUPOS} grupos más atrasados.`],
+       ["📝", "Cada salida se reporta", "Tarjeta, manzanas, capitán y si fue salida del grupo o general."],
+       ["✅", "Tarjeta completada", "Cuando se trabajan todas sus manzanas; luego vuelve a empezar."]]
+      .map(([i, t, d]) => `<div class="paso"><i>${i}</i><b>${t}</b><span>${d}</span></div>`).join("")}</div>`;
+  // Cifras
+  h += `<div class="kpis">
+    ${[[D.completas, "veces se completó una tarjeta"], [D.salG, "salidas de los grupos"], [D.salGen, "salidas generales"], [totalMz, "manzanas trabajadas"]]
+      .map(([n, t]) => `<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
+    <div class="estado-terr">
+      <div class="barra-terr">${[["al", D.alDia, "Completas"], ["cu", D.empezadas, "Empezadas"], ["nu", D.nunca, "Sin trabajar"]]
+        .map(([c, n]) => n ? `<span class="${c}" style="flex:${n}"></span>` : "").join("")}</div>
+      <div class="ley"><span><i class="al"></i>${D.alDia} completas</span><span><i class="cu"></i>${D.empezadas} empezadas</span><span><i class="nu"></i>${D.nunca} sin trabajar</span></div>
+    </div>
+    <div class="reparto"><div class="dona" style="--p:${pg}"><b>${totalMz ? pg + "%" : "—"}</b></div>
+      <p><b>¿Quién trabajó el territorio?</b><br><span class="punto" style="background:#2e6b3f"></span>Los grupos: ${D.mzG} manzanas<br>
+      <span class="punto" style="background:#5f6b7a"></span>Salidas generales: ${D.mzGen} manzanas</p></div></section>`;
+  // Grupos
+  h += `<section id="inf-grupos"><h2><span>02</span> Avance por grupo</h2><div class="grupos">` + D.grupos.map(x => {
+    const av = pct(x.hechas, x.total), c = COLOR_GRUPO[x.g], hecho = x.propio + x.ayuda, pp = pct(x.propio, hecho);
+    return `<article class="grupo" style="--c:${c}"><div class="g-cab"><b>${esc(x.g)}</b><span>${x.sup ? "⭐ " + esc(x.sup) : "Superintendente por asignar"}</span></div>
+      <div class="avance"><div style="width:${av}%"></div></div>
+      <p class="avance-t">${x.total ? `<b>${av}%</b> de sus tarjetas · ${x.hechas} de ${x.total} manzanas` : "Sin tarjetas asignadas todavía"}</p>
+      <div class="chips">${x.ns.length ? x.ns.map(n => `<span>${dos(n)}</span>`).join("") : ""}</div>
+      <dl><div><dt>Trabajó el grupo</dt><dd>${x.propio}</dd></div><div><dt>Ayuda de la congregación</dt><dd>${x.ayuda}</dd></div><div><dt>Salidas</dt><dd>${x.salidas}</dd></div></dl>
+      ${hecho ? `<div class="mezcla"><span style="width:${pp}%"></span></div><div class="mezcla-t"><span>El grupo ${pp}%</span><span>Congregación ${100 - pp}%</span></div>` : ""}</article>`;
+  }).join("") + `</div></section>`;
+  // Mes a mes
+  const maxMes = Math.max(1, ...D.porMes.map(m => m.total));
+  h += `<section id="inf-meses"><h2><span>03</span> Mes a mes</h2>` + (D.porMes.length ? `<div class="meses">` + D.porMes.map(m => `
+      <div class="mes"><span class="mes-n">${nomMes(m.m)}</span><div class="pila">${D.series.map(g => m.por[g] ? `<span style="width:${m.por[g] / maxMes * 100}%;background:${COLOR_GRUPO[g]}" title="${esc(g)}: ${m.por[g]}"></span>` : "").join("")}</div>
+      <span class="mes-d">${m.total} manzanas · ${m.dias} días con salida · ${m.comp} tarjetas completadas · ${Math.round(m.cobertura * 100)}% del territorio</span></div>`).join("") +
+      `</div><div class="ley">${D.series.map(g => `<span><i style="background:${COLOR_GRUPO[g]}"></i>${esc(g)}</span>`).join("")}</div>`
+    : vacio("Aquí aparecerán las manzanas de cada grupo y de las salidas generales, mes por mes, cuando haya reportes.")) + `</section>`;
+  // Territorio
+  h += `<section id="inf-territorio"><h2><span>04</span> El territorio, tarjeta por tarjeta</h2>
+    <p class="nota">En verde, las manzanas ya trabajadas. Una tarjeta completa aparece toda en verde.</p><div class="tarjetas">` + D.estados.map(e => {
+    const a = ASIG[e.t.n] && ASIG[e.t.n].grupo ? ASIG[e.t.n].grupo : "", hechas = e.enCurso ? e.enCurso.hechas : e.ultimo ? e.letras : [];
+    const est = e.enCurso ? ["cu", "Empezada"] : e.ultimo ? ["al", "Completa"] : ["nu", "Sin trabajar"];
+    return `<div class="tj"${a ? ` style="--c:${COLOR_GRUPO[a]}"` : ""}><div class="tj-n">${dos(e.t.n)}</div><div class="tj-c">
+      <b>${esc(e.t.b)}</b><span class="tj-g">${a ? esc(a) : "Sin grupo"} · <em class="${est[0]}">${est[1]}</em>${e.ciclos.length ? ` · ${e.ciclos.length}× completada` : ""}</span>
+      <div class="mzs">${e.letras.map(l => `<i class="${hechas.includes(l) ? "si" : ""}">${l === "Todo" ? "Todo" : l}</i>`).join("")}</div>
+      ${e.ultimo ? `<span class="tj-u">Última vez: ${fechaCorta(e.ultimo)}</span>` : ""}</div></div>`;
+  }).join("") + `</div></section>`;
+  // Reportes
+  const ult = [...D.reps].reverse();
+  let mesAnt = "";
+  h += `<section id="inf-reportes"><h2><span>05</span> Reportes de salida</h2>` + (ult.length ? `<ol class="linea">` + ult.map(r => (r.fecha.slice(0, 7) !== mesAnt ? `<li class="mes-sep">${nomMes(mesAnt = r.fecha.slice(0, 7))}</li>` : "") + `
+      <li style="--c:${COLOR_GRUPO[GRUPOS.includes(r.grupo) || r.grupo === SALIDA_GENERAL ? r.grupo : "Otros / sin grupo"]}"><span class="f">${fechaCorta(r.fecha)}</span>
+      <b>Tarjeta ${dos(r.tarjeta)}</b> · ${esc(r.barrio || (TARJETAS.find(t => t.n === r.tarjeta) || {}).b || "")}<br>
+      <span class="gris">Manzanas ${esc(r.manzanas)} · ${r.grupo === SALIDA_GENERAL ? "Salida general" : r.grupo ? "Salida del " + esc(r.grupo) : "—"}${r.capitan ? " · " + esc(r.capitan) : ""}</span></li>`).join("") + `</ol>`
+    : vacio("Aquí aparecerá cada salida reportada, con su fecha, tarjeta, manzanas y capitán.")) + `</section>`;
+  h += `<div class="cita">«¡Aquí estoy yo! ¡Envíame a mí!» <em>Isaías 6:8</em><small>Preparado el ${fl(D.hoyK)} · ${CONGREGACION}</small></div>`;
+  return h;
+}
 function pintarInforme() {
-  $("informePestanas").innerHTML = hojasVistas.map((h, i) => `<button class="${i === hojaVista ? "on" : ""}" onclick="hojaVista=${i};pintarInforme()">${esc(h.nombre)}</button>`).join("");
-  $("informeHoja").innerHTML = hojaHtml(hojasVistas[hojaVista]);
+  $("informePestanas").innerHTML = [["inf-resumen", "Resumen"], ["inf-grupos", "Grupos"], ["inf-meses", "Mes a mes"], ["inf-territorio", "Territorio"], ["inf-reportes", "Reportes"]]
+    .map(([id, t]) => `<button onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth'})">${t}</button>`).join("");
+  $("informeHoja").innerHTML = informeHtml();
+  $("informeHoja").parentElement.scrollTop = 0;
 }
+let hojasVistas = [];
 async function descargarRegistroCircuito() {   // abre la vista previa con los reportes más recientes
   const b = $("btnRegistro"), antes = b.textContent;
   b.disabled = true; b.textContent = "Preparando…";
   try {
     await cargarAdmin();
-    hojasVistas = hojasInforme(); hojaVista = 0; pintarInforme();
-    $("informeAviso").textContent = "Así se verá el archivo de Excel que se le entrega.";
+    hojasVistas = hojasInforme(); pintarInforme();
+    $("informeAviso").textContent = "Abajo puedes descargar también los datos en Excel.";
     $("informe").hidden = false;
   } finally { b.disabled = false; b.textContent = antes; }
 }
@@ -2137,10 +2271,10 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <div id="informe" role="dialog" aria-modal="true" hidden>
-  <div class="barra"><b>📄 Registro de servicio para el superintendente de circuito</b><button onclick="cerrarInforme()" aria-label="Cerrar">✕</button></div>
+  <div class="barra"><b>Registro de servicio · superintendente de circuito</b><button onclick="cerrarInforme()" aria-label="Cerrar">✕</button></div>
   <div class="pestanas" id="informePestanas"></div>
-  <div class="hoja"><div class="papel" id="informeHoja"></div></div>
-  <div class="pie"><button id="informeDescargar" onclick="descargarInforme()">⬇️ Descargar Excel</button><small id="informeAviso">Así se verá el archivo de Excel que se le entrega.</small></div>
+  <div class="hoja"><div class="doc" id="informeHoja"></div></div>
+  <div class="pie"><button id="informeDescargar" onclick="descargarInforme()">⬇️ Descargar Excel</button><small id="informeAviso">Abajo puedes descargar también los datos en Excel.</small></div>
 </div>
 <div id="pregunta" role="dialog" aria-modal="true" hidden><div class="caja"><p id="preguntaTexto"></p>
   <div class="botones"><button id="preguntaNo">Cancelar</button><button id="preguntaSi" class="si">Sí</button></div></div></div>
