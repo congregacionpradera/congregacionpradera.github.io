@@ -207,6 +207,26 @@
   #quienSoy .botones button.si { background:var(--acento); border-color:var(--acento); color:#fff; }
   #quienSoy .yo { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 11px; }
   #quienSoy .yo button { background:none; border:0; color:var(--acento); font-weight:600; cursor:pointer; padding:0; }
+  #informe { position:fixed; inset:0; z-index:9000; background:#eef1ef; display:flex; flex-direction:column; }
+  #informe[hidden] { display:none; }
+  #informe .barra { display:flex; align-items:center; gap:10px; padding:10px 12px; background:#2e6b3f; color:#fff; }
+  #informe .barra b { flex:1; font-size:1em; line-height:1.2; }
+  #informe .barra button { background:transparent; border:0; color:#fff; font-size:1.4em; cursor:pointer; padding:0 6px; }
+  #informe .pestanas { display:flex; gap:6px; padding:8px 10px; overflow-x:auto; background:#fff; border-bottom:1px solid #d6ddd8; }
+  #informe .pestanas button { flex:none; padding:7px 12px; border-radius:16px; border:1px solid #c9d6cc; background:#fff; color:#2e6b3f; font-weight:600; cursor:pointer; }
+  #informe .pestanas button.on { background:#2e6b3f; color:#fff; border-color:#2e6b3f; }
+  #informe .hoja { flex:1; overflow:auto; padding:14px; }
+  #informe .papel { background:#fff; display:inline-block; min-width:100%; padding:16px; box-shadow:0 1px 6px rgba(0,0,0,.1); border-radius:6px; }
+  #informe table { border-collapse:collapse; font-family:Calibri, Carlito, Arial, sans-serif; font-size:13px; color:#1f2a3a; table-layout:fixed; }
+  #informe td { padding:3px 6px; vertical-align:middle; white-space:normal; }
+  #informe td.b { border:1px solid #c9cfcb; } #informe td.c { text-align:center; } #informe td.n { font-weight:700; }
+  #informe .x1 { font-size:20px; font-weight:700; color:#1f3a2e; padding-top:4px; } #informe .x2, #informe .x18 { font-style:italic; color:#5f6b66; }
+  #informe .x3 { background:#2e6b3f; color:#fff; font-weight:700; text-align:center; } #informe .x7 { font-size:15px; font-weight:700; color:#2e6b3f; padding-top:10px; }
+  #informe .x9, #informe .x10, #informe .x11 { background:#f7f2e8; font-weight:700; } #informe .x12, #informe .x15 { background:#bfe3c8; font-weight:700; }
+  #informe .x13 { background:#fff1c7; font-weight:700; } #informe .x14, #informe .x16 { background:#f1f1f1; color:#8a8a8a; } #informe .x17 { background:#eaf4ec; font-weight:700; }
+  #informe .pie { display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; padding:10px; background:#fff; border-top:1px solid #d6ddd8; }
+  #informe .pie button { padding:11px 22px; border-radius:10px; border:0; background:#2e6b3f; color:#fff; font-weight:700; font-size:1em; cursor:pointer; }
+  #informe .pie small { color:#5f6b66; width:100%; text-align:center; }
   #pregunta { position:fixed; inset:0; background:rgba(15,25,40,.55); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px; }
   #pregunta[hidden] { display:none; }
   #pregunta .caja { background:#fff; color:#1f2a3a; border-radius:14px; padding:18px 18px 14px; max-width:360px; width:100%; box-shadow:0 10px 30px rgba(0,0,0,.25); }
@@ -1003,7 +1023,7 @@ function hojasInforme() {
   const ancha = (v, s, alto) => { const r = fila([C(v, s)], alto); u1.push(`A${r}:${colLetra(A - 1)}${r}`); };
   ancha(`Registro de servicio · ${CONGREGACION}`, E.titulo, 28);
   ancha("Informe del territorio para el superintendente de circuito", E.subt);
-  ancha(`Periodo: del ${fechaLarga(desde)} al ${fechaLarga(hoyK)} · Preparado el ${fechaLarga(hoyK)}`, E.subt);
+  ancha(reps.length ? `Periodo: del ${fechaLarga(desde)} al ${fechaLarga(hoyK)} · Preparado el ${fechaLarga(hoyK)}` : `Todavía no hay reportes de salida · Preparado el ${fechaLarga(hoyK)}`, E.subt);
   fila([]);
   ancha("Cómo trabajamos el territorio", E.seccion, 20);
   const asignadas = numsAsig().length;
@@ -1111,17 +1131,53 @@ function hojasInforme() {
 
   return [{ nombre: "Informe", anchos: [16, 24, 20, 13, 14, 10, 14, 16, 11], filas: f1, unir: u1 }, hoja2, hoja3, hoja4];
 }
-async function descargarRegistroCircuito() {
+// Vista previa: las mismas hojas del Excel, dibujadas como tablas dentro de la app
+function hojaHtml(h) {
+  const unidas = {}, tapadas = new Set();
+  (h.unir || []).forEach(u => {
+    const [a, b] = u.split(":"), col = x => x.match(/[A-Z]+/)[0].split("").reduce((s, c) => s * 26 + c.charCodeAt(0) - 64, 0) - 1, fila = x => Number(x.match(/\d+/)[0]);
+    unidas[fila(a) + "," + col(a)] = col(b) - col(a) + 1;
+    for (let c = col(a) + 1; c <= col(b); c++) tapadas.add(fila(a) + "," + c);
+  });
+  const conBorde = new Set([E.cab, E.celda, E.centro, E.pct, E.totT, E.totN, E.totP, E.completa, E.curso, E.nunca, E.hecha, E.pend, E.etq]);
+  const centrado = new Set([E.cab, E.centro, E.pct, E.totN, E.totP, E.completa, E.curso, E.nunca, E.hecha, E.pend]);
+  const filas = h.filas.map((f, i) => {
+    const r = i + 1;
+    if (!f.celdas.length) return `<tr><td colspan="${h.anchos.length}" style="height:12px"></td></tr>`;
+    return `<tr${f.alto ? ` style="height:${Math.round(f.alto * 1.33)}px"` : ""}>` + f.celdas.map((c, j) => {
+      if (tapadas.has(r + "," + j)) return "";
+      const span = unidas[r + "," + j] ? ` colspan="${unidas[r + "," + j]}"` : "";
+      if (!c) return `<td${span}></td>`;
+      const v = typeof c.v === "number" && (c.s === E.pct || c.s === E.totP) ? Math.round(c.v * 100) + " %" : c.v ?? "";
+      const cl = [c.s ? "x" + c.s : "", conBorde.has(c.s) ? "b" : "", centrado.has(c.s) ? "c" : ""].filter(Boolean).join(" ");
+      return `<td${span}${cl ? ` class="${cl}"` : ""}>${esc(v)}</td>`;
+    }).join("") + "</tr>";
+  }).join("");
+  return `<table style="width:${h.anchos.reduce((t, w) => t + Math.round(w * 7.5), 0)}px"><colgroup>${h.anchos.map(w => `<col style="width:${Math.round(w * 7.5)}px">`).join("")}</colgroup>${filas}</table>`;
+}
+let hojasVistas = [], hojaVista = 0;
+function pintarInforme() {
+  $("informePestanas").innerHTML = hojasVistas.map((h, i) => `<button class="${i === hojaVista ? "on" : ""}" onclick="hojaVista=${i};pintarInforme()">${esc(h.nombre)}</button>`).join("");
+  $("informeHoja").innerHTML = hojaHtml(hojasVistas[hojaVista]);
+}
+async function descargarRegistroCircuito() {   // abre la vista previa con los reportes más recientes
   const b = $("btnRegistro"), antes = b.textContent;
   b.disabled = true; b.textContent = "Preparando…";
   try {
-    await cargarAdmin();   // con los reportes más recientes
-    const blob = libroXlsx(hojasInforme());
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-    a.download = `Registro de servicio - La Pradera - ${clave(hoy())}.xlsx`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    await cargarAdmin();
+    hojasVistas = hojasInforme(); hojaVista = 0; pintarInforme();
+    $("informeAviso").textContent = "Así se verá el archivo de Excel que se le entrega.";
+    $("informe").hidden = false;
   } finally { b.disabled = false; b.textContent = antes; }
+}
+function cerrarInforme() { $("informe").hidden = true; }
+function descargarInforme() {
+  const blob = libroXlsx(hojasVistas.length ? hojasVistas : hojasInforme());
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `Registro de servicio - La Pradera - ${clave(hoy())}.xlsx`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $("informeAviso").textContent = "Listo: el archivo de Excel quedó en Descargas.";
 }
 
 // ===== Asignación de tarjetas por grupo =====
@@ -2080,6 +2136,12 @@ if ("serviceWorker" in navigator) {
   }).catch(() => {});
 }
 </script>
+<div id="informe" role="dialog" aria-modal="true" hidden>
+  <div class="barra"><b>📄 Registro de servicio para el superintendente de circuito</b><button onclick="cerrarInforme()" aria-label="Cerrar">✕</button></div>
+  <div class="pestanas" id="informePestanas"></div>
+  <div class="hoja"><div class="papel" id="informeHoja"></div></div>
+  <div class="pie"><button id="informeDescargar" onclick="descargarInforme()">⬇️ Descargar Excel</button><small id="informeAviso">Así se verá el archivo de Excel que se le entrega.</small></div>
+</div>
 <div id="pregunta" role="dialog" aria-modal="true" hidden><div class="caja"><p id="preguntaTexto"></p>
   <div class="botones"><button id="preguntaNo">Cancelar</button><button id="preguntaSi" class="si">Sí</button></div></div></div>
 </body>

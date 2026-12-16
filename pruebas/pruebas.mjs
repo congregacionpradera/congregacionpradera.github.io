@@ -390,10 +390,15 @@ console.log("\nAsignación de tarjetas");
 
   // Registro de servicio para el superintendente de circuito (Excel con formato)
   ok(!(await admin.locator("text=Abrir hoja de Google").count()) && !(await admin.locator("text=Descargar para Excel").count()), "ya no están los botones de la hoja de Google y del Excel suelto");
-  const [descarga] = await Promise.all([admin.waitForEvent("download"), admin.click("#btnRegistro")]);
+  await admin.click("#btnRegistro"); await admin.waitForTimeout(900);
+  ok(await admin.isVisible("#informe") && (await admin.textContent("#informeHoja")).includes("Cómo trabajamos el territorio") && await admin.locator("#informePestanas button").count() === 4, "el botón muestra primero cómo se verá el informe, con sus 4 hojas");
+  await admin.click("#informePestanas button:nth-child(3)");
+  ok((await admin.textContent("#informeHoja")).includes("Tarjetas del territorio") && await admin.locator("#informeHoja td.x15, #informeHoja td.x16").count() > 0, "la hoja de tarjetas marca las manzanas");
+  const [descarga] = await Promise.all([admin.waitForEvent("download"), admin.click("#informeDescargar")]);
   const xlsx = (await import("node:fs")).readFileSync(await descarga.path()).toString("latin1");
   ok(/\.xlsx$/.test(descarga.suggestedFilename()) && xlsx.startsWith("PK"), "el botón descarga un archivo de Excel (.xlsx)", descarga.suggestedFilename());
   ok(["Informe", "Mes a mes", "Tarjetas", "Reportes"].every(h => xlsx.includes(`name="${h}"`)) && xlsx.includes("superintendente de circuito"), "el Excel trae el informe, el mes a mes, las tarjetas y los reportes");
+  await admin.click("#informe .barra button"); ok(!(await admin.isVisible("#informe")), "la vista del informe se cierra con la ✕");
 
   // Publicadores por grupo (solo administrador)
   await admin.click("#panelPubs summary");
