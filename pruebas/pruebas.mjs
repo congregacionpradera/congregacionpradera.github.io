@@ -410,10 +410,11 @@ console.log("\nAsignación de tarjetas");
 
   // Publicadores por grupo (solo administrador)
   await admin.click("#panelPubs summary");
-  await admin.click("#panelPubs details.pegar summary");
-  await admin.fill("#pubsPegar", "Nohora Aguirre\nYuliana Pinzón Aguirre\n  \nDiego Orozco\nnohora aguirre\nAna Prueba");
-  await admin.click("#panelPubs details.pegar button"); await admin.waitForTimeout(400);
-  ok(reg.publicadores.lista.length === 4, "pegar varios nombres agrega uno por renglón, sin repetir", JSON.stringify(reg.publicadores.lista));
+  ok(!(await admin.locator("#pubsPegar").count()) && !(await admin.locator("text=Agregar todos").count()), "ya no está «Pegar varios nombres» ni «Agregar todos»");
+  for (const n of ["Nohora Aguirre", "Yuliana Pinzón Aguirre", "Diego Orozco", "nohora aguirre", "Ana Prueba"]) {
+    await admin.fill("#pubNuevo", n); await admin.click("#panelPubs button >> text=/^Agregar$/"); await admin.waitForTimeout(350);
+  }
+  ok(reg.publicadores.lista.length === 4, "se agregan uno a uno, sin repetir", JSON.stringify(reg.publicadores.lista));
   await admin.locator("#listaPubs li", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
   ok(reg.publicadores.grupos["Nohora Aguirre"] === "3", "tocar el 3 pone al publicador en el Grupo 3");
   ok((await admin.textContent("#pubsResumen")).includes("Grupo 3: 1") && (await admin.textContent("#pubsResumen")).includes("Sin grupo: 3"), "el resumen cuenta por grupo y los que faltan");

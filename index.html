@@ -162,10 +162,8 @@
   .pubs-filtro { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
   .pubs-filtro button { padding:4px 10px; border-radius:999px; border:1.5px solid #c9d6dc; background:#f4f7f8; color:var(--azul); font-weight:600; font-size:.82em; cursor:pointer; }
   .pubs-filtro button.on { background:var(--azul); border-color:var(--azul); color:#fff; }
-  #pubsBuscar, #pubsPegar { width:100%; box-sizing:border-box; padding:8px; border-radius:8px; border:1px solid var(--borde); margin:4px 0 6px; font-size:.95em; }
+  #pubsBuscar { width:100%; box-sizing:border-box; padding:8px; border-radius:8px; border:1px solid var(--borde); margin:4px 0 6px; font-size:.95em; }
   .lista-casas .sup { font-size:.8em; color:#9a7a12; font-weight:600; }
-  details.pegar { margin-top:8px; font-size:.9em; }
-  details.pegar summary { cursor:pointer; color:var(--acento); font-weight:600; }
   details.casas summary { cursor:pointer; font-weight:700; color:var(--azul); font-size:1.02em; }
   .lista-casas { list-style:none; margin:0; padding:0; }
   .lista-casas li { padding:8px 0; border-bottom:1px solid #eef2f4; }
@@ -579,9 +577,6 @@
           <input id="pubsBuscar" type="search" autocomplete="off" placeholder="Buscar un nombre…" oninput="pintarPubs()">
           <ul class="lista-casas" id="listaPubs"></ul>
           <div class="fila" style="margin-top:8px"><input id="pubNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar un publicador…"><button class="btn-guardar-sup" onclick="agregarPub()">Agregar</button></div>
-          <details class="pegar"><summary>Pegar varios nombres (uno por renglón)</summary>
-            <textarea id="pubsPegar" rows="6" placeholder="Nohora Aguirre&#10;Yuliana Pinzón Aguirre&#10;…"></textarea>
-            <button class="btn-guardar-sup" onclick="pegarPubs()">Agregar todos</button></details>
           <p class="aviso-guardar" id="avisoPubs"></p>
         </details>
         <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
@@ -1697,14 +1692,6 @@ function agregarPub() {
   if (PUBS.lista.some(x => limpiar(x) === limpiar(n))) return avisoPubs("Ese nombre ya está en la lista.", "espera");
   $("pubNuevo").value = "";
   guardarPubs({ lista: [...PUBS.lista, n], grupos: PUBS.grupos }, `✓ Agregado: ${n}.`);
-}
-function pegarPubs() {
-  if (!PUBS) return;
-  const ya = new Set(PUBS.lista.map(limpiar)), nuevos = [];
-  $("pubsPegar").value.split(/\n/).map(nombreLimpio).forEach(n => { if (n.length >= 3 && !ya.has(limpiar(n))) { ya.add(limpiar(n)); nuevos.push(n); } });
-  if (!nuevos.length) return avisoPubs("No hay nombres nuevos para agregar.", "espera");
-  $("pubsPegar").value = "";
-  guardarPubs({ lista: [...PUBS.lista, ...nuevos], grupos: PUBS.grupos }, `✓ Agregados ${nuevos.length} publicadores.`);
 }
 async function quitarPub(i) {
   const n = PUBS.lista[i]; if (!n || !await preguntar(`¿Quitar a ${n} de la lista?`)) return;
