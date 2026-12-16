@@ -336,7 +336,7 @@
   .prog-dias { padding:12px 12px 4px; display:grid; gap:10px; }
   .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fcfcf9; border:1px solid #e1e8d8; border-radius:12px; padding:12px; gap:10px; }
   .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #dfead2; }
-  .prog-dia .d { border-right:2px solid #93b07a; padding-right:8px; }
+  .prog-dia .d { padding-right:8px; }
   .prog-dia .d b { display:block; font-family:var(--serif); font-size:1.15em; }
   .prog-dia .d span { color:#6b6252; font-size:.88em; }
   .prog-dia .d i { display:inline-block; margin-top:4px; font-style:normal; font-size:.72em; font-weight:700; color:var(--tierra); background:#fbe9d6; border-radius:999px; padding:1px 7px; }
@@ -2113,7 +2113,7 @@ function conBrillo(ctx, dibujar) {   // texto con un halo blanco para que se lea
 }
 function imagenSalidas(lunes) {
   const W = 1080, S = "Georgia, 'Times New Roman', serif", dias = programa(lunes);
-  const cols = { dia: 60, tar: 232, hora: 452, lugar: 622, enc: 846 }, lineas = [212, 432, 604, 828];
+  const cols = { dia: 60, tar: 232, hora: 452, lugar: 622, enc: 846 };
   const c = document.createElement("canvas"), ctx = c.getContext("2d");
   const medir = d => {
     ctx.font = `700 25px ${S}`; const lu = partirTexto(ctx, d.lugar, 190);
@@ -2138,8 +2138,6 @@ function imagenSalidas(lunes) {
     const { lu, en, alto } = filas[k], mid = y + alto / 2;
     ctx.fillStyle = "#fcfcf9"; ctx.strokeStyle = "#e1e8d8"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(36, y, W - 72, alto, 14); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#93b07a"; ctx.lineWidth = 2;
-    lineas.forEach(x => { ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x, y + alto - 16); ctx.stroke(); });
     ctx.fillStyle = "#1f2a3a"; ctx.font = `700 31px ${S}`; ctx.fillText(d.dia, cols.dia, mid - (d.festivo ? 14 : 2));
     ctx.fillStyle = "#6b6252"; ctx.font = `21px ${S}`; ctx.fillText(diaCorto(d.f), cols.dia, mid + (d.festivo ? 14 : 26));
     if (d.festivo) { ctx.fillStyle = "#9a4f12"; ctx.font = `700 17px ${S}`; ctx.fillText("FESTIVO", cols.dia, mid + 40); }
