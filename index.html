@@ -247,7 +247,9 @@
   .ver-salidas { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:12px; border:none; border-radius:12px; background:#8a6a2a; color:#fff; font-size:1em; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); opacity:.9; }
   .ver-salidas svg { width:20px; height:20px; }
   .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f7f2e8; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
-  .prog-cab { text-align:center; padding:20px 14px 92px; background-size:100% 100%; background-repeat:no-repeat; }
+  .prog-cab { position:relative; isolation:isolate; text-align:center; padding:22px 14px 120px; background:var(--crema); }
+  .prog-cab::before { content:""; position:absolute; inset:0; z-index:-1; background:url("programa.webp") center 60% / cover no-repeat; opacity:.7; }
+  .prog-cab small, .prog-cab h2, .prog-cab p { text-shadow:0 0 6px #fff, 0 0 14px rgba(255,255,255,.9), 0 0 2px #fff; }
   .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#3a4656; }
   .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
   .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
@@ -400,7 +402,7 @@
     <div id="tablero" style="display:none">
       <div class="panel" id="panelSalidas">
         <h3>Salidas al servicio</h3>
-        <p class="sub">La hoja de cada semana se arma sola. Las tarjetas se reparten por turnos entre los grupos: cada día, la siguiente que le falta a un grupo. Cambia lo que haga falta y compártela por WhatsApp; al compartirla, las tarjetas quedan fijas para todos.</p>
+        <p class="sub">La hoja de cada semana se arma sola. Cada día apoya a un grupo distinto (lunes Grupo 1, martes Grupo 2… sábado Grupo 6), con la tarjeta que le sigue según lo que ese grupo ha reportado. Los días que sobran, como el domingo, apoyan a uno de los 3 grupos más atrasados. Cambia lo que haga falta y compártela por WhatsApp; al compartirla, las tarjetas quedan fijas para todos.</p>
         <div class="semana-nav">
           <button onclick="moverSemana(-1)" aria-label="Semana anterior">◀</button>
           <b id="salSemana"></b>
@@ -1607,18 +1609,10 @@ function dibujarTrigal(ctx, W, H, top) {
     ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y + h * .1, W / 330, h * .13, 0, 0, 7); ctx.fill();
   }
 }
-let fondoTrigal = "";
-function trigalCSS() {
-  if (fondoTrigal) return fondoTrigal;
-  const c = document.createElement("canvas"); c.width = 900; c.height = 300;
-  dibujarTrigal(c.getContext("2d"), 900, 300, 190);
-  return fondoTrigal = c.toDataURL("image/jpeg", .85);
-}
-
 // Hoja en la app (la ven todos los hermanos)
 function htmlPrograma(lunes, conBotones) {
   const hoyK = clave(hoy());
-  return `<div class="prog"><div class="prog-cab" style="background-image:url(${trigalCSS()})">
+  return `<div class="prog"><div class="prog-cab">
     <small>SALIDAS DE APOYO AL SERVICIO</small><h2>Programa de predicación</h2><p>${textoSemana(lunes)}</p></div>
     <div class="prog-dias">${programa(lunes).map(d => `<div class="prog-dia${clave(d.f) === hoyK ? " hoy" : ""}">
       <div class="d"><b>${d.dia}</b><span>${diaCorto(d.f)}</span>${clave(d.f) === hoyK ? "<br><em>Hoy</em>" : ""}${d.festivo ? "<br><i>Festivo</i>" : ""}</div>
@@ -1652,6 +1646,23 @@ function espaciado(ctx, texto, x, y, sep) {   // letras separadas, centradas en 
   let px = x - ancho / 2;
   for (const c of texto) { ctx.fillText(c, px, y); px += ctx.measureText(c).width + sep; }
 }
+const fotoPrograma = new Image();   // fondo del título del programa (también en la imagen de WhatsApp)
+fotoPrograma.onload = () => { if ($("salImagen") && $("salImagen").getAttribute("src")) pintarSalidasAdmin(); };
+fotoPrograma.src = "programa.webp";
+function dibujarFondoPrograma(ctx, W, H) {
+  ctx.fillStyle = "#f7f2e8"; ctx.fillRect(0, 0, W, H);
+  if (!fotoPrograma.complete || !fotoPrograma.naturalWidth) return dibujarTrigal(ctx, W, H, 215);
+  const iw = fotoPrograma.naturalWidth, ih = fotoPrograma.naturalHeight, e = Math.max(W / iw, H / ih);
+  const sw = W / e, sh = H / e;
+  ctx.save(); ctx.globalAlpha = .7;
+  ctx.drawImage(fotoPrograma, (iw - sw) / 2, (ih - sh) * .6, sw, sh, 0, 0, W, H);
+  ctx.restore();
+}
+function conBrillo(ctx, dibujar) {   // texto con un halo blanco para que se lea sobre la foto
+  ctx.save(); ctx.shadowColor = "rgba(255,255,255,.95)";
+  for (const b of [14, 6, 2]) { ctx.shadowBlur = b; dibujar(); }
+  ctx.restore();
+}
 function imagenSalidas(lunes) {
   const W = 1080, S = "Georgia, 'Times New Roman', serif", dias = programa(lunes);
   const cols = { dia: 60, tar: 232, hora: 452, lugar: 622, enc: 846 }, lineas = [212, 432, 604, 828];
@@ -1665,12 +1676,12 @@ function imagenSalidas(lunes) {
   const H = 400 + filas.reduce((s, f) => s + f.alto + 16, 0) + 230;
   c.width = W; c.height = H;
   ctx.fillStyle = "#f7f2e8"; ctx.fillRect(0, 0, W, H);
-  dibujarTrigal(ctx, W, 322, 215);
+  dibujarFondoPrograma(ctx, W, 322);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
-  ctx.font = `25px ${S}`; espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7);
+  ctx.font = `25px ${S}`; conBrillo(ctx, () => espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7));
   ctx.textAlign = "center"; ctx.fillStyle = "#1f2a3a";
-  ctx.font = `700 68px ${S}`; ctx.fillText("Programa de predicación", W / 2, 136);
-  ctx.font = `italic 31px ${S}`; ctx.fillText(textoSemana(lunes), W / 2, 182);
+  ctx.font = `700 68px ${S}`; conBrillo(ctx, () => ctx.fillText("Programa de predicación", W / 2, 136));
+  ctx.font = `italic 31px ${S}`; conBrillo(ctx, () => ctx.fillText(textoSemana(lunes), W / 2, 182));
   ctx.textAlign = "left"; ctx.fillStyle = "#8a6a2a"; ctx.font = `19px ${S}`;
   const cab = (t, x) => { let px = x; for (const ch of t) { ctx.fillText(ch, px, 375); px += ctx.measureText(ch).width + 4; } };
   cab("DÍA", cols.dia); cab("TARJETA", cols.tar); cab("HORARIO", cols.hora); cab("LUGAR", cols.lugar); cab("ENCARGADO", cols.enc);
