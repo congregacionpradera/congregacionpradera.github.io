@@ -390,7 +390,7 @@
   #informe section.visto .avance > div, #informe section.visto .barra-terr span, #informe .mes.visto .pila span, #informe .grupo.visto .mezcla span,
   .esf.visto .barra-esf span { transform-origin:left; animation:crecer 1s .2s cubic-bezier(.2,.7,.2,1) both; }
   #informe .kpi.visto b { animation:flotar 3.5s 1s ease-in-out infinite; }
-  .prog-dia.hoy { animation:brillo 3s ease-in-out infinite; }
+  .prog-dia.hoy.visto { animation:entrar .6s cubic-bezier(.2,.7,.2,1) both, brillo 3s 1s ease-in-out infinite; animation-delay:var(--retraso, 0ms), 1s; }
   .prog-cab small, .prog-cab h2, .prog-cab p { animation:entrar .8s cubic-bezier(.2,.7,.2,1) both; }
   .prog-cab h2 { animation-delay:.12s; } .prog-cab p { animation-delay:.24s; }
   header > * { animation:entrar .8s cubic-bezier(.2,.7,.2,1) both; } header > *:nth-child(2) { animation-delay:.12s; } header > *:nth-child(3) { animation-delay:.24s; }
@@ -1328,7 +1328,7 @@ async function descargarRegistroCircuito() {   // abre la vista previa con los r
   try {
     await cargarAdmin();
     hojasVistas = hojasInforme(); pintarInforme();
-    $("informeAviso").textContent = "Abajo puedes descargar también los datos en Excel.";
+    $("informeAviso").textContent = "También puedes descargar los datos en Excel.";
     $("informe").hidden = false;
   } finally { b.disabled = false; b.textContent = antes; }
 }
@@ -2327,7 +2327,7 @@ if ("serviceWorker" in navigator) {
   <div class="barra"><b>Registro de servicio · superintendente de circuito</b><button onclick="cerrarInforme()" aria-label="Cerrar">✕</button></div>
   <div class="pestanas" id="informePestanas"></div>
   <div class="hoja"><div class="doc" id="informeHoja"></div></div>
-  <div class="pie"><button id="informeDescargar" onclick="descargarInforme()">⬇️ Descargar Excel</button><small id="informeAviso">Abajo puedes descargar también los datos en Excel.</small></div>
+  <div class="pie"><button id="informeDescargar" onclick="descargarInforme()">⬇️ Descargar Excel</button><small id="informeAviso">También puedes descargar los datos en Excel.</small></div>
 </div>
 <div id="pregunta" role="dialog" aria-modal="true" hidden><div class="caja"><p id="preguntaTexto"></p>
   <div class="botones"><button id="preguntaNo">Cancelar</button><button id="preguntaSi" class="si">Sí</button></div></div></div>
