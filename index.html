@@ -228,6 +228,8 @@
   .btns { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
   .btns button, .btns a { flex:1; min-width:120px; text-align:center; text-decoration:none; padding:10px; border-radius:10px; border:2px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.95em; cursor:pointer; }
   .btns .prim { background:var(--acento); color:#fff; }
+  .btns.solo { justify-content:center; }
+  .btns.solo button { flex:0 1 280px; }
   .btns .anular { border-color:#b54a4a; color:#9b2c2c; }
   .corregir { float:right; margin-left:8px; padding:6px 12px; border:1.5px solid var(--acento); border-radius:8px; background:#fff; color:var(--acento); font-weight:700; font-size:.9em; cursor:pointer; }
   .ultimos li.anulado { opacity:.55; text-decoration:line-through; }
@@ -409,9 +411,8 @@
           <button onclick="moverSemana(1)" aria-label="Semana siguiente">▶</button>
         </div>
         <img id="salImagen" alt="Hoja de salidas de la semana">
-        <div class="btns">
+        <div class="btns solo">
           <button class="prim" onclick="compartirSalidas()">Compartir imagen</button>
-          <button onclick="copiarSalidas()">Copiar como texto</button>
         </div>
         <p class="aviso-guardar" id="avisoSalidas"></p>
         <details class="casas" id="panelEditar">
@@ -1930,11 +1931,6 @@ function imagenSalidas(lunes) {
   ctx.fillStyle = "#8a6a2a"; ctx.font = `23px ${S}`; espaciado(ctx, CONGREGACION.toUpperCase(), W / 2, y + 186, 7);
   return c;
 }
-function textoWhatsApp(lunes) {
-  return `*Programa de predicación*\n_${textoSemana(lunes)}_\n\n` + programa(lunes).map(d =>
-    `*${d.dia} ${diaCorto(d.f)}*${d.festivo ? " (festivo)" : ""}\nHoy: tarjeta ${d.tarjeta}${d.grupo ? " (apoyo al " + d.grupo + ")" : ""}\n${d.hora} · ${d.lugar}\nEncargado: ${d.enc}`).join("\n\n") +
-    `\n\n${NOTAS.join("\n")}\n\n_“${TEXTO_SALIDAS[0]}”_ ${TEXTO_SALIDAS[1]}`;
-}
 
 // Editor del administrador
 let semanaAdmin = conDias(lunesDe(hoy()), 7);   // por defecto, la semana que viene
@@ -1989,12 +1985,6 @@ async function compartirSalidas() {
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
   avisoSalidas("La imagen se descargó. Adjúntala en WhatsApp.", "ok");
-}
-function copiarSalidas() {
-  fijarTarjetas(semanaAdmin);
-  const t = textoWhatsApp(semanaAdmin);
-  navigator.clipboard.writeText(t).then(() => avisoSalidas("Texto copiado. Pégalo en el chat de WhatsApp.", "ok"),
-    () => prompt("Copia el texto:", t));
 }
 
 $("fecha").valueAsDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
