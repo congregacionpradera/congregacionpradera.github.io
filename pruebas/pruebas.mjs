@@ -388,6 +388,13 @@ console.log("\nAsignación de tarjetas");
   ok(/Grupo 2[\s\S]*El grupo: 0 manzanas[\s\S]*no ha reportado salidas propias/.test(esf), "avisa si un grupo no ha predicado por su cuenta");
   ok(/Toda la congregación[\s\S]*Territorio cubierto/.test(esf), "también está el total de toda la congregación");
 
+  // Registro de servicio para el superintendente de circuito (Excel con formato)
+  ok(!(await admin.locator("text=Abrir hoja de Google").count()) && !(await admin.locator("text=Descargar para Excel").count()), "ya no están los botones de la hoja de Google y del Excel suelto");
+  const [descarga] = await Promise.all([admin.waitForEvent("download"), admin.click("#btnRegistro")]);
+  const xlsx = (await import("node:fs")).readFileSync(await descarga.path()).toString("latin1");
+  ok(/\.xlsx$/.test(descarga.suggestedFilename()) && xlsx.startsWith("PK"), "el botón descarga un archivo de Excel (.xlsx)", descarga.suggestedFilename());
+  ok(["Informe", "Mes a mes", "Tarjetas", "Reportes"].every(h => xlsx.includes(`name="${h}"`)) && xlsx.includes("superintendente de circuito"), "el Excel trae el informe, el mes a mes, las tarjetas y los reportes");
+
   // Publicadores por grupo (solo administrador)
   await admin.click("#panelPubs summary");
   await admin.click("#panelPubs details.pegar summary");
