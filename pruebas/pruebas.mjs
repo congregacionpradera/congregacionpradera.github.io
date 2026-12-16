@@ -386,6 +386,12 @@ console.log("\nAsignación de tarjetas");
   const esf = await admin.textContent("#esfuerzo");
   ok(/Grupo 1[^]*El grupo: [1-9]\d* manzanas en \d+ salidas? · Ayuda de la congregación: 3 manzanas/.test(esf), "separa lo que hizo el Grupo 1 de la ayuda de la salida general", JSON.stringify(esf));
   ok(/Grupo 2[\s\S]*El grupo: 0 manzanas[\s\S]*no ha reportado salidas propias/.test(esf), "avisa si un grupo no ha predicado por su cuenta");
+  ok(await admin.locator("#seguir").count() === 0 && await admin.locator("#porTarjeta tr.seguir-aqui").count() === 1 && /Seguir aquí/.test(await admin.textContent("#porTarjeta tr.seguir-aqui")), "una sola lista: el registro por tarjeta marca dónde seguir");
+  const filasAntes = await admin.locator("#porTarjeta tr").count();
+  await admin.click("#btnTodas"); await admin.waitForTimeout(200);
+  const filasTodas = await admin.locator("#porTarjeta tr").count();
+  ok(filasAntes === 9 && filasTodas === 32 && /Ver menos/.test(await admin.textContent("#btnTodas")), "muestra 8 tarjetas y con «Ver todas» las 31", filasAntes + " / " + filasTodas);
+  await admin.click("#btnTodas");
   ok(/Toda la congregación[\s\S]*Territorio cubierto/.test(esf), "también está el total de toda la congregación");
 
   // Registro de servicio para el superintendente de circuito (informe y PDF)

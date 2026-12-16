@@ -135,7 +135,7 @@
   .seguir li, .ultimos li { list-style:none; padding:9px 0; border-bottom:1px solid #eef2f4; }
   .seguir, .ultimos { margin:0; padding:0; }
   .seguir li:last-child, .ultimos li:last-child { border-bottom:none; }
-  .etq { display:inline-block; font-size:.78em; font-weight:700; border-radius:999px; padding:2px 8px; margin-left:4px; }
+  .etq { display:inline-block; white-space:nowrap; font-size:.78em; font-weight:700; border-radius:999px; padding:2px 8px; margin-left:4px; }
   .etq.curso { background:#fff3d6; color:#8a5a00; }
   .etq.nunca { background:#fde8e8; color:#9b2c2c; }
   .etq.hecha { background:#e3f4ea; color:#1f6b3b; }
@@ -301,6 +301,9 @@
   .asignada.vencida { color:#b03a2e; }
   table.tabla { width:100%; border-collapse:collapse; font-size:.9em; }
   .tabla th, .tabla td { text-align:left; padding:7px 6px; border-bottom:1px solid #eef2f4; vertical-align:top; }
+  .tabla tr.seguir-aqui td { background:#eef6e8; }
+  .tabla tr.seguir-aqui td:first-child { box-shadow:inset 4px 0 0 #5f8f4e; }
+  .etq.aqui { background:#5f8f4e; color:#fff; margin:0 0 4px; display:inline-block; }
   .tabla th { color:var(--gris); font-weight:600; font-size:.85em; }
   .btns { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
   .btns button, .btns a { flex:1; min-width:120px; text-align:center; text-decoration:none; padding:10px; border-radius:10px; border:2px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.95em; cursor:pointer; }
@@ -331,7 +334,7 @@
   .prog-tit { display:inline-block; max-width:100%; box-sizing:border-box; padding:10px 14px 12px; }
   .prog-cab small, .prog-cab h2, .prog-cab p { text-shadow:0 0 2px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 16px rgba(250,248,242,.9), 0 0 28px rgba(250,248,242,.75), 0 0 44px rgba(250,248,242,.5); }
   .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#1f2a3a; font-weight:700; }
-  .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
+  .prog-cab h2 { font-family:var(--serif); font-weight:400; color:#2c4a3a; letter-spacing:.01em; font-size:1.85em; line-height:1.1; margin:6px 0 4px; }
   .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
   .prog-dias { padding:12px 12px 4px; display:grid; gap:10px; }
   .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fcfcf9; border:1px solid #e1e8d8; border-radius:12px; padding:12px; gap:10px; }
@@ -592,18 +595,14 @@
       </div>
       <div class="cifras" id="cifras"></div>
       <div class="panel">
-        <h3>Dónde seguir</h3>
-        <p class="sub">Primero las tarjetas empezadas, luego las que nunca se han trabajado y después las que llevan más tiempo sin hacerse.</p>
-        <ul class="seguir" id="seguir"></ul>
-      </div>
-      <div class="panel">
         <h3>Por grupo</h3>
         <table class="tabla" id="porGrupo"></table>
       </div>
       <div class="panel">
         <h3>Registro por tarjeta</h3>
-        <p class="sub">Cada vez que una tarjeta se completa queda anotada con su fecha de inicio y de terminado.</p>
+        <p class="sub">La primera es donde hay que seguir. Luego las empezadas, las que nunca se han trabajado y las que llevan más tiempo sin hacerse, cada una con sus fechas.</p>
         <table class="tabla" id="porTarjeta"></table>
+        <div class="btns solo"><button id="btnTodas" class="sec" onclick="verTodasTarjetas = !verTodasTarjetas; pintarAdmin()"></button></div>
       </div>
       <div class="panel">
         <h3>Reportes</h3>
@@ -880,6 +879,7 @@ function estadoTarjetas(reportes) {
   });
 }
 
+let verTodasTarjetas = false;
 function pintarAdmin() {
   const g = $("filtroGrupo").value;
   const reps = g ? REPORTES.filter(r => r.grupo === g) : REPORTES;
@@ -894,18 +894,6 @@ function pintarAdmin() {
     [enCurso, "Tarjetas empezadas"], [nunca, "Sin trabajar nunca"]
   ].map(([n, t]) => `<div class="cifra"><b>${n}</b><span>${t}</span></div>`).join("");
 
-  // Dónde seguir
-  const empezadas = estados.filter(e => e.enCurso).sort((a, b) => a.enCurso.inicio.localeCompare(b.enCurso.inicio));
-  const vacias = estados.filter(e => !e.ultimo);
-  const hechas = estados.filter(e => !e.enCurso && e.ultimo).sort((a, b) => a.ultimo.localeCompare(b.ultimo));
-  $("seguir").innerHTML = [
-    ...empezadas.map(e => `<li><b>Tarjeta ${dos(e.t.n)}</b> · ${esc(e.t.b)} <span class="etq curso">Empezada</span><br>
-      <span class="gris">${e.t.letras.length ? "Faltan manzanas: <b>" + e.enCurso.faltan.join(", ") + "</b>" : "Falta terminarla"} · empezó el ${fechaCorta(e.enCurso.inicio)}</span></li>`),
-    ...vacias.map(e => `<li><b>Tarjeta ${dos(e.t.n)}</b> · ${esc(e.t.b)} <span class="etq nunca">Sin trabajar</span></li>`),
-    ...hechas.map(e => `<li><b>Tarjeta ${dos(e.t.n)}</b> · ${esc(e.t.b)} <span class="etq hecha">Completa</span><br>
-      <span class="gris">Última vez: ${fechaCorta(e.ultimo)} (hace ${diasDesde(e.ultimo)} días)</span></li>`)
-  ].slice(0, 12).join("") || `<li class="gris">Todavía no hay reportes.</li>`;
-
   // Por grupo
   const porG = {};
   REPORTES.forEach(r => {
@@ -918,14 +906,21 @@ function pintarAdmin() {
     (filasG.map(k => `<tr><td>${esc(k)}</td><td>${porG[k].reportes}</td><td>${porG[k].manzanas}</td><td>${fechaCorta(porG[k].ultimo)}</td></tr>`).join("")
      || `<tr><td colspan="4" class="gris">Sin reportes.</td></tr>`);
 
-  // Registro por tarjeta (estilo S-13)
+  // Registro por tarjeta (estilo S-13), ordenado para saber dónde seguir
   const estadosG = g ? estados.filter(e => e.ciclos.some(c => c.grupos.includes(g)) || (e.enCurso && e.enCurso.grupos.includes(g))) : estados;
-  $("porTarjeta").innerHTML = `<tr><th>Tarjeta</th><th>Estado</th><th>Completada</th></tr>` + estadosG.map(e => {
-    const est = e.enCurso ? `<span class="etq curso">Empezada</span><br><span class="gris">${e.t.letras.length ? "Faltan " + e.enCurso.faltan.join(", ") : ""}</span>`
-      : e.ultimo ? `<span class="etq hecha">Completa</span>` : `<span class="etq nunca">Sin trabajar</span>`;
+  const orden = e => e.enCurso ? "0" + e.enCurso.inicio : !e.ultimo ? "1" + dos(e.t.n) : "2" + e.ultimo;
+  const ordenadas = [...estadosG].sort((a, b) => orden(a).localeCompare(orden(b)) || a.t.n - b.t.n);
+  const LIMITE = 8, visibles = verTodasTarjetas ? ordenadas : ordenadas.slice(0, LIMITE);
+  $("porTarjeta").innerHTML = `<tr><th>Tarjeta</th><th>Estado</th><th>Completada</th></tr>` + (visibles.map((e, i) => {
+    const est = e.enCurso ? `<span class="etq curso">Empezada</span><br><span class="gris">${e.t.letras.length ? "Faltan manzanas: <b>" + e.enCurso.faltan.join(", ") + "</b><br>" : ""}empezó el ${fechaCorta(e.enCurso.inicio)}</span>`
+      : e.ultimo ? `<span class="etq hecha">Completa</span><br><span class="gris">hace ${diasDesde(e.ultimo)} días</span>` : `<span class="etq nunca">Sin trabajar</span>`;
     const ciclos = e.ciclos.map(c => `${fechaCorta(c.inicio)} → ${fechaCorta(c.fin)}<br><span class="gris">${esc(c.capitanes.join(", "))}</span>`).join("<br>") || `<span class="gris">—</span>`;
-    return `<tr><td><b>${dos(e.t.n)}</b><br><span class="gris">${esc(e.t.b)}</span></td><td>${est}</td><td>${ciclos}</td></tr>`;
-  }).join("");
+    const aqui = i === 0 ? `<span class="etq aqui">👉 Seguir aquí</span><br>` : "";
+    return `<tr${i === 0 ? ' class="seguir-aqui"' : ""}><td>${aqui}<b>${dos(e.t.n)}</b><br><span class="gris">${esc(e.t.b)}</span></td><td>${est}</td><td>${ciclos}</td></tr>`;
+  }).join("") || `<tr><td colspan="3" class="gris">Todavía no hay reportes.</td></tr>`);
+  const btnT = $("btnTodas");
+  btnT.parentNode.hidden = ordenadas.length <= LIMITE;
+  btnT.textContent = verTodasTarjetas ? "Ver menos" : `Ver todas (${ordenadas.length})`;
 
   // Reportes (con los anulados tachados), filtrados por grupo y tarjeta
   const ft = Number($("filtroTarjeta").value) || 0;
@@ -2127,8 +2122,9 @@ function imagenSalidas(lunes) {
   dibujarFondoPrograma(ctx, W, 322);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
   ctx.fillStyle = "#1f2a3a"; ctx.font = `700 25px ${S}`; conBrillo(ctx, () => espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7));
-  ctx.textAlign = "center"; ctx.fillStyle = "#1f2a3a";
-  ctx.font = `700 68px ${S}`; conBrillo(ctx, () => ctx.fillText("Programa de predicación", W / 2, 136));
+  ctx.textAlign = "center"; ctx.fillStyle = "#2c4a3a";
+  ctx.font = `400 72px ${S}`; conBrillo(ctx, () => ctx.fillText("Programa de predicación", W / 2, 136));
+  ctx.fillStyle = "#1f2a3a";
   ctx.font = `italic 31px ${S}`; conBrillo(ctx, () => ctx.fillText(textoSemana(lunes), W / 2, 182));
   ctx.textAlign = "left"; ctx.fillStyle = "#8a6a2a"; ctx.font = `19px ${S}`;
   const cab = (t, x) => { let px = x; for (const ch of t) { ctx.fillText(ch, px, 375); px += ctx.measureText(ch).width + 4; } };
