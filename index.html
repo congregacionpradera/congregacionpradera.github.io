@@ -306,7 +306,7 @@
   .btns button, .btns a { flex:1; min-width:120px; text-align:center; text-decoration:none; padding:10px; border-radius:10px; border:2px solid var(--acento); background:#fff; color:var(--acento); font-weight:600; font-size:.95em; cursor:pointer; }
   .btns .prim { background:var(--acento); color:#fff; }
   .btns.solo { justify-content:center; }
-  .btns.solo button { flex:0 1 280px; }
+  .btns.solo button { flex:0 1 340px; }
   .btns .anular { border-color:#b54a4a; color:#9b2c2c; }
   .corregir { float:right; margin-left:8px; padding:6px 12px; border:1.5px solid var(--acento); border-radius:8px; background:#fff; color:var(--acento); font-weight:700; font-size:.9em; cursor:pointer; }
   .ultimos li.anulado { opacity:.55; text-decoration:line-through; }
@@ -583,9 +583,8 @@
         </details>
         <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
       </div>
-      <div class="btns">
-        <button class="prim" onclick="cargarAdmin()">Actualizar</button>
-        <button id="btnRegistro" onclick="descargarRegistroCircuito()">📄 Registro de servicio para el superintendente de circuito</button>
+      <div class="btns solo">
+        <button id="btnRegistro" class="prim" onclick="descargarRegistroCircuito()">📄 Registro de servicio para el superintendente de circuito</button>
       </div>
       <div class="fila">
         <label class="ancho" for="filtroGrupo">Grupo:</label>
@@ -1128,6 +1127,11 @@ async function descargarRegistroCircuito() {   // abre la vista del informe con 
   } finally { b.disabled = false; b.textContent = antes; }
 }
 function cerrarInforme() { $("informe").hidden = true; }
+// El panel se actualiza solo: al volver a la app (por ejemplo, después de WhatsApp) trae los reportes nuevos
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && $("tablero").style.display === "block" && $("admin").style.display === "block"
+      && $("informe").hidden && !editando && sessionStorage.getItem("claveAdmin")) cargarAdmin();
+});
 
 // ===== El informe en PDF: cada página se dibuja en un lienzo y se guarda como imagen dentro del PDF =====
 function paginasInforme() {
