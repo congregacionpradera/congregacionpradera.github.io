@@ -324,7 +324,7 @@
   #salidas { display:none; }
   .ver-salidas { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:12px; border:none; border-radius:12px; background:#8a6a2a; color:#fff; font-size:1em; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); opacity:.9; }
   .ver-salidas svg { width:20px; height:20px; }
-  .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f7f2e8; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
+  .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f4f2ed; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
   .prog-cab { position:relative; isolation:isolate; text-align:center; padding:22px 14px 120px; background:var(--crema); }
   .prog-cab::before { content:""; position:absolute; inset:0; z-index:-1; background:url("programa.webp") center 60% / cover no-repeat; opacity:.5; }
   .prog-cab small, .prog-cab h2, .prog-cab p { text-shadow:0 0 6px #fff, 0 0 14px rgba(255,255,255,.9), 0 0 2px #fff; }
@@ -332,9 +332,9 @@
   .prog-cab h2 { font-family:var(--serif); font-size:1.75em; line-height:1.1; margin:6px 0 4px; }
   .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
   .prog-dias { padding:12px 12px 4px; display:grid; gap:10px; }
-  .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fffdf7; border:1px solid #eee6d1; border-radius:12px; padding:12px; gap:10px; }
-  .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #f2e5bc; }
-  .prog-dia .d { border-right:1.5px solid #e8d7ac; padding-right:8px; }
+  .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fcfcf9; border:1px solid #dfe6ee; border-radius:12px; padding:12px; gap:10px; }
+  .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #dbe7f3; }
+  .prog-dia .d { border-right:2px solid #9fb9d6; padding-right:8px; }
   .prog-dia .d b { display:block; font-family:var(--serif); font-size:1.15em; }
   .prog-dia .d span { color:#6b6252; font-size:.88em; }
   .prog-dia .d i { display:inline-block; margin-top:4px; font-style:normal; font-size:.72em; font-weight:700; color:var(--tierra); background:#fbe9d6; border-radius:999px; padding:1px 7px; }
@@ -342,7 +342,7 @@
   .prog-dia .c { display:grid; gap:3px; }
   .prog-dia .l1 { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .prog-dia .hora { font-family:var(--serif); font-weight:700; font-size:1.1em; }
-  .pill { font-family:var(--serif); font-weight:700; font-size:.92em; background:#f2e5bc; color:#3a2a05; border:none; border-radius:999px; padding:3px 11px; cursor:pointer; }
+  .pill { font-family:var(--serif); font-weight:700; font-size:.92em; background:#eee6ca; color:#3a2a05; border:none; border-radius:999px; padding:3px 11px; cursor:pointer; }
   .prog-dia .lugar { font-family:var(--serif); font-weight:700; color:var(--tierra); }
   .prog-dia .enc { font-family:var(--serif); color:#2c3440; font-size:.95em; }
   .prog-dia .enc span { color:#6b6252; font-size:.9em; }
@@ -373,6 +373,34 @@
   #guiaInstalar ol { margin:6px 0 0; padding-left:22px; }
   #guiaInstalar li { margin:4px 0; }
   #salImagen { display:block; width:100%; border-radius:10px; border:1px solid var(--borde); margin:0 0 12px; }
+  /* ===== Movimiento suave (aparecer, subrayados, barras que crecen) ===== */
+  @keyframes entrar { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @keyframes crecer { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  @keyframes brillo { 0%,100% { box-shadow:0 0 0 3px #dbe7f3; } 50% { box-shadow:0 0 0 6px rgba(159,185,214,.45); } }
+  @keyframes flotar { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+  @keyframes destello { from { background-position:-120% 0; } to { background-position:220% 0; } }
+  .rev { opacity:0; }
+  .rev.visto { animation:entrar .6s cubic-bezier(.2,.7,.2,1) both; animation-delay:var(--retraso, 0ms); }
+  .panel h3, #informe h2, .invita h2 { position:relative; }
+  .panel h3::after, .invita h2::after { content:""; display:block; height:2px; width:42px; margin-top:5px; border-radius:2px; background:linear-gradient(90deg, #d9b45a, #9fb9d6); transform-origin:left; transform:scaleX(0); transition:transform .8s .25s cubic-bezier(.2,.7,.2,1); }
+  .invita h2::after { margin:5px auto 0; transform-origin:center; }
+  .panel.visto h3::after, .invita.visto h2::after { transform:scaleX(1); }
+  #informe h2 span { background:linear-gradient(100deg, transparent 30%, rgba(217,180,90,.35) 50%, transparent 70%) no-repeat; background-size:60% 100%; }
+  #informe section.visto h2 span { animation:destello 1.6s .3s ease-out both; }
+  #informe section.visto .avance > div, #informe section.visto .barra-terr span, #informe .mes.visto .pila span, #informe .grupo.visto .mezcla span,
+  .esf.visto .barra-esf span { transform-origin:left; animation:crecer 1s .2s cubic-bezier(.2,.7,.2,1) both; }
+  #informe .kpi.visto b { animation:flotar 3.5s 1s ease-in-out infinite; }
+  .prog-dia.hoy { animation:brillo 3s ease-in-out infinite; }
+  .prog-cab small, .prog-cab h2, .prog-cab p { animation:entrar .8s cubic-bezier(.2,.7,.2,1) both; }
+  .prog-cab h2 { animation-delay:.12s; } .prog-cab p { animation-delay:.24s; }
+  header > * { animation:entrar .8s cubic-bezier(.2,.7,.2,1) both; } header > *:nth-child(2) { animation-delay:.12s; } header > *:nth-child(3) { animation-delay:.24s; }
+  .panel, .prog-dia, #informe .grupo, #informe .tj, #informe .paso, .lista li, #avisos > div { transition:transform .2s ease, box-shadow .2s ease; }
+  @media (hover:hover) { .prog-dia:hover, #informe .grupo:hover, #informe .tj:hover, #informe .paso:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(31,42,58,.1); } }
+  button:active, .pill:active { transform:scale(.97); }
+  @media (prefers-reduced-motion: reduce) {
+    .rev { opacity:1 !important; } *, *::before, *::after { animation:none !important; transition:none !important; }
+    .panel h3::after, .invita h2::after { transform:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1240,7 +1268,7 @@ function informeHtml() {
   // Cifras
   h += `<div class="kpis">
     ${[[D.completas, "veces se completó una tarjeta"], [D.salG, "salidas de los grupos"], [D.salGen, "salidas generales"], [totalMz, "manzanas trabajadas"]]
-      .map(([n, t]) => `<div class="kpi"><b>${n}</b><span>${t}</span></div>`).join("")}</div>
+      .map(([n, t]) => `<div class="kpi"><b data-cuenta="${n}">${n}</b><span>${t}</span></div>`).join("")}</div>
     <div class="estado-terr">
       <div class="barra-terr">${[["al", D.alDia, "Completas"], ["cu", D.empezadas, "Empezadas"], ["nu", D.nunca, "Sin trabajar"]]
         .map(([c, n]) => n ? `<span class="${c}" style="flex:${n}"></span>` : "").join("")}</div>
@@ -2054,7 +2082,7 @@ const fotoPrograma = new Image();   // fondo del título del programa (también 
 fotoPrograma.onload = () => { if ($("salImagen") && $("salImagen").getAttribute("src")) pintarSalidasAdmin(); };
 fotoPrograma.src = "programa.webp";
 function dibujarFondoPrograma(ctx, W, H) {
-  ctx.fillStyle = "#f7f2e8"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#f4f2ed"; ctx.fillRect(0, 0, W, H);
   if (!fotoPrograma.complete || !fotoPrograma.naturalWidth) return dibujarTrigal(ctx, W, H, 215);
   const iw = fotoPrograma.naturalWidth, ih = fotoPrograma.naturalHeight, e = Math.max(W / iw, H / ih);
   const sw = W / e, sh = H / e;
@@ -2079,7 +2107,7 @@ function imagenSalidas(lunes) {
   ctx.font = `25px ${S}`; const filas = dias.map(medir);
   const H = 400 + filas.reduce((s, f) => s + f.alto + 16, 0) + 230;
   c.width = W; c.height = H;
-  ctx.fillStyle = "#f7f2e8"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#f4f2ed"; ctx.fillRect(0, 0, W, H);
   dibujarFondoPrograma(ctx, W, 322);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
   ctx.fillStyle = "#1f2a3a"; ctx.font = `700 25px ${S}`; conBrillo(ctx, () => espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7));
@@ -2092,16 +2120,16 @@ function imagenSalidas(lunes) {
   let y = 396;
   dias.forEach((d, k) => {
     const { lu, en, alto } = filas[k], mid = y + alto / 2;
-    ctx.fillStyle = "#fffdf7"; ctx.strokeStyle = "#eee6d1"; ctx.lineWidth = 1.5;
+    ctx.fillStyle = "#fcfcf9"; ctx.strokeStyle = "#dfe6ee"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.roundRect(36, y, W - 72, alto, 14); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "#e8d7ac"; ctx.lineWidth = 2;
+    ctx.strokeStyle = "#9fb9d6"; ctx.lineWidth = 2;
     lineas.forEach(x => { ctx.beginPath(); ctx.moveTo(x, y + 16); ctx.lineTo(x, y + alto - 16); ctx.stroke(); });
     ctx.fillStyle = "#1f2a3a"; ctx.font = `700 31px ${S}`; ctx.fillText(d.dia, cols.dia, mid - (d.festivo ? 14 : 2));
     ctx.fillStyle = "#6b6252"; ctx.font = `21px ${S}`; ctx.fillText(diaCorto(d.f), cols.dia, mid + (d.festivo ? 14 : 26));
     if (d.festivo) { ctx.fillStyle = "#9a4f12"; ctx.font = `700 17px ${S}`; ctx.fillText("FESTIVO", cols.dia, mid + 40); }
     const pill = `Hoy: tarjeta ${d.tarjeta}`; ctx.font = `700 22px ${S}`;
     const pw = ctx.measureText(pill).width + 28;
-    ctx.fillStyle = "#f2e5bc"; ctx.beginPath(); ctx.roundRect(cols.tar, mid - 19, pw, 38, 19); ctx.fill();
+    ctx.fillStyle = "#eee6ca"; ctx.beginPath(); ctx.roundRect(cols.tar, mid - 19, pw, 38, 19); ctx.fill();
     ctx.fillStyle = "#3a2a05"; ctx.fillText(pill, cols.tar + 14, mid + 8);
     if (d.grupo) { ctx.fillStyle = "#7a5c1c"; ctx.font = `700 17px ${S}`; ctx.fillText("Apoyo al " + d.grupo, cols.tar + 14, mid + 40); }
     ctx.fillStyle = "#1f2a3a"; ctx.font = `700 27px ${S}`; ctx.fillText(d.hora, cols.hora, mid + 9);
@@ -2269,6 +2297,31 @@ if ("serviceWorker" in navigator) {
     return navigator.serviceWorker.ready;
   }).catch(() => {});
 }
+
+// ===== Movimiento: lo que entra en pantalla aparece suave, con un pequeño escalonado =====
+(() => {
+  const SEL = ".invita, #avisos > div, #misTarjetas > *, .panel, .esf, .prog-dia, #informe section, #informe .paso, #informe .kpi, #informe .grupo, #informe .mes, #informe .tj, #informe .linea li";
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const contar = b => {   // los números de las cifras suben desde 0
+    const fin = Number(b.dataset.cuenta); if (!(fin > 0)) return; const t0 = performance.now();
+    const paso = t => { const k = Math.min(1, (t - t0) / 900); b.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  };
+  const ver = el => { el.classList.add("visto"); el.querySelectorAll("[data-cuenta]").forEach(contar); };
+  const io = "IntersectionObserver" in window && !quieto ? new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { io.unobserve(e.target); ver(e.target); }
+  }), { threshold: .08 }) : null;
+  const preparar = el => {
+    if (el.classList.contains("rev") || el.classList.contains("visto")) return;
+    if (!io) { el.classList.add("visto"); return; }
+    const hermanos = [...el.parentElement.children].filter(x => x.matches(SEL));
+    el.style.setProperty("--retraso", Math.min(hermanos.indexOf(el), 8) * 60 + "ms");
+    el.classList.add("rev"); io.observe(el);
+  };
+  const revisar = raiz => { if (raiz.nodeType !== 1) return; if (raiz.matches(SEL)) preparar(raiz); raiz.querySelectorAll(SEL).forEach(preparar); };
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(revisar))).observe(document.body, { childList: true, subtree: true });
+  revisar(document.body);
+})();
 </script>
 <div id="informe" role="dialog" aria-modal="true" hidden>
   <div class="barra"><b>Registro de servicio · superintendente de circuito</b><button onclick="cerrarInforme()" aria-label="Cerrar">✕</button></div>
