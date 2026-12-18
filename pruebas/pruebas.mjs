@@ -410,9 +410,9 @@ console.log("\nAsignación de tarjetas");
 
   // Publicadores por grupo (solo administrador)
   await admin.click("#panelPubs summary");
-  ok(!(await admin.isVisible("#listaPubs")) && await admin.isVisible("#btnPubsLista"), "la lista de hermanos está oculta hasta tocar «Agregar»");
-  await admin.click("#btnPubsLista"); await admin.waitForTimeout(200);
-  ok(await admin.isVisible("#listaPubs") && await admin.isVisible("#pubNuevo"), "al tocar «Agregar» aparece la lista de todos los hermanos");
+  ok(!(await admin.isVisible("#listaPubs")) && await admin.isVisible("#pubsBuscar"), "la lista de hermanos está oculta hasta tocar «Buscar un nombre»");
+  await admin.click("#pubsBuscar"); await admin.waitForTimeout(200);
+  ok(await admin.isVisible("#listaPubs") && await admin.isVisible("#pubNuevo"), "al tocar «Buscar un nombre» aparece la lista de todos los hermanos");
   ok(!(await admin.locator("#pubsPegar").count()) && !(await admin.locator("text=Agregar todos").count()), "ya no está «Pegar varios nombres» ni «Agregar todos»");
   for (const n of ["Nohora Aguirre", "Yuliana Pinzón Aguirre", "Diego Orozco", "nohora aguirre", "Ana Prueba"]) {
     await admin.fill("#pubNuevo", n); await admin.click("#panelPubs button >> text=/^Agregar$/"); await admin.waitForTimeout(350);
@@ -425,6 +425,9 @@ console.log("\nAsignación de tarjetas");
   ok(await admin.evaluate(() => { for (let e = document.querySelector("#listaPubs li:nth-child(40)"); e; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; }),
     "en el celular se ven los nombres con los números de grupo (la animación no los deja ocultos)");
   reg.publicadores.lista = cuatro; await admin.evaluate(() => traerPubs()); await admin.waitForTimeout(500);
+  await admin.fill("#pubsBuscar", "nohora"); await admin.waitForTimeout(200);
+  ok(await admin.locator("#listaPubs li").count() === 1, "escribir en «Buscar un nombre» deja solo los que coinciden");
+  await admin.fill("#pubsBuscar", ""); await admin.waitForTimeout(200);
   await admin.locator("#listaPubs li", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
   ok(reg.publicadores.grupos["Nohora Aguirre"] === "3", "tocar el 3 pone al publicador en el Grupo 3");
   ok((await admin.textContent("#pubsResumen")).includes("Grupo 3: 1") && (await admin.textContent("#pubsResumen")).includes("Sin grupo: 3"), "el resumen cuenta por grupo y los que faltan");
