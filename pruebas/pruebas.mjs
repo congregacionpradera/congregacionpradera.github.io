@@ -410,6 +410,9 @@ console.log("\nAsignación de tarjetas");
 
   // Publicadores por grupo (solo administrador)
   await admin.click("#panelPubs summary");
+  ok(!(await admin.isVisible("#listaPubs")) && await admin.isVisible("#btnPubsLista"), "la lista de hermanos está oculta hasta tocar «Agregar»");
+  await admin.click("#btnPubsLista"); await admin.waitForTimeout(200);
+  ok(await admin.isVisible("#listaPubs") && await admin.isVisible("#pubNuevo"), "al tocar «Agregar» aparece la lista de todos los hermanos");
   ok(!(await admin.locator("#pubsPegar").count()) && !(await admin.locator("text=Agregar todos").count()), "ya no está «Pegar varios nombres» ni «Agregar todos»");
   for (const n of ["Nohora Aguirre", "Yuliana Pinzón Aguirre", "Diego Orozco", "nohora aguirre", "Ana Prueba"]) {
     await admin.fill("#pubNuevo", n); await admin.click("#panelPubs button >> text=/^Agregar$/"); await admin.waitForTimeout(350);
