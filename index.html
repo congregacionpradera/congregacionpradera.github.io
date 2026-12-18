@@ -573,13 +573,10 @@
           <summary>📋 Publicadores por grupo (<span id="numPubs">0</span>)</summary>
           <p class="sub">Solo lo ve el administrador. Toca el número del grupo de cada publicador; tócalo otra vez para quitarlo. ⭐ = superintendente del grupo.</p>
           <div class="pubs-resumen" id="pubsResumen"></div>
-          <input id="pubsBuscar" type="search" autocomplete="off" placeholder="🔍 Buscar un nombre…" onfocus="verListaPubs(true)" onclick="verListaPubs(true)" oninput="verListaPubs(true)">
-          <div id="pubsZona" hidden>
           <div class="pubs-filtro" id="pubsFiltro"></div>
+          <input id="pubsBuscar" type="search" autocomplete="off" placeholder="Buscar un nombre…" oninput="pintarPubs()">
           <ul class="lista-casas" id="listaPubs"></ul>
-          <div class="fila" style="margin-top:8px"><input id="pubNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar un publicador nuevo…"><button class="btn-guardar-sup" onclick="agregarPub()">Agregar</button></div>
-          <div class="btns solo"><button id="btnPubsOcultar" onclick="verListaPubs(false)">Ocultar la lista</button></div>
-          </div>
+          <div class="fila" style="margin-top:8px"><input id="pubNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar un publicador…"><button class="btn-guardar-sup" onclick="agregarPub()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoPubs"></p>
         </details>
         <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
@@ -1668,11 +1665,6 @@ function pintarPubs() {
     return `<li><div class="nom"><span>${esc(n)}${k ? ` <span class="sup">⭐ Superintendente del Grupo ${k}</span>` : ""}</span><button title="Quitar" onclick="quitarPub(${i})">✕</button></div>
       <div class="marcas">${GRUPOS.map((g, j) => `<button class="${G[n] === String(j + 1) ? "on" : ""}" onclick="grupoPub(${i},'${j + 1}')">${j + 1}</button>`).join("")}</div></li>`;
   }).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Agrégalos abajo, uno por uno."}</li>`;
-}
-function verListaPubs(abrir) {
-  $("pubsZona").hidden = !abrir;
-  if (!abrir) { $("pubsBuscar").value = ""; $("pubsBuscar").blur(); }
-  pintarPubs();
 }
 const avisoPubs = (t, cl) => { $("avisoPubs").textContent = t; $("avisoPubs").className = "aviso-guardar " + (cl || ""); };
 async function guardarPubs(nuevo, listo) {
