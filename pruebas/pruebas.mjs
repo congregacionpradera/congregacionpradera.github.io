@@ -219,6 +219,9 @@ console.log("\nAsignación de tarjetas");
   await admin.click("#asGrupos button >> text=Grupo 1"); await admin.selectOption("#asEncSel", "Diego Orozco"); await admin.waitForTimeout(400);
   ok(reg.ajustes.superintendentes && reg.ajustes.superintendentes["1"] === "Diego Orozco", "el superintendente del Grupo 1 queda guardado al elegirlo");
   ok((await admin.textContent("#asGrupos button >> nth=0")).includes("Diego Orozco"), "el botón del Grupo 1 muestra a Diego Orozco");
+  await admin.selectOption("#asAuxSel", "__otro"); await admin.fill("#asAux", "Auxiliar Prueba"); await admin.click("#filaAuxOtro button"); await admin.waitForTimeout(400);
+  ok(reg.ajustes.auxiliares && reg.ajustes.auxiliares["1"] === "Auxiliar Prueba" && reg.ajustes.superintendentes["1"] === "Diego Orozco", "el auxiliar del Grupo 1 queda guardado aparte del superintendente");
+  ok((await admin.textContent("#asGrupos button >> nth=0")).includes("Aux.: Auxiliar Prueba"), "el botón del Grupo 1 muestra también al auxiliar");
   for (const n of ["1", "2", "3", "4", "5"]) await admin.click(`#asTarjetas button[data-n='${n}']`);
   ok((await admin.textContent("#btnAsignar")).includes("Asignar 5 tarjetas al Grupo 1"), "el botón dice «Asignar 5 tarjetas al Grupo 1»");
   await admin.click("#btnAsignar"); await admin.waitForTimeout(500);
@@ -231,6 +234,7 @@ console.log("\nAsignación de tarjetas");
   ok(await admin.locator("#asGrupos button").count() === 6, "se ven los 6 grupos como botones");
   await admin.click("#asGrupos button >> text=Grupo 2"); await admin.click("#asGrupos button >> text=Grupo 1");
   ok((await admin.inputValue("#asEncSel")) === "Diego Orozco", "al elegir el grupo propone su encargado");
+  ok((await admin.inputValue("#asAuxSel")) === "Auxiliar Prueba", "al elegir el grupo muestra su auxiliar");
 
   // Grupo más quedado y tarjeta terminada
   reg.asignaciones[7] = { grupo: "Grupo 3", desde: hace(40) };

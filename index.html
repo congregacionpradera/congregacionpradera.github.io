@@ -543,6 +543,9 @@
         <div class="fila"><label class="ancho" for="asEncSel">Superintendente:</label><select id="asEncSel" onchange="cambiarEncargado()"></select></div>
         <div class="fila" id="filaEncOtro" style="display:none"><input id="asEnc" type="text" autocomplete="off" placeholder="Escribe el nombre" spellcheck="false" autocapitalize="words">
           <button class="btn-guardar-sup" onclick="guardarSuper($('asEnc').value)">Guardar</button></div>
+        <div class="fila"><label class="ancho" for="asAuxSel">Auxiliar:</label><select id="asAuxSel" onchange="cambiarAuxiliar()"></select></div>
+        <div class="fila" id="filaAuxOtro" style="display:none"><input id="asAux" type="text" autocomplete="off" placeholder="Escribe el nombre" spellcheck="false" autocapitalize="words">
+          <button class="btn-guardar-sup" onclick="guardarAux($('asAux').value)">Guardar</button></div>
         <p class="aviso-guardar" id="avisoSup"></p>
         <p class="sub">2. Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
         <div class="manzanas elegir" id="asTarjetas"></div>
@@ -573,7 +576,7 @@
         </details>
         <details class="casas" id="panelPubs">
           <summary>📋 Publicadores por grupo (<span id="numPubs">0</span>)</summary>
-          <p class="sub">Solo lo ve el administrador. Toca el número del grupo de cada publicador; tócalo otra vez para quitarlo. ⭐ = superintendente del grupo.</p>
+          <p class="sub">Solo lo ve el administrador. Toca el número del grupo de cada publicador; tócalo otra vez para quitarlo. ⭐ = superintendente del grupo · 🔹 = auxiliar.</p>
           <div class="pubs-resumen" id="pubsResumen"></div>
           <div class="pubs-filtro" id="pubsFiltro"></div>
           <input id="pubsBuscar" type="search" autocomplete="off" placeholder="Buscar un nombre…" oninput="pintarPubs()">
@@ -1365,6 +1368,7 @@ const diasHasta = f => Math.round((deClave(f) - hoy()) / 864e5);
 let AJUSTES = (() => { try { return JSON.parse(localStorage.getItem("ajustes") || "{}"); } catch (e) { return {}; } })();
 const numGrupo = g => String(GRUPOS.indexOf(g) + 1);
 const supDe = g => (AJUSTES.superintendentes || {})[numGrupo(g)] || "";
+const auxDe = g => (AJUSTES.auxiliares || {})[numGrupo(g)] || "";   // auxiliar del grupo, igual que el superintendente
 // Casas de cada grupo (y del domingo, clave "dom"): varias, separadas por «|»; se turnan semana a semana
 const CASAS_INICIALES = ["Familia Ocampo", "Familia Espejo", "Familia Montoya", "Casa de Elsy Marín", "Familia Morales (Carmenza y Alirio)",
   "Familia Morales (Víctor Morales)", "Casa de Graciela Velásquez", "Familia Enrique Pineda", "Familia Darío Chalarca", "Familia Diego Orozco",
@@ -1492,20 +1496,24 @@ function pintarBotonesGrupo() {
     const k = nums.filter(n => ASIG[n].grupo === o.value).length;
     const sup = supDe(o.value);
     return `<button class="${o.value === sel ? "on" : ""}" onclick="elegirGrupo('${esc(o.value)}')">${esc(o.value)}${k ? ` (${k})` : ""}
-      ${sup ? `<small>${esc(sup)}</small>` : `<small class="sin">Sin superintendente</small>`}</button>`;
+      ${sup ? `<small>${esc(sup)}</small>` : `<small class="sin">Sin superintendente</small>`}${auxDe(o.value) ? `<small>Aux.: ${esc(auxDe(o.value))}</small>` : ""}</button>`;
   }).join("");
 }
 function elegirGrupo(g) { $("asGrupo").value = g; pintarBotonesGrupo(); mostrarSuper(); avisoSup(""); }
 const avisoSup = (t, cl) => { $("avisoSup").textContent = t; $("avisoSup").className = "aviso-guardar " + (cl || ""); };
 // Lista de hermanos para elegir al superintendente (o «Otro…» para escribirlo)
 function pintarEncargados() {
-  const sup = Object.values(AJUSTES.superintendentes || {});
+  const sup = [...Object.values(AJUSTES.superintendentes || {}), ...Object.values(AJUSTES.auxiliares || {})];
   const nombres = [...new Set([...listaVarones(), ...sup].filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
-  $("asEncSel").innerHTML = `<option value="">Elige al superintendente…</option>` + nombres.map(x => `<option>${esc(x)}</option>`).join("") + `<option value="__otro">Otro… (escribir)</option>`;
+  const ops = nombres.map(x => `<option>${esc(x)}</option>`).join("") + `<option value="__otro">Otro… (escribir)</option>`;
+  $("asEncSel").innerHTML = `<option value="">Elige al superintendente…</option>` + ops;
+  $("asAuxSel").innerHTML = `<option value="">Elige al auxiliar…</option>` + ops;
 }
 function mostrarSuper() {   // muestra el superintendente y el lugar guardados del grupo elegido
   $("asEncSel").value = supDe($("asGrupo").value);
   $("filaEncOtro").style.display = "none"; $("asEnc").value = "";
+  $("asAuxSel").value = auxDe($("asGrupo").value);
+  $("filaAuxOtro").style.display = "none"; $("asAux").value = "";
   textoBotonAsignar();
 }
 function cambiarEncargado() {
@@ -1513,6 +1521,12 @@ function cambiarEncargado() {
   if (v === "__otro") { $("filaEncOtro").style.display = "flex"; $("asEnc").focus(); return; }
   $("filaEncOtro").style.display = "none";
   guardarSuper(v);
+}
+function cambiarAuxiliar() {
+  const v = $("asAuxSel").value;
+  if (v === "__otro") { $("filaAuxOtro").style.display = "flex"; $("asAux").focus(); return; }
+  $("filaAuxOtro").style.display = "none";
+  guardarAux(v);
 }
 async function guardarAjuste(campo, clave_, valor, listo, dondeAviso) {
   const obj = { ...(AJUSTES[campo] || {}) };
@@ -1649,6 +1663,8 @@ async function traerPubs() {
 }
 const supDelGrupo = k => supDe(GRUPOS[k - 1]);
 function esSuper(n) { for (let k = 1; k <= GRUPOS.length; k++) if (supDelGrupo(k) && mismoNombre(supDelGrupo(k), n)) return k; return 0; }
+const auxDelGrupo = k => auxDe(GRUPOS[k - 1]);
+function esAux(n) { for (let k = 1; k <= GRUPOS.length; k++) if (auxDelGrupo(k) && mismoNombre(auxDelGrupo(k), n)) return k; return 0; }
 function pintarPubs() {
   if (!$("listaPubs")) return;
   if (!PUBS) {
@@ -1658,7 +1674,7 @@ function pintarPubs() {
   }
   const L = PUBS.lista, G = PUBS.grupos, cuenta = k => L.filter(n => G[n] === String(k)).length, sin = L.filter(n => !G[n]).length;
   $("numPubs").textContent = L.length;
-  $("pubsResumen").innerHTML = GRUPOS.map((g, i) => `<span>${esc(g)}: <b>${cuenta(i + 1)}</b>${supDelGrupo(i + 1) ? " · ⭐ " + esc(supDelGrupo(i + 1)) : ""}</span>`).join("")
+  $("pubsResumen").innerHTML = GRUPOS.map((g, i) => `<span>${esc(g)}: <b>${cuenta(i + 1)}</b>${supDelGrupo(i + 1) ? " · ⭐ " + esc(supDelGrupo(i + 1)) : ""}${auxDelGrupo(i + 1) ? " · 🔹 " + esc(auxDelGrupo(i + 1)) : ""}</span>`).join("")
     + `<span class="${sin ? "falta" : ""}">Sin grupo: <b>${sin}</b></span>`;
   const fs = [["", "Todos"], ["sin", "Sin grupo"], ...GRUPOS.map((g, i) => [String(i + 1), "Grupo " + (i + 1)])];
   $("pubsFiltro").innerHTML = fs.map(([v, t]) => `<button class="${filtroPubs === v ? "on" : ""}" onclick="filtroPubs='${v}';pintarPubs()">${t}</button>`).join("");
@@ -1666,8 +1682,8 @@ function pintarPubs() {
   const ver = L.map((n, i) => [n, i]).filter(([n]) => (!filtroPubs || (filtroPubs === "sin" ? !G[n] : G[n] === filtroPubs)) && (!q || limpiar(n).includes(q)))
     .sort((a, b) => a[0].localeCompare(b[0], "es"));
   $("listaPubs").innerHTML = ver.map(([n, i]) => {
-    const k = esSuper(n);
-    return `<li><div class="nom"><span>${esc(n)}${k ? ` <span class="sup">⭐ Superintendente del Grupo ${k}</span>` : ""}</span><button title="Quitar" onclick="quitarPub(${i})">✕</button></div>
+    const k = esSuper(n), x = esAux(n);
+    return `<li><div class="nom"><span>${esc(n)}${k ? ` <span class="sup">⭐ Superintendente del Grupo ${k}</span>` : ""}${x ? ` <span class="sup">🔹 Auxiliar del Grupo ${x}</span>` : ""}</span><button title="Quitar" onclick="quitarPub(${i})">✕</button></div>
       <div class="marcas">${GRUPOS.map((g, j) => `<button class="${G[n] === String(j + 1) ? "on" : ""}" onclick="grupoPub(${i},'${j + 1}')">${j + 1}</button>`).join("")}</div></li>`;
   }).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Agrégalos abajo, uno por uno."}</li>`;
 }
@@ -1716,6 +1732,12 @@ async function guardarSuper(nombre) {
   if (!GRUPOS.includes(g)) return avisoSup("Elige primero el grupo.", "espera");
   if ($("asEncSel").value === "__otro" && nombre.length < 2) { $("asEnc").focus(); return avisoSup("Escribe el nombre.", "espera"); }
   guardarAjuste("superintendentes", numGrupo(g), nombre, nombre ? `✓ Guardado: el superintendente del ${g} es ${nombre}.` : `✓ El ${g} quedó sin superintendente.`);
+}
+async function guardarAux(nombre) {
+  const g = $("asGrupo").value; nombre = (nombre || "").trim();
+  if (!GRUPOS.includes(g)) return avisoSup("Elige primero el grupo.", "espera");
+  if ($("asAuxSel").value === "__otro" && nombre.length < 2) { $("asAux").focus(); return avisoSup("Escribe el nombre.", "espera"); }
+  guardarAjuste("auxiliares", numGrupo(g), nombre, nombre ? `✓ Guardado: el auxiliar del ${g} es ${nombre}.` : `✓ El ${g} quedó sin auxiliar.`);
 }
 const avisoAsig = (t, cl) => { $("avisoAsig").textContent = t; $("avisoAsig").className = "aviso-guardar " + (cl || ""); };
 async function guardarAsig(cambio, listo) {
@@ -1833,7 +1855,7 @@ function cerrarAviso(k) {
 function pintarAsignadaVisor() {
   const a = actual && ASIG[actual], el = $("asignada");
   if (!a || !a.grupo) { el.textContent = ""; return; }
-  el.textContent = `Asignada al ${a.grupo}${supDeAsig(a) ? " · Superintendente: " + supDeAsig(a) : ""}${diasHasta(a.desde) > 0 ? " · desde el " + fechaCorta(a.desde) : ""}`;
+  el.textContent = `Asignada al ${a.grupo}${supDeAsig(a) ? " · Superintendente: " + supDeAsig(a) : ""}${auxDe(a.grupo) ? " · Auxiliar: " + auxDe(a.grupo) : ""}${diasHasta(a.desde) > 0 ? " · desde el " + fechaCorta(a.desde) : ""}`;
   el.className = "asignada";
 }
 
