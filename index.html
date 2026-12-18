@@ -2310,7 +2310,9 @@ if ("serviceWorker" in navigator) {
   }), { threshold: 0, rootMargin: "0px 0px -30px 0px" }) : null;
   const preparar = el => {
     if (el.classList.contains("rev") || el.classList.contains("visto")) return;
-    if (!io) { el.classList.add("visto"); return; }
+    // En el panel del administrador no hay animación de entrada: las listas largas (publicadores)
+    // deben verse siempre, en cualquier celular.
+    if (!io || el.closest("#tablero, #entrada")) { el.classList.add("visto"); return; }
     const hermanos = [...el.parentElement.children].filter(x => x.matches(SEL));
     el.style.setProperty("--retraso", Math.min(hermanos.indexOf(el), 8) * 60 + "ms");
     el.classList.add("rev"); io.observe(el);
