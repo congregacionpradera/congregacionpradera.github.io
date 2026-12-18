@@ -426,16 +426,18 @@ console.log("\nAsignación de tarjetas");
   ok(await admin.evaluate(() => { for (let e = document.querySelector("#listaPubs li:nth-child(40)"); e; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; }),
     "en el celular se ven los nombres con los números de grupo (la animación no los deja ocultos)");
   reg.publicadores.lista = cuatro; await admin.evaluate(() => traerPubs()); await admin.waitForTimeout(500);
-  await admin.locator("#listaPubs li", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
+  await admin.locator("#listaPubs li:not(.cab-pubs)", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
   ok(reg.publicadores.grupos["Nohora Aguirre"] === "3", "tocar el 3 pone al publicador en el Grupo 3");
+  ok(await admin.evaluate(() => { const li = [...document.querySelectorAll("#listaPubs li")]; const i = li.findIndex(e => e.textContent.startsWith("Grupo 3 (")); return i > 0 && li[i + 1].textContent.includes("Nohora Aguirre") && li[0].textContent.startsWith("Por asignar"); }),
+    "en «Todos» arriba van los que faltan y el nombre pasa a la lista de su grupo");
   ok((await admin.textContent("#pubsResumen")).includes("Grupo 3: 1") && (await admin.textContent("#pubsResumen")).includes("Sin grupo: 3"), "el resumen cuenta por grupo y los que faltan");
-  ok((await admin.locator("#listaPubs li", { hasText: "Diego Orozco" }).textContent()).includes("Superintendente del Grupo 1"), "el superintendente sale marcado con ⭐");
+  ok((await admin.locator("#listaPubs li:not(.cab-pubs)", { hasText: "Diego Orozco" }).textContent()).includes("Superintendente del Grupo 1"), "el superintendente sale marcado con ⭐");
   await admin.click("#pubsFiltro button >> text=Grupo 3");
   ok(await admin.locator("#listaPubs li").count() === 1, "el filtro por grupo muestra solo ese grupo");
   await admin.click("#pubsFiltro button >> text=Todos");
-  await admin.locator("#listaPubs li", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
+  await admin.locator("#listaPubs li:not(.cab-pubs)", { hasText: "Nohora Aguirre" }).locator(".marcas button >> text=3").click(); await admin.waitForTimeout(350);
   ok(!reg.publicadores.grupos["Nohora Aguirre"], "tocar otra vez el mismo número lo deja sin grupo");
-  await admin.locator("#listaPubs li", { hasText: "Ana Prueba" }).locator(".nom button").click(); await admin.click("#preguntaSi"); await admin.waitForTimeout(350);
+  await admin.locator("#listaPubs li:not(.cab-pubs)", { hasText: "Ana Prueba" }).locator(".nom button").click(); await admin.click("#preguntaSi"); await admin.waitForTimeout(350);
   ok(!reg.publicadores.lista.includes("Ana Prueba"), "se puede quitar un publicador");
   ok(!(await admin.evaluate(() => JSON.stringify(localStorage))).includes("Yuliana"), "los nombres no quedan guardados en el celular");
   ok(!reg.llamadas.some((a, i) => a === "leerDatos" && false) && !JSON.stringify(reg.ajustes).includes("Yuliana"), "los publicadores no van en los datos públicos");
