@@ -1,6 +1,6 @@
 // Guarda la página y las 31 tarjetas en el celular para usarlas sin internet.
 // Si cambias una tarjeta, sube el número de VERSION para que todos la reciban.
-const VERSION = "pradera-v42";
+const VERSION = "pradera-v43";
 const ARCHIVOS = [
   "./", "index.html", "manifest.webmanifest", "icono-192.png", "icono-512.png", "fondo.webp", "programa.webp",
   "tarjetas/tarjeta-01.jpg",
