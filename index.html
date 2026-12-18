@@ -168,6 +168,8 @@
   .lista-casas { list-style:none; margin:0; padding:0; }
   .lista-casas li { padding:8px 0; border-bottom:1px solid #eef2f4; }
   .lista-casas li:last-child { border-bottom:none; }
+  .lista-casas li.cab-pubs { margin-top:12px; padding:7px 10px; border-radius:8px; background:#eef4f6; color:var(--azul); font-weight:700; font-size:.92em; border-bottom:none; }
+  .lista-casas li.cab-pubs.falta { background:#fdf1e6; color:#9a5a12; margin-top:4px; }
   .lista-casas .nom { display:flex; justify-content:space-between; gap:8px; font-weight:600; color:var(--azul); }
   .lista-casas .nom button { border:none; background:none; color:#b03a2e; font-size:1.1em; cursor:pointer; padding:0 4px; }
   .lista-casas .marcas { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
@@ -1676,11 +1678,25 @@ function pintarPubs() {
   const q = limpiar($("pubsBuscar").value || "");
   const ver = L.map((n, i) => [n, i]).filter(([n]) => (!filtroPubs || (filtroPubs === "sin" ? !G[n] : G[n] === filtroPubs)) && (!q || limpiar(n).includes(q)))
     .sort((a, b) => a[0].localeCompare(b[0], "es"));
-  $("listaPubs").innerHTML = ver.map(([n, i]) => {
+  const fila = ([n, i]) => {
     const k = esSuper(n), x = esAux(n);
     return `<li><div class="nom"><span>${esc(n)}${k ? ` <span class="sup">⭐ Superintendente del Grupo ${k}</span>` : ""}${x ? ` <span class="sup">🔹 Auxiliar del Grupo ${x}</span>` : ""}</span><button title="Quitar" onclick="quitarPub(${i})">✕</button></div>
       <div class="marcas">${GRUPOS.map((g, j) => `<button class="${G[n] === String(j + 1) ? "on" : ""}" onclick="grupoPub(${i},'${j + 1}')">${j + 1}</button>`).join("")}</div></li>`;
-  }).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Agrégalos abajo, uno por uno."}</li>`;
+  };
+  // Vista «Todos» sin buscar: primero los que faltan por asignar; al tocar el grupo, el nombre pasa a la lista de su grupo
+  if (!filtroPubs && !q && L.length) {
+    const rango = (n, k) => mismoNombre(supDelGrupo(k) || "", n) ? 0 : mismoNombre(auxDelGrupo(k) || "", n) ? 1 : 2;
+    const sinG = ver.filter(([n]) => !G[n]);
+    let html = `<li class="cab-pubs falta">Por asignar (${sinG.length})</li>` + (sinG.map(fila).join("") || `<li class="gris">✓ Todos tienen grupo.</li>`);
+    GRUPOS.forEach((g, j) => {
+      const k = j + 1, del = ver.filter(([n]) => G[n] === String(k)).sort((a, b) => rango(a[0], k) - rango(b[0], k) || a[0].localeCompare(b[0], "es"));
+      html += `<li class="cab-pubs">${esc(g)} (${del.length})${supDelGrupo(k) ? " · ⭐ " + esc(supDelGrupo(k)) : ""}${auxDelGrupo(k) ? " · 🔹 " + esc(auxDelGrupo(k)) : ""}</li>`
+        + (del.map(fila).join("") || `<li class="gris">Nadie todavía.</li>`);
+    });
+    $("listaPubs").innerHTML = html;
+    return;
+  }
+  $("listaPubs").innerHTML = ver.map(fila).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Agrégalos abajo, uno por uno."}</li>`;
 }
 const avisoPubs = (t, cl) => { $("avisoPubs").textContent = t; $("avisoPubs").className = "aviso-guardar " + (cl || ""); };
 async function guardarPubs(nuevo, listo) {
