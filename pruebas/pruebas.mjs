@@ -414,11 +414,8 @@ console.log("\nAsignación de tarjetas");
 
   // Publicadores por grupo (solo administrador)
   await admin.click("#panelPubs summary");
-  await admin.click("#panelPubs details.pegar summary");
-  await admin.fill("#pubsPegar", "Nohora Aguirre\nYuliana Pinzón Aguirre\n  \nnohora aguirre");
-  await admin.click("#panelPubs details.pegar button"); await admin.waitForTimeout(400);
-  ok(reg.publicadores.lista.length === 2, "pegar varios nombres agrega uno por renglón, sin repetir", JSON.stringify(reg.publicadores.lista));
-  for (const n of ["Diego Orozco", "nohora aguirre", "Ana Prueba"]) {
+  ok(!(await admin.locator("#pubsPegar").count()) && !(await admin.locator("text=Agregar todos").count()), "ya no está «Pegar varios nombres» ni «Agregar todos»");
+  for (const n of ["Nohora Aguirre", "Yuliana Pinzón Aguirre", "Diego Orozco", "nohora aguirre", "Ana Prueba"]) {
     await admin.fill("#pubNuevo", n); await admin.click("#panelPubs button >> text=/^Agregar$/"); await admin.waitForTimeout(350);
   }
   ok(reg.publicadores.lista.length === 4, "se agregan uno a uno, sin repetir", JSON.stringify(reg.publicadores.lista));
