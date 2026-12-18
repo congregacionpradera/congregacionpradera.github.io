@@ -1659,9 +1659,17 @@ async function traerPubs() {
   pintarPubs();
 }
 const supDelGrupo = k => supDe(GRUPOS[k - 1]);
-function esSuper(n) { for (let k = 1; k <= GRUPOS.length; k++) if (supDelGrupo(k) && mismoNombre(supDelGrupo(k), n)) return k; return 0; }
+// ¿Es este publicador el del cargo? Si el nombre del cargo está tal cual en la lista, solo cuenta esa persona
+// (así «Kevin Darío Chalarca» no queda como superintendente cuando el cargo es de «Darío Chalarca»).
+function esElDelCargo(cargo, n) {
+  if (!cargo || !n) return false;
+  if (limpiar(cargo) === limpiar(n)) return true;
+  if (PUBS && PUBS.lista.some(x => limpiar(x) === limpiar(cargo))) return false;
+  return mismoNombre(cargo, n);
+}
+function esSuper(n) { for (let k = 1; k <= GRUPOS.length; k++) if (esElDelCargo(supDelGrupo(k), n)) return k; return 0; }
 const auxDelGrupo = k => auxDe(GRUPOS[k - 1]);
-function esAux(n) { for (let k = 1; k <= GRUPOS.length; k++) if (auxDelGrupo(k) && mismoNombre(auxDelGrupo(k), n)) return k; return 0; }
+function esAux(n) { for (let k = 1; k <= GRUPOS.length; k++) if (esElDelCargo(auxDelGrupo(k), n)) return k; return 0; }
 function pintarPubs() {
   if (!$("listaPubs")) return;
   if (!PUBS) {
@@ -1685,7 +1693,7 @@ function pintarPubs() {
   };
   // Vista «Todos» sin buscar: primero los que faltan por asignar; al tocar el grupo, el nombre pasa a la lista de su grupo
   if (!filtroPubs && !q && L.length) {
-    const rango = (n, k) => mismoNombre(supDelGrupo(k) || "", n) ? 0 : mismoNombre(auxDelGrupo(k) || "", n) ? 1 : 2;
+    const rango = (n, k) => esElDelCargo(supDelGrupo(k), n) ? 0 : esElDelCargo(auxDelGrupo(k), n) ? 1 : 2;
     const sinG = ver.filter(([n]) => !G[n]);
     let html = `<li class="cab-pubs falta">Por asignar (${sinG.length})</li>` + (sinG.map(fila).join("") || `<li class="gris">✓ Todos tienen grupo.</li>`);
     GRUPOS.forEach((g, j) => {
