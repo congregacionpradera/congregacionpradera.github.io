@@ -649,12 +649,13 @@ const TARJETAS = [
   [7,"Nuevos Horizontes","ABCDE"],[8,"Nuevos Horizontes","FGHI"],[9,"Nuevos Horizontes","ABCD"],
   [10,"Nuevos Horizontes","EFGH"],[11,"Albores de la Villa",""],[12,"Bosques de la Pradera","ABCD"],
   [13,"Bosques de la Pradera","ABC"],[14,"Bosques de la Pradera","ABDE"],[15,"Bosques de la Pradera","CFG"],
-  [16,"San Martín","ABC"],[17,"Vía El Bombazo - El Descache",""],[18,"El Descache - Floresta II - Vipa","ABCDE"],
-  [19,"Vía El Descache - Alquería - Mandalay","AB"],[20,"Vía Mandalay - Llanitos",""],[21,"La Floresta","ABCD"],
-  [22,"La Floresta","EFG"],[23,"La Floresta","ABCDEF"],[24,"La Floresta","GHIJKL"],
-  [25,"La Floresta","ABCD"],[26,"La Floresta","EFG"],[27,"Ciudad Jardín","ABCDEF"],
-  [28,"Ciudad Jardín","GHIJK"],[29,"La Pradera","ABCKLM"],[30,"La Pradera","JNOPQR"],
-  [31,"La Pradera","DEFGHI"]
+  [16,"San Martín","ABC"],[17,"Vía El Bombazo - El Descache",""],[18,"El Descache","AB"],
+  [19,"Floresta II - Vipa","CDE"],[20,"Vía El Descache - Alquería - Mandalay","AB"],[21,"Vía Mandalay - Llanitos",""],
+  [22,"La Floresta","ABCD"],[23,"La Floresta","EFG"],[24,"La Floresta","ABC"],
+  [25,"La Floresta","DEF"],[26,"La Floresta","GHI"],[27,"La Floresta","JKL"],
+  [28,"La Floresta","ABCD"],[29,"La Floresta","EFG"],[30,"Ciudad Jardín","ABC"],
+  [31,"Ciudad Jardín","DEF"],[32,"Ciudad Jardín","GHIJK"],[33,"La Pradera","ABC"],
+  [34,"La Pradera","KLM"],[35,"La Pradera","JNOPQR"],[36,"La Pradera","DEFGHI"]
 ].map(([n,b,l]) => ({ n, b, letras:[...l], img:`tarjetas/tarjeta-${String(n).padStart(2,"0")}.jpg` }));
 
 const dos = n => String(n).padStart(2,"0");
@@ -664,8 +665,8 @@ let actual = null, marcadas = new Set();
 
 // Barrios para la lista completa: [desde, hasta, nombre]
 const BARRIOS = [[1,5,"Altos del Portón"],[6,6,"Popular"],[7,10,"Nuevos Horizontes"],[11,11,"Albores de la Villa"],
-  [12,15,"Bosques de la Pradera"],[16,16,"San Martín"],[17,20,"El Descache y Mandalay"],[21,26,"La Floresta"],
-  [27,28,"Ciudad Jardín"],[29,31,"La Pradera"]];
+  [12,15,"Bosques de la Pradera"],[16,16,"San Martín"],[17,21,"El Descache y Mandalay"],[22,29,"La Floresta"],
+  [30,32,"Ciudad Jardín"],[33,36,"La Pradera"]];
 let verTodas = false;
 function alternarLista() {
   verTodas = !verTodas;
@@ -1644,7 +1645,7 @@ function pintarEsfuerzo() {
     const enP = REPORTES.filter(r => r.fecha >= desdeP), cub = new Set(); let totalT = 0, grupos = 0, generales = 0;
     TARJETAS.forEach(t => totalT += (t.letras.length || 1));
     enP.forEach(r => { const m = r.manzanas.split(",").map(x => x.trim()).filter(Boolean); m.forEach(l => cub.add(r.tarjeta + l)); r.grupo === SALIDA_GENERAL ? generales += m.length : grupos += m.length; });
-    return `<div class="esf total"><h4>Toda la congregación (las 31 tarjetas)</h4>
+    return `<div class="esf total"><h4>Toda la congregación (las ${TARJETAS.length} tarjetas)</h4>
       <p>Territorio cubierto: <b>${cub.size} de ${totalT} manzanas (${pc(cub.size, totalT)} %)</b></p>
       <p class="gris">Por los grupos: ${grupos} manzanas · En salidas generales: ${generales} manzanas</p></div>`;
   })();

@@ -57,7 +57,7 @@ async function celular(registro, extra = {}) {
 console.log("\nArchivos");
 const sw = readFileSync("sw.js", "utf8");
 const archivos = [...sw.matchAll(/"((?:tarjetas\/)?[\w.-]+\.(?:html|webmanifest|png|webp|jpg))"/g)].map(m => m[1]);
-ok(archivos.length >= 36, "el modo sin internet guarda la página y las 31 tarjetas", archivos.length + " archivos");
+ok(archivos.length >= 41, "el modo sin internet guarda la página y las 36 tarjetas", archivos.length + " archivos");
 const faltan = archivos.filter(f => !existsSync(f));
 ok(!faltan.length, "todos los archivos del modo sin internet existen", faltan.join(", "));
 ok(/const VERSION = "pradera-v\d+"/.test(sw), "sw.js tiene número de versión");
@@ -69,11 +69,11 @@ console.log("\nInicio y tarjetas");
   await p.goto(URL); await p.waitForTimeout(600);
   ok(await p.isVisible("#inicio"), "el inicio se muestra");
   await p.click("#verLista");
-  ok(await p.locator("#lista button").count() === 31, "la lista completa tiene 31 tarjetas");
+  ok(await p.locator("#lista button").count() === 36, "la lista completa tiene 36 tarjetas");
   await p.fill("#buscar", "27");
   ok((await p.textContent("#lista")).includes("Ciudad Jardín"), "buscar «27» encuentra Ciudad Jardín");
   await p.fill("#buscar", "floresta");
-  ok(await p.locator("#lista button").count() === 7, "buscar «floresta» (sin mayúscula) da las 6 de La Floresta y la 18 (Floresta II)");
+  ok(await p.locator("#lista button").count() === 9, "buscar «floresta» (sin mayúscula) da las 8 de La Floresta y la 19 (Floresta II)");
   await p.fill("#buscar", "jardin");
   ok(await p.locator("#lista button").count() === 2, "buscar «jardin» sin tilde encuentra Ciudad Jardín");
 
@@ -150,7 +150,7 @@ console.log("\nSalidas al servicio");
   const calc = await p.evaluate(() => {
     const f = k => deClave(k);
     const res = {
-      t1: tarjetaDel(f("2027-01-01")), t31: tarjetaDel(f("2027-01-31")), t32: tarjetaDel(f("2027-02-01")),
+      t1: tarjetaDel(f("2027-01-01")), t31: tarjetaDel(f("2027-01-31")), t32: tarjetaDel(f("2027-02-01")), t37: tarjetaDel(f("2027-02-06")),
       festivos2027: [...festivosDe(2027)].sort().join(" "),
       festivoHora: programa(lunesDe(f("2027-01-11")))[0].hora,
     };
@@ -165,7 +165,7 @@ console.log("\nSalidas al servicio");
     res.textoSemana = textoSemana(f("2026-12-28"));
     return res;
   });
-  ok(calc.t1 === 1 && calc.t31 === 31 && calc.t32 === 1, "1 de enero → tarjeta 1, 31 → 31, 1 de febrero → vuelve a la 1", JSON.stringify(calc));
+  ok(calc.t1 === 1 && calc.t31 === 31 && calc.t32 === 32 && calc.t37 === 1, "1 de enero → tarjeta 1, 1 de febrero → 32, 6 de febrero → vuelve a la 1", JSON.stringify(calc));
   ok(calc.festivos2027 === "2027-01-01 2027-01-11 2027-03-22 2027-03-25 2027-03-26 2027-05-01 2027-05-10 2027-05-31 2027-06-07 2027-07-05 2027-07-20 2027-08-07 2027-08-16 2027-10-18 2027-11-01 2027-11-15 2027-12-08 2027-12-25",
      "festivos de Colombia 2027 correctos", calc.festivos2027);
   ok(calc.festivoHora === "9:30 a. m.", "un lunes festivo, la salida de la mañana pasa a 9:30 a. m.", calc.festivoHora);
@@ -394,7 +394,7 @@ console.log("\nAsignación de tarjetas");
   const filasAntes = await admin.locator("#porTarjeta tr").count();
   await admin.click("#btnTodas"); await admin.waitForTimeout(200);
   const filasTodas = await admin.locator("#porTarjeta tr").count();
-  ok(filasAntes === 9 && filasTodas === 32 && /Ver menos/.test(await admin.textContent("#btnTodas")), "muestra 8 tarjetas y con «Ver todas» las 31", filasAntes + " / " + filasTodas);
+  ok(filasAntes === 9 && filasTodas === 37 && /Ver menos/.test(await admin.textContent("#btnTodas")), "muestra 8 tarjetas y con «Ver todas» las 36", filasAntes + " / " + filasTodas);
   await admin.click("#btnTodas");
   ok(/Toda la congregación[\s\S]*Territorio cubierto/.test(esf), "también está el total de toda la congregación");
 
@@ -403,7 +403,7 @@ console.log("\nAsignación de tarjetas");
   await admin.click("#btnRegistro"); await admin.waitForTimeout(900);
   const doc = await admin.textContent("#informeHoja");
   ok(await admin.isVisible("#informe") && ["Cómo trabajamos el territorio", "Avance por grupo", "Mes a mes", "El territorio, tarjeta por tarjeta", "Reportes de salida"].every(x => doc.includes(x)), "el botón muestra primero el informe con todas sus partes");
-  ok(await admin.locator("#informeHoja .tj").count() === 31 && await admin.locator("#informeHoja .mzs i.si").count() > 0, "el informe muestra las 31 tarjetas con las manzanas trabajadas en verde");
+  ok(await admin.locator("#informeHoja .tj").count() === 36 && await admin.locator("#informeHoja .mzs i.si").count() > 0, "el informe muestra las 36 tarjetas con las manzanas trabajadas en verde");
   ok(await admin.locator("#informeHoja .grupo").count() === 6 && await admin.locator("#informePestanas button").count() === 5, "trae los 6 grupos y los atajos a cada parte");
   const [descarga] = await Promise.all([admin.waitForEvent("download"), admin.click("#informeDescargar")]);
   const pdf = (await import("node:fs")).readFileSync(await descarga.path()).toString("latin1");
