@@ -70,12 +70,12 @@ console.log("\nInicio y tarjetas");
   ok(await p.isVisible("#inicio"), "el inicio se muestra");
   await p.click("#verLista");
   ok(await p.locator("#lista button").count() === 36, "la lista completa tiene 36 tarjetas");
-  await p.fill("#buscar", "27");
-  ok((await p.textContent("#lista")).includes("Ciudad Jardín"), "buscar «27» encuentra Ciudad Jardín");
+  await p.fill("#buscar", "31");
+  ok((await p.textContent("#lista")).includes("Ciudad Jardín"), "buscar «31» encuentra Ciudad Jardín");
   await p.fill("#buscar", "floresta");
   ok(await p.locator("#lista button").count() === 9, "buscar «floresta» (sin mayúscula) da las 8 de La Floresta y la 19 (Floresta II)");
   await p.fill("#buscar", "jardin");
-  ok(await p.locator("#lista button").count() === 2, "buscar «jardin» sin tilde encuentra Ciudad Jardín");
+  ok(await p.locator("#lista button").count() === 3, "buscar «jardin» sin tilde encuentra las 3 de Ciudad Jardín");
 
   await p.goto(URL + "#05"); await p.waitForTimeout(700);
   ok((await p.textContent("#titulo")) === "Territorio 05", "el enlace #05 abre la tarjeta 05");
