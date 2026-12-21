@@ -164,6 +164,26 @@
   .pubs-filtro button.on { background:var(--azul); border-color:var(--azul); color:#fff; }
   #pubsBuscar { width:100%; box-sizing:border-box; padding:8px; border-radius:8px; border:1px solid var(--borde); margin:4px 0 6px; font-size:.95em; }
   .lista-casas .sup { font-size:.8em; color:#9a7a12; font-weight:600; }
+  .sg-grupo { border-top:1px solid #eef2f4; padding:10px 0; }
+  .sg-grupo h4 { margin:0 0 6px; font-size:.98em; color:var(--azul); }
+  .sg-grupo h4 small { font-weight:600; color:#9a7a12; }
+  .sg-lista { list-style:none; margin:0 0 6px; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+  .sg-lista li { background:#eef4f7; border-radius:999px; padding:4px 6px 4px 12px; font-size:.9em; font-weight:600; color:var(--azul); display:flex; align-items:center; gap:4px; }
+  .sg-lista li.choca { background:#fdecea; color:#9b2c2c; }
+  .sg-lista li button { border:none; background:none; color:#b03a2e; font-size:1em; cursor:pointer; padding:0 4px; }
+  .sg-nueva { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .sg-nueva select, .sg-nueva input { padding:8px; border:1px solid var(--borde); border-radius:8px; font-size:16px; background:#fff; }
+  .sg-nueva select { flex:1 1 100%; } .sg-nueva input { flex:1 1 120px; min-width:120px; }
+  .sg-nueva button { flex:1 1 100%; }
+  .sg-nueva .a { color:var(--gris); font-size:.9em; }
+  .sg-tit { margin:16px 0 6px; font-family:var(--serif); color:var(--azul); }
+  .sg-dia { border:1px solid #e3eaee; border-radius:12px; padding:9px 11px; margin:0 0 8px; background:#fff; }
+  .sg-dia.libre { background:#f3f8ef; border-color:#d7e6cc; }
+  .sg-dia.alerta { border-color:#f0c2bd; background:#fff7f6; }
+  .sg-dia b.d { display:block; color:var(--azul); margin-bottom:3px; }
+  .sg-dia .l { font-size:.92em; margin:2px 0; }
+  .sg-dia .av { font-size:.88em; font-weight:600; margin-top:4px; }
+  .sg-dia .av.mal { color:#9b2c2c; } .sg-dia .av.bien { color:#3d6b2e; }
   details.casas summary { cursor:pointer; font-weight:700; color:var(--azul); font-size:1.02em; }
   .lista-casas { list-style:none; margin:0; padding:0; }
   .lista-casas li { padding:8px 0; border-bottom:1px solid #eef2f4; }
@@ -567,6 +587,14 @@
           <ul class="lista-casas" id="listaVarones"></ul>
           <div class="fila" style="margin-top:8px"><input id="varonNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otro hermano…"><button class="btn-guardar-sup" onclick="agregarVaron()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoVarones"></p>
+        </details>
+        <details class="casas" id="panelSalGrupos" ontoggle="if(this.open)pintarSalGrupos()">
+          <summary>🗓️ Salidas de los grupos (<span id="numSalGrupos">0</span>)</summary>
+          <p class="sub">Anota qué días y a qué hora sale cada grupo por su cuenta. Abajo se ve la semana completa junto a las salidas de la congregación, para que no choquen y no le falte apoyo a ninguna.</p>
+          <div id="salGrupos"></div>
+          <h4 class="sg-tit">La semana de un vistazo</h4>
+          <div id="sgSemana"></div>
+          <p class="aviso-guardar" id="avisoSalGrupos"></p>
         </details>
         <details class="casas" id="panelEsfuerzo" ontoggle="if(this.open)pintarEsfuerzo()">
           <summary>📊 Reportes por grupo (lo que predicó cada grupo)</summary>
@@ -1475,7 +1503,7 @@ function pintarAsignacion() {
       <div class="mini"><button onclick="devolver([${ns}])">Devolver todas</button></div></div>`;
   }).join("") || `<p class="gris">Ningún grupo tiene tarjetas asignadas.</p>`;
   $("quitarTodas").style.display = nums.length ? "flex" : "none";
-  pintarEsfuerzo();
+  pintarEsfuerzo(); pintarSalGrupos();
 }
 function elegirTarjeta(n, ir) {
   elegidas.has(n) && !ir ? elegidas.delete(n) : elegidas.add(n);
@@ -1539,7 +1567,7 @@ async function guardarAjuste(campo, clave_, valor, listo, dondeAviso) {
       mostrarSuper(); return;
     }
     AJUSTES = j.datos || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
-    pintarEncargados(); pintarAsignacion(); pintarMisTarjetas(); pintarSalidasAdmin(); pintarPubs();
+    pintarEncargados(); pintarAsignacion(); pintarMisTarjetas(); pintarSalidasAdmin(); pintarPubs(); pintarSalGrupos();
     avisoSup(listo, "ok");
   } catch (e) { avisoSup("Sin conexión. Intenta de nuevo con internet.", "espera"); mostrarSuper(); }
 }
@@ -1649,6 +1677,87 @@ function pintarEsfuerzo() {
       <p>Territorio cubierto: <b>${cub.size} de ${totalT} manzanas (${pc(cub.size, totalT)} %)</b></p>
       <p class="gris">Por los grupos: ${grupos} manzanas · En salidas generales: ${generales} manzanas</p></div>`;
   })();
+}
+// ===== Salidas de los grupos (cada grupo sale por su cuenta; se anota para que no choquen con las de la congregación) =====
+// Se guarda en «ajustes» → salidasGrupos: { "1": "0@09:00-11:00|3@14:30-16:30", … }  (día 0 = lunes … 6 = domingo)
+const DIAS_SEM = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+const DURACION_SALIDA = 120;   // una salida de la congregación se cuenta de 2 horas desde que empieza
+const aMin = h => { const m = /^(\d{1,2}):(\d{2})$/.exec(h || ""); return m ? +m[1] * 60 + +m[2] : null; };
+const minDeHora = t => { const m = /(\d{1,2}):(\d{2})\s*([ap])/i.exec(t || ""); if (!m) return null; let h = +m[1] % 12; if (m[3].toLowerCase() === "p") h += 12; return h * 60 + +m[2]; };
+const hora12 = h => { const n = aMin(h); if (n === null) return h; const H = Math.floor(n / 60), M = n % 60; return `${H % 12 || 12}:${String(M).padStart(2, "0")} ${H < 12 ? "a. m." : "p. m."}`; };
+function salidasDeGrupo(k) {
+  return String((AJUSTES.salidasGrupos || {})[k] || "").split("|").map(x => {
+    const m = /^([0-6])@(\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(x.trim()); return m ? { dia: +m[1], ini: m[2], fin: m[3] } : null;
+  }).filter(Boolean).sort((a, b) => a.dia - b.dia || a.ini.localeCompare(b.ini));
+}
+const seCruzan = (a1, a2, b1, b2) => a1 < b2 && b1 < a2;
+// Salida de la congregación de un día (horario fijo del programa) en minutos
+function salidaCongregacion(d) { const s = SALIDAS[d]; const i = s ? minDeHora(s.hora) : null; return i === null ? null : { ini: i, fin: i + DURACION_SALIDA, s }; }
+function pintarSalGrupos() {
+  if (!$("salGrupos") || $("salGrupos").contains(document.activeElement) && document.activeElement.tagName !== "BUTTON") return;   // no borrar lo que se está escribiendo
+  let total = 0;
+  $("salGrupos").innerHTML = GRUPOS.map((g, i) => {
+    const k = String(i + 1), l = salidasDeGrupo(k), sup = supDe(g); total += l.length;
+    const items = l.map((x, j) => {
+      const c = salidaCongregacion(x.dia), choca = c && seCruzan(aMin(x.ini), aMin(x.fin), c.ini, c.fin);
+      return `<li class="${choca ? "choca" : ""}" title="${choca ? "Choca con la salida de la congregación" : ""}">${choca ? "⚠️ " : ""}${DIAS_SEM[x.dia]} ${hora12(x.ini)} – ${hora12(x.fin)}<button title="Quitar" onclick="quitarSalGrupo('${k}',${j})">✕</button></li>`;
+    }).join("");
+    return `<div class="sg-grupo"><h4>${esc(g)}${sup ? ` <small>⭐ ${esc(sup)}</small>` : ""}</h4>
+      <ul class="sg-lista">${items || `<li class="gris" style="background:none;padding-left:0">Todavía no tiene días anotados.</li>`}</ul>
+      <div class="sg-nueva"><select id="sgDia${k}"><option value="">Día…</option>${DIAS_SEM.map((d, n) => `<option value="${n}">${d}</option>`).join("")}</select>
+        <input id="sgIni${k}" type="time" value="09:00" aria-label="Desde"><span class="a">a</span><input id="sgFin${k}" type="time" value="11:00" aria-label="Hasta">
+        <button class="btn-guardar-sup" onclick="agregarSalGrupo('${k}')">Agregar</button></div></div>`;
+  }).join("");
+  $("numSalGrupos").textContent = total;
+  // La semana de un vistazo: salida de la congregación + grupos que salen ese día
+  $("sgSemana").innerHTML = DIAS_SEM.map((dn, d) => {
+    const c = salidaCongregacion(d);
+    const gr = []; GRUPOS.forEach((g, i) => salidasDeGrupo(String(i + 1)).filter(x => x.dia === d).forEach(x => gr.push({ g, ...x, a: aMin(x.ini), b: aMin(x.fin) })));
+    const chocanCong = c ? gr.filter(x => seCruzan(x.a, x.b, c.ini, c.fin)) : [];
+    const entreGrupos = gr.filter((x, i) => gr.some((y, j) => j !== i && y.g !== x.g && seCruzan(x.a, x.b, y.a, y.b)));
+    const avisos = [];
+    if (chocanCong.length) avisos.push(`<div class="av mal">⚠️ ${chocanCong.map(x => esc(x.g)).join(", ")} sale${chocanCong.length > 1 ? "n" : ""} a la misma hora que la congregación: puede faltar apoyo.</div>`);
+    if (entreGrupos.length) avisos.push(`<div class="av mal">⚠️ ${[...new Set(entreGrupos.map(x => x.g))].map(esc).join(" y ")} salen a la misma hora.</div>`);
+    if (!gr.length) avisos.push(`<div class="av bien">✓ Ningún grupo sale este día: buen día para apoyar la salida de la congregación.</div>`);
+    else if (!chocanCong.length && !entreGrupos.length) avisos.push(`<div class="av bien">✓ Sin choques.</div>`);
+    const cls = chocanCong.length || entreGrupos.length ? "alerta" : !gr.length ? "libre" : "";
+    return `<div class="sg-dia ${cls}"><b class="d">${dn}</b>
+      ${c ? `<div class="l">⛪ Congregación: ${esc(c.s.hora)}${c.s.lugar ? " · " + esc(c.s.lugar) : ""}</div>` : ""}
+      ${gr.map(x => `<div class="l">👥 ${esc(x.g)}: ${hora12(x.ini)} – ${hora12(x.fin)}</div>`).join("")}
+      ${avisos.join("")}</div>`;
+  }).join("");
+}
+const avisoSalGrupos = (t, cl) => { $("avisoSalGrupos").textContent = t; $("avisoSalGrupos").className = "aviso-guardar " + (cl || ""); };
+async function guardarSalGrupos(k, lista, listo) {
+  const obj = { ...(AJUSTES.salidasGrupos || {}) };
+  const txt = lista.map(x => `${x.dia}@${x.ini}-${x.fin}`).join("|");
+  if (txt) obj[k] = txt; else delete obj[k];
+  avisoSalGrupos("Guardando…");
+  try {
+    const j = await enviarAdmin({ accion: "guardarDatos", nombre: "ajustes", cambio: { salidasGrupos: Object.keys(obj).length ? obj : null } });
+    if (!j.ok) {
+      avisoSalGrupos(j.error === "clave" ? "La clave ya no sirve: vuelve a entrar." : j.error === "bloqueado" ? "Demasiados intentos con la clave. Espera 15 minutos."
+        : j.error === "grande" ? "Hay demasiados datos para guardarlos." : "No se pudo guardar en el registro de Google.", "espera");
+      return pintarSalGrupos();
+    }
+    AJUSTES = j.datos || {}; localStorage.setItem("ajustes", JSON.stringify(AJUSTES));
+    pintarSalGrupos(); avisoSalGrupos(listo, "ok");
+  } catch (e) { avisoSalGrupos("Sin conexión. Intenta de nuevo con internet.", "espera"); pintarSalGrupos(); }
+}
+function agregarSalGrupo(k) {
+  const d = $("sgDia" + k).value, ini = $("sgIni" + k).value, fin = $("sgFin" + k).value;
+  if (d === "") return avisoSalGrupos("Elige el día.", "espera");
+  if (aMin(ini) === null || aMin(fin) === null) return avisoSalGrupos("Escribe la hora de inicio y de fin.", "espera");
+  if (aMin(fin) <= aMin(ini)) return avisoSalGrupos("La hora de fin debe ser después de la de inicio.", "espera");
+  const l = salidasDeGrupo(k);
+  if (l.some(x => x.dia === +d && seCruzan(aMin(x.ini), aMin(x.fin), aMin(ini), aMin(fin)))) return avisoSalGrupos("Ese grupo ya tiene una salida a esa hora ese día.", "espera");
+  if (l.length >= 7) return avisoSalGrupos("Máximo 7 salidas por grupo.", "espera");
+  guardarSalGrupos(k, [...l, { dia: +d, ini, fin }], `✓ Grupo ${k}: ${DIAS_SEM[d]} de ${hora12(ini)} a ${hora12(fin)}`);
+}
+async function quitarSalGrupo(k, j) {
+  const l = salidasDeGrupo(k), x = l[j]; if (!x) return;
+  if (!await preguntar(`¿Quitar la salida del Grupo ${k} del ${DIAS_SEM[x.dia].toLowerCase()} (${hora12(x.ini)})?`)) return;
+  guardarSalGrupos(k, l.filter((_, i) => i !== j), `✓ Quitada la salida del Grupo ${k} del ${DIAS_SEM[x.dia].toLowerCase()}.`);
 }
 // ===== Publicadores por grupo (privado: solo con la clave del administrador; nunca se guarda en el celular) =====
 let PUBS = null, filtroPubs = "";

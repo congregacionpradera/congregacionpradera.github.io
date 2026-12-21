@@ -412,6 +412,25 @@ console.log("\nAsignación de tarjetas");
   ok(!(await admin.locator("#tablero button", { hasText: /^Actualizar$/ }).count()), "ya no está el botón «Actualizar»: el panel se actualiza solo");
   await admin.click("#informe .barra button"); ok(!(await admin.isVisible("#informe")), "la vista del informe se cierra con la ✕");
 
+  // Salidas de los grupos (cada superintendente anota sus días)
+  await admin.click("#panelSalGrupos summary"); await admin.waitForTimeout(200);
+  ok(await admin.locator("#salGrupos .sg-grupo").count() === 6 && await admin.locator("#sgSemana .sg-dia").count() === 7, "la sección de salidas de los grupos muestra los 6 grupos y los 7 días");
+  await admin.selectOption("#sgDia1", "0"); await admin.fill("#sgIni1", "09:00"); await admin.fill("#sgFin1", "11:00");
+  await admin.click("#salGrupos .sg-grupo:nth-child(1) .sg-nueva button"); await admin.waitForTimeout(400);
+  ok(/0@09:00-11:00/.test((reg.ajustes.salidasGrupos || {})["1"] || ""), "se guarda el día y la hora de salida del Grupo 1", JSON.stringify(reg.ajustes.salidasGrupos));
+  ok(/misma hora que la congregación/.test(await admin.textContent("#sgSemana .sg-dia:nth-child(1)")), "avisa si un grupo sale el mismo día y hora que la salida de la congregación");
+  await admin.selectOption("#sgDia2", "1"); await admin.fill("#sgIni2", "08:00"); await admin.fill("#sgFin2", "10:00");
+  await admin.click("#salGrupos .sg-grupo:nth-child(2) .sg-nueva button"); await admin.waitForTimeout(400);
+  await admin.selectOption("#sgDia3", "1"); await admin.fill("#sgIni3", "09:00"); await admin.fill("#sgFin3", "11:00");
+  await admin.click("#salGrupos .sg-grupo:nth-child(3) .sg-nueva button"); await admin.waitForTimeout(400);
+  const martes = await admin.textContent("#sgSemana .sg-dia:nth-child(2)");
+  ok(/Grupo 2 y Grupo 3 salen a la misma hora/.test(martes) && !/misma hora que la congregación/.test(martes), "avisa si dos grupos salen a la misma hora, sin confundirlo con la salida de la tarde", martes);
+  ok(/Ningún grupo sale este día/.test(await admin.textContent("#sgSemana .sg-dia:nth-child(4)")), "marca los días libres, buenos para apoyar a la congregación");
+  await admin.locator("#salGrupos .sg-grupo:nth-child(1) .sg-lista button").click(); await admin.click("#preguntaSi"); await admin.waitForTimeout(400);
+  ok(!(reg.ajustes.salidasGrupos || {})["1"], "se puede quitar la salida de un grupo");
+  ok(/Del /.test(await admin.textContent("#salSemana")), "la semana del editor de salidas no se mezcla con la sección de los grupos");
+  await admin.click("#panelSalGrupos summary");
+
   // Publicadores por grupo (solo administrador)
   await admin.click("#panelPubs summary");
   ok(!(await admin.locator("#pubsPegar").count()) && !(await admin.locator("text=Agregar todos").count()), "ya no está «Pegar varios nombres» ni «Agregar todos»");
