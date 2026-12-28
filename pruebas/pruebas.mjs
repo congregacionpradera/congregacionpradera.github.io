@@ -376,7 +376,7 @@ ok(casasFijas.join("|") === "Casa de Benjamín Mejía|Casa de Graciela Velásque
   await admin.click("#panelVarones summary");
   ok(await admin.locator("#listaVarones li").count() === 27, "la lista de varones trae los 27 hermanos");
   await admin.fill("#varonNuevo", "Hermano Prueba"); await admin.click("#varonNuevo + button"); await admin.waitForTimeout(350);
-  ok(reg.ajustes.varones && reg.ajustes.varones.lista.split("|").length === 29 && reg.ajustes.varones.lista.endsWith("Hermano Prueba"), "se puede agregar un varón y queda guardado");
+  ok(reg.ajustes.varones && reg.ajustes.varones.lista.split("|").length === 28 && reg.ajustes.varones.lista.endsWith("Hermano Prueba"), "se puede agregar un varón y queda guardado");
   await admin.locator("#listaVarones li", { hasText: "Hermano Prueba" }).locator("button").click(); await admin.click("#preguntaSi"); await admin.waitForTimeout(350);
   ok(!reg.ajustes.varones.lista.includes("Hermano Prueba"), "se puede quitar un varón");
 
