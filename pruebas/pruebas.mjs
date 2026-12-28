@@ -169,7 +169,7 @@ console.log("\nSalidas al servicio");
   ok(calc.festivos2027 === "2027-01-01 2027-01-11 2027-03-22 2027-03-25 2027-03-26 2027-05-01 2027-05-10 2027-05-31 2027-06-07 2027-07-05 2027-07-20 2027-08-07 2027-08-16 2027-10-18 2027-11-01 2027-11-15 2027-12-08 2027-12-25",
      "festivos de Colombia 2027 correctos", calc.festivos2027);
   ok(calc.festivoHora === "9:30 a. m.", "un lunes festivo, la salida de la mañana pasa a 9:30 a. m.", calc.festivoHora);
-  ok(calc.vueltaCompleta && calc.nVarones === 28, "desde enero, en cada vuelta salen los 28 hermanos sin repetir", calc.nVarones);
+  ok(calc.vueltaCompleta && calc.nVarones === 27, "desde enero, en cada vuelta salen los 27 hermanos sin repetir", calc.nVarones);
   ok(calc.sinUwe, "desde enero ya no sale Uwe Bunk");
   ok(calc.diciembre, "diciembre sigue con la lista de antes");
   ok(calc.sinSeguidos, "nadie saca el grupo dos días seguidos (sábado-domingo ni domingo-sábado)");
@@ -279,7 +279,7 @@ console.log("\nAsignación de tarjetas");
   const nuevo = await celular(reg);
   await nuevo.goto(URL); await nuevo.waitForTimeout(800);
   ok((await nuevo.textContent("#quienSoy")).includes("¿Quién eres?"), "la primera vez pregunta «¿Quién eres?»");
-  ok(await nuevo.locator("#quienNombre option").count() === 29, "trae los 28 varones para elegir");
+  ok(await nuevo.locator("#quienNombre option").count() === 28, "trae los 27 varones para elegir");
   await nuevo.selectOption("#quienNombre", finde); await nuevo.selectOption("#quienGrupo", "Grupo 2"); await nuevo.click("#quienSoy .si");
   ok((await nuevo.textContent("#quienSoy")).includes(finde + " · Grupo 2") && (await nuevo.textContent("#avisos")).includes("Te toca sacar el grupo"), "al elegir su nombre ya le avisa su turno", finde);
   await nuevo.reload(); await nuevo.waitForTimeout(600);
@@ -329,11 +329,11 @@ console.log("\nAsignación de tarjetas");
 
   // Lugar de salida del grupo y recálculo con reportes nuevos
   await admin.click("#panelCasas summary");
-  ok(await admin.locator("#listaCasas li").count() === 15, "la lista de casas trae las 15 casas");
+  ok(await admin.locator("#listaCasas li").count() === 14, "la lista de casas trae las 14 casas");
   const casaG2 = async nombre => { await admin.locator("#listaCasas li", { hasText: nombre }).locator(".marcas button >> text=2").click(); await admin.waitForTimeout(350); };
-  await casaG2("Familia Ocampo"); await casaG2("Casa de Elsy Marín");
-  ok(reg.ajustes.lugares && reg.ajustes.lugares["2"] === "Familia Ocampo|Casa de Elsy Marín", "marcar casas para el Grupo 2 las guarda", JSON.stringify(reg.ajustes.lugares && reg.ajustes.lugares["2"]));
-  ok(!reg.ajustes.lugares.dom.split("|").includes("Familia Montoya") && reg.ajustes.lugares.dom.split("|").length === 10, "el domingo trae 10 casas (sin Montoya, Víctor Morales, Hernán Londoño, Espejo ni Jorge Gómez)");
+  await casaG2("Familia Enrique Pineda"); await casaG2("Casa de Elsy Marín");
+  ok(reg.ajustes.lugares && reg.ajustes.lugares["2"] === "Familia Enrique Pineda|Casa de Elsy Marín", "marcar casas para el Grupo 2 las guarda", JSON.stringify(reg.ajustes.lugares && reg.ajustes.lugares["2"]));
+  ok(!reg.ajustes.lugares.dom.split("|").includes("Familia Montoya") && reg.ajustes.lugares.dom.split("|").length === 9, "el domingo trae 9 casas (sin Montoya, Víctor Morales, Hernán Londoño, Espejo ni Jorge Gómez)");
   await admin.fill("#casaNueva", "Casa de Prueba"); await admin.click("#casaNueva + button"); await admin.waitForTimeout(350);
   ok(reg.ajustes.lugares.todas.endsWith("Casa de Prueba"), "se puede agregar una casa nueva");
   for (const n of Object.keys(reg.asignaciones)) delete reg.asignaciones[n];
@@ -341,7 +341,7 @@ console.log("\nAsignación de tarjetas");
   [6, 7, 8].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 2", desde: hace(10), hasta: hace(-30) });
   await admin.evaluate(() => cargarAdmin()); await admin.waitForTimeout(900);
   const sem = await admin.evaluate(() => { semanaAdmin = conDias(lunesDe(hoy()), 7); return programa(semanaAdmin).map(d => [d.tarjeta, d.grupo, d.lugar]); });
-  ok(sem[1][1] === "Grupo 2" && ["Familia Ocampo", "Casa de Elsy Marín"].includes(sem[1][2]), "el martes apoya al Grupo 2, en una de sus casas", JSON.stringify(sem[1]));
+  ok(sem[1][1] === "Grupo 2" && ["Familia Enrique Pineda", "Casa de Elsy Marín"].includes(sem[1][2]), "el martes apoya al Grupo 2, en una de sus casas", JSON.stringify(sem[1]));
   ok(sem[0][1] === "Grupo 1", "el lunes apoya al Grupo 1");
   ok(reg.ajustes.lugares.dom.split("|").includes(sem[6][2]), "el domingo es en una casa de la lista del domingo", sem[6][2]);
   const sem2 = await admin.evaluate(() => programa(conDias(semanaAdmin, 7))[1][2]);
@@ -356,7 +356,7 @@ console.log("\nAsignación de tarjetas");
   [16, 17, 18, 19].forEach(n => reg.asignaciones[n] = { grupo: "Grupo 2", desde: hace(10), hasta: hace(-30) });
   await admin.evaluate(() => cargarAdmin()); await admin.waitForTimeout(900);
   const dom = await admin.evaluate(() => { const d = programa(semanaAdmin)[6]; return [d.grupo, d.lugar]; });
-  ok(dom[0] === "Grupo 2" && ["Familia Ocampo", "Casa de Elsy Marín"].includes(dom[1]), "el domingo apoya a uno de los 3 más atrasados que tenga cerca una casa del domingo", JSON.stringify(dom));
+  ok(dom[0] === "Grupo 2" && ["Familia Enrique Pineda", "Casa de Elsy Marín"].includes(dom[1]), "el domingo apoya a uno de los 3 más atrasados que tenga cerca una casa del domingo", JSON.stringify(dom));
 
   // Con 5 grupos: el sábado sobra y apoya al más atrasado; cada día un grupo distinto
   for (const n of Object.keys(reg.asignaciones)) delete reg.asignaciones[n];
@@ -369,10 +369,12 @@ console.log("\nAsignación de tarjetas");
   ok(cinco[5][1] && cinco[5][1] !== "Grupo 6" && cinco[6][1] && cinco[5][1] !== cinco[6][1], "el sábado y el domingo que sobran apoyan a grupos atrasados distintos", JSON.stringify(cinco.slice(5)));
 
   const lunesEnero = await admin.evaluate(() => [programa(deClave("2026-12-28"))[0].enc, programa(deClave("2027-01-04"))[0].enc]);
-  ok(lunesEnero[0] === "Javier Marín" && lunesEnero[1] === "Alirio Morales", "Javier Marín saca el lunes hasta diciembre; desde enero, Alirio Morales", lunesEnero.join(" / "));
+  ok(lunesEnero[0] === "Javier Marín" && lunesEnero[1] === "Juan Pablo Londoño", "Javier Marín saca el lunes hasta diciembre; desde enero, Juan Pablo Londoño", lunesEnero.join(" / "));
+const casasFijas = await admin.evaluate(() => [SALIDAS[0], SALIDAS[1]].flatMap(s => ["2026-12-31", "2027-01-01"].map(k => lugarFijo(s, deClave(k)))));
+ok(casasFijas.join("|") === "Casa de Benjamín Mejía|Casa de Graciela Velásquez|Familia Ocampo|Familia Darío Chalarca", "las casas fijas del lunes y del martes cambian el 1 de enero de 2027", casasFijas.join(" / "));
 
   await admin.click("#panelVarones summary");
-  ok(await admin.locator("#listaVarones li").count() === 28, "la lista de varones trae los 28 hermanos");
+  ok(await admin.locator("#listaVarones li").count() === 27, "la lista de varones trae los 27 hermanos");
   await admin.fill("#varonNuevo", "Hermano Prueba"); await admin.click("#varonNuevo + button"); await admin.waitForTimeout(350);
   ok(reg.ajustes.varones && reg.ajustes.varones.lista.split("|").length === 29 && reg.ajustes.varones.lista.endsWith("Hermano Prueba"), "se puede agregar un varón y queda guardado");
   await admin.locator("#listaVarones li", { hasText: "Hermano Prueba" }).locator("button").click(); await admin.click("#preguntaSi"); await admin.waitForTimeout(350);
