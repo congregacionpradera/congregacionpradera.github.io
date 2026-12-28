@@ -433,7 +433,7 @@
   <h1>Bienvenido, querido capitán</h1>
   <p>Si estás aquí es porque Jehová ha visto tu capacidad para ayudar a dirigir a su pueblo (Hechos 5:42).</p>
   <div class="recordatorio">
-    <b>RECORDATORIO:</b> Con el fin de imitar el orden de Jehová, por favor reporta siempre el número de la tarjeta y la letra de la manzana que fue hecha.
+    <b>RECORDATORIO:</b> Con el fin de imitar el orden de Jehová, por favor <b>REPORTAR SIEMPRE</b> 🙏<br><b>[ #Tarjeta y Letra]</b>
   </div>
 </header>
 
@@ -1396,7 +1396,7 @@ const numGrupo = g => String(GRUPOS.indexOf(g) + 1);
 const supDe = g => (AJUSTES.superintendentes || {})[numGrupo(g)] || "";
 const auxDe = g => (AJUSTES.auxiliares || {})[numGrupo(g)] || "";   // auxiliar del grupo, igual que el superintendente
 // Casas de cada grupo (y del domingo, clave "dom"): varias, separadas por «|»; se turnan semana a semana
-const CASAS_INICIALES = ["Familia Ocampo", "Familia Espejo", "Familia Montoya", "Casa de Elsy Marín", "Familia Morales (Carmenza y Alirio)",
+const CASAS_INICIALES = ["Familia Espejo", "Familia Montoya", "Casa de Elsy Marín", "Familia Morales (Carmenza y Alirio)",
   "Familia Morales (Víctor Morales)", "Casa de Graciela Velásquez", "Familia Enrique Pineda", "Familia Darío Chalarca", "Familia Diego Orozco",
   "Familia Hernán Londoño", "Familia Daniel Henao", "Familia Jaime Gómez", "Familia Jorge Gómez", "Familia Luis Castrillón"];
 const NO_DOMINGO = ["Familia Montoya", "Familia Morales (Víctor Morales)", "Familia Hernán Londoño", "Familia Espejo", "Familia Jorge Gómez"];
@@ -1722,7 +1722,7 @@ function pintarSalGrupos() {
     else if (!chocanCong.length && !entreGrupos.length) avisos.push(`<div class="av bien">✓ Sin choques.</div>`);
     const cls = chocanCong.length || entreGrupos.length ? "alerta" : !gr.length ? "libre" : "";
     return `<div class="sg-dia ${cls}"><b class="d">${dn}</b>
-      ${c ? `<div class="l">⛪ Congregación: ${esc(c.s.hora)}${c.s.lugar ? " · " + esc(c.s.lugar) : ""}</div>` : ""}
+      ${c ? `<div class="l">⛪ Congregación: ${esc(c.s.hora)}${c.s.lugar ? " · " + esc(lugarFijo(c.s, hoy())) : ""}</div>` : ""}
       ${gr.map(x => `<div class="l">👥 ${esc(x.g)}: ${hora12(x.ini)} – ${hora12(x.fin)}</div>`).join("")}
       ${avisos.join("")}</div>`;
   }).join("");
@@ -1983,8 +1983,8 @@ function pintarAsignadaVisor() {
 // ===== Salidas al servicio =====
 // Salida de cada día (lunes a domingo). enc: null = lo saca un hermano de la lista del fin de semana.
 const SALIDAS = [
-  { dia:"Lunes",     hora:"9:15 a. m.", lugar:"Casa de Benjamín Mejía", enc:"Javier Marín", encHasta:"2027-01-01", encDespues:"Alirio Morales" },   // Javier Marín hasta diciembre de 2026; desde enero, Alirio Morales
-  { dia:"Martes",    hora:"2:30 p. m.", lugar:"Familia Ocampo",         enc:"Luis Castrillón" },
+  { dia:"Lunes",     hora:"9:15 a. m.", lugar:"Casa de Benjamín Mejía", lugarHasta:"2027-01-01", lugarDespues:"Casa de Graciela Velásquez", enc:"Javier Marín", encHasta:"2027-01-01", encDespues:"Juan Pablo Londoño" },   // Javier Marín hasta diciembre de 2026; desde enero, Juan Pablo Londoño
+  { dia:"Martes",    hora:"2:30 p. m.", lugar:"Familia Ocampo", lugarHasta:"2027-01-01", lugarDespues:"Familia Darío Chalarca", enc:"Luis Castrillón" },
   { dia:"Miércoles", hora:"9:15 a. m.", lugar:"Familia Castrillón",     enc:"Daniel Henao" },
   { dia:"Jueves",    hora:"9:15 a. m.", lugar:"Familia Pineda",         enc:"Jorge Betancourt" },
   { dia:"Viernes",   hora:"2:30 p. m.", lugar:"Casa de Elsy Marín",     enc:"Enrique Pineda" },
@@ -2009,11 +2009,12 @@ const ENCARGADOS_FINDE = [
 // El administrador la puede cambiar en «Varones que sacan el grupo» (se guarda en «ajustes» → varones.lista).
 const VARONES_INICIALES = [
   "Enrique Pineda", "Darío Chalarca", "Diego Orozco", "Hernán Londoño", "Juan David Bunk", "José Daniel Henao", "Jaime Gómez",
-  "Jorge Gómez", "Genderson Ocampo", "Carlos Mario Buitrago", "Benjamín Arango", "Jhon Eider Montoya Jiménez", "Luis Castrillón",
-  "Juan Manuel Henao", "Jorge Iván Betancourth", "Jhojan Felipe Duque", "Hayderson Espejo", "Orlando Franco", "Jhonatan Jehu Infante",
+  "Jorge Gómez", "Carlos Mario Buitrago", "Benjamín Arango", "Jhon Eider Montoya Jiménez", "Luis Castrillón", "Juan Camilo Zamora",
+  "Juan Manuel Henao", "Jorge Iván Betancourth", "Hayderson Espejo", "Orlando Franco", "Jhonatan Jehu Infante",
   "Nelson Javier Jiménez", "Juan Pablo Londoño", "Danilo Giraldo",
   "Alirio Morales", "Víctor Morales", "César Augusto Murillo", "Ricardo Andrés Salgado", "Víctor Sánchez", "José Jairo Solís",
 ];
+const lugarFijo = (s, f) => s.lugarHasta && clave(f) >= s.lugarHasta ? s.lugarDespues : s.lugar;
 const SEMANA_LISTA_NUEVA = "2027-01-04";   // desde este lunes se usa la lista de varones nueva (diciembre sigue igual)
 const listaVarones = () => { const l = String((AJUSTES.varones || {}).lista || "").split("|").map(x => x.trim()).filter(Boolean); return l.length ? l : VARONES_INICIALES; };
 const SEMANA_CERO = "2026-12-14";   // primera semana de la rotación (lunes)
@@ -2151,7 +2152,7 @@ function programa(lunes) {
     const tarjeta = valida(ch.tarjeta) ? Number(ch.tarjeta) : valida(auto) ? Number(auto) : tarjetaDel(f);
     const asg = ASIG[tarjeta];
     const grupo = asg && asg.grupo && (!asg.desde || asg.desde <= clave(f)) ? asg.grupo : "";   // solo si ese día la asignación ya empezó
-    const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: (i === 6 ? lugarDomingo(grupo, lunes) : grupo && lugarTurno(numGrupo(grupo), lunes)) || s.lugar,
+    const base = { hora: festivo && s.hora.includes("a. m.") ? HORA_FESTIVO : s.hora, lugar: (i === 6 ? lugarDomingo(grupo, lunes) : grupo && lugarTurno(numGrupo(grupo), lunes)) || lugarFijo(s, f),
                    enc: s.encHasta && clave(f) >= s.encHasta ? (s.encDespues || "Por asignar") : s.enc || encargadoFinde(lunes, i === 5), tarjeta: valida(auto) ? Number(auto) : tarjetaDel(f) };
     const d = { i, f, dia: s.dia, festivo, base, ...base, ...ch };
     d.tarjeta = tarjeta; d.grupo = grupo;
