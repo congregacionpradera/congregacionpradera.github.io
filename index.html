@@ -29,28 +29,36 @@
     --acento-claro:#e6f0f3;
     --texto:#1f2a30; --gris:#5b6770; --borde:#d9e2e6;
     --serif: Georgia, "Times New Roman", serif;
+    --cabecera:url("cabecera.webp");
+    --fondo:url("fondo.webp");
   }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:#eef3f5; color:var(--texto); line-height:1.45; }
-  body::before { content:""; position:fixed; inset:0; z-index:-1;
+  body::before { content:""; position:fixed; inset:0; z-index:-3;
     background:linear-gradient(#eef3f5, #e3ebe4); }
   /* La imagen se ve completa debajo del buscador */
   /* La imagen cubre todo el inicio; el título y el buscador son semitransparentes para que se vea a Jesús */
-  #inicio { margin:0 -16px; padding:18px 16px 24px; min-height:520px;
-    background:url("fondo.webp") 48% 22% / cover no-repeat; }
-  @media (min-width:700px) { #inicio { margin:0; border-radius:14px; } }
-  #inicio .invita { background:rgba(255,255,255,.7); }
+  #inicio { display:flex; flex-direction:column; justify-content:flex-end; margin:-40px -16px 0; padding:44px 16px 14px; min-height:520px; position:relative; }
+  /* Las dos imágenes del inicio son un solo cuadro: la de abajo entra por debajo del encabezado y la del pastor se desvanece sobre ella */
+  #inicio::before { content:""; position:absolute; z-index:-2; left:0; right:0; top:-90px; bottom:-76px; max-height:max(720px, 100vh); pointer-events:none;
+    background:var(--fondo) 48% 48px / auto 100% no-repeat; filter:saturate(1.12) contrast(1.1);
+    -webkit-mask-image:linear-gradient(transparent 48px, #000 100px, #000 calc(100% - 110px), transparent); mask-image:linear-gradient(transparent 48px, #000 100px, #000 calc(100% - 110px), transparent); }
+  @media (max-width:699px) and (min-height:700px) { #inicio { padding-top:112px; } }
+  #instalar[style*="flex"] ~ #inicio, .estado:not(:empty) ~ #inicio { margin-top:0; padding-top:18px; }
+  @media (min-width:700px) { #inicio::before { background-size:cover; background-position:50% 30%; } }
+  @media (min-width:900px) { body { overflow-x:clip; } #inicio { margin:-40px 0 0; padding:70px 0 20px; } #inicio::before { left:50%; right:auto; width:100vw; margin-left:-50vw; } }
+  #inicio .invita { background:rgba(255,255,255,.6); }
   /* El botón de administrador va entre la imagen y el pie, solo en el inicio */
   .zona-admin { padding:14px 0 0; }
   .zona-admin .btn-admin { margin:0 auto; }
   #inicio[style*="none"] + .zona-admin { display:none; }
-  #inicio #buscar { background:rgba(255,255,255,.75); }
+  #inicio #buscar { background:rgba(255,255,255,.85); }
 
   /* Encabezado */
-  header { background:linear-gradient(135deg, #1f3b4d 0%, #1b5468 100%); color:#fff; padding:14px 16px 12px; text-align:center; box-shadow:0 2px 10px rgba(0,0,0,.18); border-bottom:3px solid #d9b45a; }
-  header h1 { font-family:var(--serif); font-weight:700; font-size:1.45em; letter-spacing:.5px; margin:0 0 4px; }
-  header p { margin:4px auto; max-width:640px; font-size:.9em; opacity:.95; }
-  .recordatorio { max-width:640px; margin:8px auto 0; background:rgba(255,255,255,.1); border-left:3px solid #d9b45a; border-radius:6px; padding:5px 10px; text-align:left; font-size:.78em; line-height:1.35; }
+  header h1 { font-family:var(--serif); font-weight:700; font-size:1.8em; line-height:1.2; letter-spacing:.5px; margin:0 0 2px; text-shadow:0 0 10px rgba(255,248,230,.9); }
+  header p { margin:4px auto; max-width:640px; font-size:.945em; font-weight:600; text-shadow:0 0 8px rgba(255,248,230,.95); }
+  .cita { display:table; margin:6px auto 2px; padding:2px 12px; border:1px solid #d9b45a; border-radius:999px; background:rgba(31,59,77,.82); color:#f6dc97; text-shadow:none; font-family:var(--serif); font-weight:700; letter-spacing:.3px; }
+  .recordatorio { max-width:640px; margin:8px auto 0; background:rgba(22,50,67,.64); border:1px solid rgba(255,255,255,.14); border-left:3px solid #d9b45a; border-radius:10px; padding:7px 12px; text-align:left; font-size:.82em; line-height:1.35; }
   .recordatorio b { color:#f1d48a; letter-spacing:.5px; }
 
   main { max-width:900px; margin:0 auto; padding:16px; }
@@ -71,7 +79,7 @@
   #instalar .cerrar { background:none; color:var(--gris); padding:4px 8px; font-size:1.2em; }
 
   /* Búsqueda */
-  .invita { text-align:center; margin:0 0 10px; background:rgba(255,255,255,.92); border-radius:12px; padding:6px 10px; }
+  .invita { text-align:center; margin:0 0 10px; background:rgba(255,255,255,.82); border-radius:12px; padding:6px 10px; }
   .invita h2 { font-family:var(--serif); color:var(--azul); font-size:1.1em; margin:0; }
   .invita p { margin:2px 0 0; color:var(--gris); font-size:.85em; }
   #buscar { width:100%; padding:14px 16px; font-size:1.05em; border:2px solid var(--borde); border-radius:12px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,.06); }
@@ -79,8 +87,13 @@
   .lista { list-style:none; padding:0; margin:14px 0 0; display:grid; gap:8px; }
   .lista button { width:100%; display:flex; align-items:center; gap:12px; padding:12px; background:#fff; border:1px solid var(--borde); border-radius:12px; font-size:1.02em; text-align:left; cursor:pointer; color:var(--texto); box-shadow:0 1px 3px rgba(0,0,0,.05); }
   .lista button:active { background:var(--acento-claro); }
-  .ver-lista { display:block; width:100%; margin:10px 0 0; padding:11px; border:2px solid var(--azul); border-radius:12px; background:rgba(255,255,255,.85); color:var(--azul); font-size:1em; font-weight:700; cursor:pointer; }
-  .lista li.cabeza { margin:10px 2px 0; font-family:var(--serif); font-weight:700; color:var(--azul); font-size:1.05em; background:rgba(255,255,255,.85); border-radius:8px; padding:4px 10px; justify-self:start; }
+  /* «Ver lista» va dentro de la misma línea del buscador, en la punta derecha */
+  .linea-buscar { position:relative; }
+  .linea-buscar #buscar { padding-right:122px; text-overflow:ellipsis; }
+  .ver-lista { position:absolute; right:7px; top:7px; bottom:7px; padding:0 12px; border:0; border-radius:8px; background:rgba(31,59,77,.9); color:#fff; font-size:.9em; font-weight:700; white-space:nowrap; cursor:pointer; }
+  .ver-lista:focus-visible { outline:3px solid var(--acento); outline-offset:2px; }
+  @media (max-width:350px) { .linea-buscar #buscar { padding-left:11px; padding-right:106px; font-size:16px; } .ver-lista { padding:0 9px; font-size:.82em; } }
+  .lista li.cabeza { margin:10px 2px 0; font-family:var(--serif); font-weight:700; color:var(--azul); font-size:1.05em; background:rgba(255,255,255,.75); border-radius:8px; padding:4px 10px; justify-self:start; }
   .num { flex:none; width:46px; height:36px; border-radius:8px; background:var(--acento); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
   .vacio { text-align:center; color:var(--gris); padding:20px; background:#fff; border-radius:12px; }
 
@@ -147,7 +160,9 @@
   .grupos button { font-size:.95em; height:auto; min-height:42px; padding:6px 14px; line-height:1.2; }
   .grupos button small { display:block; font-weight:600; font-size:.78em; color:#1f6b3b; }
   .grupos button small.sin { color:var(--gris); font-weight:500; }
-  details.casas { border:1px solid var(--borde); border-radius:12px; padding:10px 12px; margin:14px 0 10px; background:#fbfcfc; }
+  details.casas { border:1px solid var(--borde); border-radius:14px; padding:0 12px; margin:10px 0; background:#fff; transition:border-color .25s, box-shadow .25s; }
+  details.casas[open] { border-color:var(--acento); box-shadow:0 4px 14px rgba(31,59,77,.1); padding-bottom:12px; }
+  details.casas[open] > :not(summary) { animation:entrar .3s ease both; }
   .esf { border:1px solid #e3eaee; border-radius:10px; padding:9px 11px; margin:8px 0; background:#fff; }
   .esf h4 { margin:0 0 6px; font-size:.95em; color:var(--azul); }
   .esf p { margin:4px 0; font-size:.88em; }
@@ -184,13 +199,25 @@
   .sg-dia .l { font-size:.92em; margin:2px 0; }
   .sg-dia .av { font-size:.88em; font-weight:600; margin-top:4px; }
   .sg-dia .av.mal { color:#9b2c2c; } .sg-dia .av.bien { color:#3d6b2e; }
-  details.casas summary { cursor:pointer; font-weight:700; color:var(--azul); font-size:1.02em; }
+  details.casas summary, .fila-panel { display:flex; align-items:center; gap:11px; min-height:58px; padding:9px 0; box-sizing:border-box; cursor:pointer; list-style:none; font-weight:700; color:var(--azul); font-size:1em; line-height:1.25; -webkit-tap-highlight-color:transparent; }
+  details.casas summary::-webkit-details-marker { display:none; }
+  .fila-panel { width:100%; padding:9px 12px; margin:10px 0; border:1px solid var(--borde); border-radius:14px; background:#fff; font-family:inherit; text-align:left; }
+  details.casas summary i, .fila-panel i { flex:none; width:36px; height:36px; display:grid; place-items:center; border-radius:10px; background:#f6efdd; font-style:normal; transition:transform .25s; }
+  details.casas summary span, .fila-panel span { flex:1; min-width:0; }
+  details.casas summary small { display:block; margin-top:1px; font-weight:400; font-size:.82em; color:var(--gris); }
+  details.casas summary em { flex:none; min-width:30px; box-sizing:border-box; padding:3px 9px; border-radius:999px; background:var(--acento-claro); color:#1b6a80; font-style:normal; font-size:.85em; text-align:center; }
+  details.casas summary::after, .fila-panel::after { content:""; flex:none; width:8px; height:8px; margin:0 5px 0 2px; border:solid #8a6a2a; border-width:0 2px 2px 0; transform:rotate(-45deg); transition:transform .25s; }
+  details.casas[open] summary::after { transform:translateY(-2px) rotate(45deg); }
+  details.casas summary:active i, .fila-panel:active i { transform:scale(.92); }
+  details.casas summary:focus-visible, .fila-panel:focus-visible { outline:3px solid var(--acento); outline-offset:2px; border-radius:14px; }
+  @media (hover:hover) { details.casas:hover, .fila-panel:hover { border-color:var(--acento); } }
   .lista-casas { list-style:none; margin:0; padding:0; }
   .lista-casas li { padding:8px 0; border-bottom:1px solid #eef2f4; }
   .lista-casas li:last-child { border-bottom:none; }
   .lista-casas li.cab-pubs { margin-top:12px; padding:7px 10px; border-radius:8px; background:#eef4f6; color:var(--azul); font-weight:700; font-size:.92em; border-bottom:none; }
   .lista-casas li.cab-pubs.falta { background:#fdf1e6; color:#9a5a12; margin-top:4px; }
   .lista-casas .nom { display:flex; justify-content:space-between; gap:8px; font-weight:600; color:var(--azul); }
+  .lista-casas li:nth-child(even) .nom { color:var(--gris); }   /* un nombre oscuro y uno gris, para no perderse en la lista */
   .lista-casas .nom button { border:none; background:none; color:#b03a2e; font-size:1.1em; cursor:pointer; padding:0 4px; }
   .lista-casas .marcas { display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
   .lista-casas .marcas button { min-width:34px; height:30px; padding:0 8px; border-radius:999px; border:1.5px solid #c9d6dc; background:#f4f7f8; color:var(--azul); font-weight:700; font-size:.85em; cursor:pointer; }
@@ -214,14 +241,15 @@
   .mazo:focus-visible { outline:3px solid var(--acento); outline-offset:-3px; border-radius:14px; }
   .mazo small { display:block; margin-top:2px; font-weight:400; font-size:.82em; color:var(--gris); }
   .abanico { flex:none; display:flex; padding:6px 8px 4px 0; }
-  .abanico i { width:29px; height:40px; margin-left:-19px; border-radius:6px; border:1.5px solid var(--acento); background:#fff; color:var(--acento); display:grid; place-items:center;
+  .abanico i { width:29px; height:40px; margin-left:-19px; border-radius:6px; border:1.5px solid #6d8593; background:var(--crema, #fff); color:var(--tinta, var(--acento)); display:grid; place-items:center;
     font-style:normal; font-weight:700; font-size:.78em; box-shadow:-1px 1px 3px rgba(31,59,77,.18); transform-origin:50% 130%; transform:rotate(calc(var(--k) * 3deg)); transition:transform .35s cubic-bezier(.3,1.4,.5,1), margin .35s, background .25s, color .25s; }
   .abanico i:first-child { margin-left:0; }
-  .abanico i.hecha { border-color:#2e8b57; color:#2e8b57; }
+  .abanico i.hecha { border-color:#fff; background:#2e8b57; color:#fff; }
+  .mazo .enc { font-weight:600; color:var(--gris); }
+  .grupo-asig .asig b { color:var(--tinta, inherit); }
   @media (hover:hover) { .mazo:hover .abanico i { transform:rotate(calc(var(--k) * 6deg)); } }
-  .abierto .abanico i, .abierto .mazo:hover .abanico i { margin-left:-11px; transform:rotate(calc(var(--k) * 8deg)); background:var(--acento); color:#fff; border-color:#fff; }
+  .abierto .abanico i, .abierto .mazo:hover .abanico i { margin-left:-11px; transform:rotate(calc(var(--k) * 8deg)); }
   .abierto .abanico i:first-child { margin-left:0; }
-  .abierto .abanico i.hecha { background:#2e8b57; }
   .cajon { display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .32s ease, visibility 0s .32s; }
   .abierto .cajon { grid-template-rows:1fr; visibility:visible; transition:grid-template-rows .32s ease; }
   .cajon > div { overflow:hidden; min-height:0; padding:0 14px; }
@@ -238,12 +266,12 @@
   .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
   .chips button { border:1px solid var(--borde); background:#f6f8f9; border-radius:999px; padding:2px 9px; font-size:.82em; cursor:pointer; color:var(--azul); }
   #avisos { margin:0 0 8px; display:grid; gap:6px; }
-  #avisos > div { background:rgba(255,255,255,.94); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); display:flex; gap:8px; align-items:flex-start; }
+  #avisos > div { background:rgba(255,255,255,.84); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); display:flex; gap:8px; align-items:flex-start; }
   #avisos > div.turno { border-left-color:#2e8b57; }
   #avisos > div.urgente { border-left-color:#c0392b; }
   #avisos > div span:first-child { font-size:1.15em; line-height:1.2; }
   #avisos .cerrar-aviso { margin-left:auto; background:none; border:0; color:#8a96a8; font-size:1.2em; line-height:1; padding:0 2px; cursor:pointer; }
-  #quienSoy > div { background:rgba(255,255,255,.96); border-left:4px solid var(--acento); border-radius:10px; padding:9px 11px; margin:0 0 8px; font-size:.88em; color:var(--azul); }
+  #quienSoy > div { background:rgba(255,255,255,.86); border-left:4px solid var(--acento); border-radius:10px; padding:9px 11px; margin:0 0 8px; font-size:.88em; color:var(--azul); }
   #quienSoy select { width:100%; margin:6px 0; padding:8px; border-radius:8px; border:1px solid var(--borde); font-size:1em; }
   #quienSoy .botones { display:flex; gap:8px; flex-wrap:wrap; }
   #quienSoy .botones button { padding:7px 12px; border-radius:8px; border:1px solid var(--borde); background:#fff; color:var(--azul); font-weight:600; cursor:pointer; }
@@ -336,10 +364,16 @@
   #pregunta button.si { background:#b03a2e; border-color:#b03a2e; color:#fff; }
   .avance-grupos { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
   .avance-grupos span { background:#eef4f6; border-radius:8px; padding:3px 8px; font-size:.82em; }
-  #misTarjetas { margin:0 0 10px; }
-  #misTarjetas > div { background:rgba(255,255,255,.92); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); }
+  #misTarjetas { margin:10px 0 0; }
+  #misTarjetas:empty { margin:0; }
+  #misTarjetas > div { background:rgba(255,255,255,.82); border-left:4px solid var(--acento); border-radius:10px; padding:7px 10px; font-size:.86em; color:var(--azul); }
   #misTarjetas > div.vencida { border-left-color:#c0392b; }
   #misTarjetas .chips button { background:#fff; }
+  #misTarjetas .chips { display:none; margin-top:7px; }
+  #misTarjetas .abierta .chips { display:flex; animation:bajar .25s ease; }
+  #misTarjetas .ver-grupo { display:block; width:100%; margin-top:6px; padding:7px 10px; border:1.5px solid var(--acento); border-radius:999px; background:rgba(255,255,255,.9); color:var(--acento); font:inherit; font-weight:700; cursor:pointer; }
+  #misTarjetas .abierta .ver-grupo { background:var(--acento); color:#fff; }
+  @keyframes bajar { from { opacity:0; transform:translateY(-6px); } }
   .asignada { margin:2px 0 0; font-size:.86em; color:var(--acento); font-weight:600; }
   .asignada.vencida { color:#b03a2e; }
   table.tabla { width:100%; border-collapse:collapse; font-size:.9em; }
@@ -361,24 +395,29 @@
 
   footer { text-align:center; color:var(--gris); font-size:.85em; padding:24px 16px 32px; }
   footer span { background:rgba(255,255,255,.9); border-radius:10px; padding:6px 12px; display:inline-block; }
-  .btn-admin { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 auto 14px; padding:6px 13px; border:1.5px solid #b8913a; border-radius:999px; background:#f3dc9b; color:#3a2a05; font-size:.82em; font-weight:700; cursor:pointer; opacity:.9; }
-  .btn-admin svg { width:14px; height:14px; }
+  .btn-admin { display:flex; align-items:center; justify-content:center; gap:6px; margin:0 auto 14px; padding:6.6px 14.3px; border:1.5px solid #b8913a; border-radius:999px; background:#f3dc9b; color:#3a2a05; font-size:.902em; font-weight:700; cursor:pointer; opacity:.9; }
+  .btn-admin svg { width:15.4px; height:15.4px; }
   #admin { font-size:1.12em; }
   #admin .gris { font-size:.95em; color:#46525a; }
   #clave { width:100%; text-align:center; font-size:2em; letter-spacing:.2em; padding:10px; border:2px solid var(--acento); border-radius:12px; }
 
   /* ===== Salidas al servicio ===== */
   #salidas { display:none; }
-  .ver-salidas { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:12px; border:none; border-radius:12px; background:#8a6a2a; color:#fff; font-size:1em; font-weight:700; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.12); opacity:.9; }
+  .ver-salidas { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:12px; border:1.5px solid #e3c26c; border-radius:12px; background:linear-gradient(135deg, rgba(26,72,92,.86), rgba(31,122,147,.86)); color:#fff; font-size:1em; font-weight:700; cursor:pointer; box-shadow:0 3px 12px rgba(20,45,60,.28); text-shadow:0 1px 3px rgba(10,30,42,.45); }
   .ver-salidas svg { width:20px; height:20px; }
-  .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f4f2ed; background:var(--crema); border-radius:14px; overflow:hidden; box-shadow:0 1px 6px rgba(0,0,0,.08); color:var(--tinta); }
-  .prog-cab { position:relative; isolation:isolate; text-align:center; padding:22px 14px 120px; background:var(--crema); }
-  .prog-cab::before { content:""; position:absolute; inset:0; z-index:-1; background:url("programa.webp") center 60% / cover no-repeat; opacity:.7; }
+  .prog { --tinta:#1f2a3a; --tierra:#9a4f12; --oro:#8a6a2a; --crema:#f4f2ed; color:var(--tinta); }
+  .prog-cab { position:relative; isolation:isolate; text-align:center; padding:14px 0 190px; }
+  .prog-cab::before { content:""; position:absolute; inset:-52px -16px 0; z-index:-2; pointer-events:none; background:url("servicio.webp") center 100% / cover no-repeat; opacity:.87; -webkit-mask-image:linear-gradient(transparent, #000 9%, #000 80%, transparent); mask-image:linear-gradient(transparent, #000 9%, #000 80%, transparent); }
+  @media (min-width:700px) { body { overflow-x:clip; } #salidas { padding-top:84px; } .prog-cab { padding-bottom:250px; } .prog-cab::before { -webkit-mask-image:linear-gradient(transparent, #000 9%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); -webkit-mask-composite:source-in; mask-image:linear-gradient(transparent, #000 9%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-composite:intersect; } }
+  #salidas .barra { position:relative; z-index:2; }
+  .prog-cab .prog-tit { position:relative; left:-13%; padding-top:20px; } .prog-cab .prog-tit p { text-wrap:balance; }
+  @media (max-width:699px) { .prog-cab { padding:0 0 226px; } .prog-cab .prog-tit { left:-5%; padding:3px 6px 0; } .prog-cab .prog-tit h2 { font-size:min(1.9em, 6.7vw); white-space:nowrap; margin:0 0 1px; } .prog-cab .prog-tit p { font-size:.95em; line-height:1.42; } }
   .prog-tit { display:inline-block; max-width:100%; box-sizing:border-box; padding:10px 14px 12px; }
-  .prog-cab small, .prog-cab h2, .prog-cab p { text-shadow:0 0 2px #fff, 0 0 8px rgba(255,255,255,.95), 0 0 16px rgba(250,248,242,.9), 0 0 28px rgba(250,248,242,.75), 0 0 44px rgba(250,248,242,.5); }
-  .prog-cab small { display:block; font-family:var(--serif); letter-spacing:.28em; font-size:.72em; color:#1f2a3a; font-weight:700; }
-  .prog-cab h2 { font-family:var(--serif); font-weight:400; color:#2c4a3a; letter-spacing:.01em; font-size:1.85em; line-height:1.1; margin:6px 0 4px; }
-  .prog-cab p { font-family:var(--serif); font-style:italic; margin:0; font-size:1.02em; }
+  @font-face { font-family:"Open Sans"; src:url("letra-titulo.woff2") format("woff2"); font-weight:600 800; font-display:swap; }
+  .prog-cab h2, .prog-cab p { font-family:"Open Sans", system-ui, "Segoe UI", sans-serif; color:#fffdf5; text-shadow:0 1px 2px rgba(12,38,24,.95), 0 2px 10px rgba(12,38,24,.75), 0 0 22px rgba(12,38,24,.45); }
+  .prog-cab h2 { font-weight:800; font-size:1.85em; line-height:1.1; margin:6px 0 4px; }
+  .prog-cab p { font-weight:600; margin:0; font-size:1.02em; }
+  .prog-cab p b { font-weight:800; font-size:1.4em; line-height:1; color:#ffd45e; }
   .prog-dias { padding:12px 12px 4px; display:grid; gap:10px; }
   .prog-dia { display:grid; grid-template-columns:88px minmax(0,1fr); background:#fcfcf9; border:1px solid #e1e8d8; border-radius:12px; padding:12px; gap:10px; }
   .prog-dia.hoy { border:2px solid var(--oro); box-shadow:0 0 0 3px #dfead2; }
@@ -395,7 +434,8 @@
   .prog-dia .enc { font-family:var(--serif); color:#2c3440; font-size:.95em; }
   .prog-dia .enc span { color:#6b6252; font-size:.9em; }
   .prog-pie { text-align:center; padding:10px 16px 18px; font-family:var(--serif); }
-  .prog-pie p { margin:4px 0; color:#4a4436; font-size:.9em; }
+  .prog-pie p { margin:5px 0; color:var(--tinta); font-weight:700; font-size:.95em; text-wrap:balance; }
+  .prog-pie p b { color:var(--tierra); }
   .prog-pie q { display:block; font-style:italic; font-size:1.1em; margin:10px 0 4px; quotes:"“" "”"; }
   .prog-pie q + span { color:#6b6252; font-size:.85em; }
   .prog-pie .cong { letter-spacing:.28em; color:var(--oro); font-size:.78em; margin-top:10px; }
@@ -439,7 +479,7 @@
   .esf.visto .barra-esf span { transform-origin:left; animation:crecer 1s .2s cubic-bezier(.2,.7,.2,1) both; }
   #informe .kpi.visto b { animation:flotar 3.5s 1s ease-in-out infinite; }
   .prog-dia.hoy.visto { animation:entrar .6s cubic-bezier(.2,.7,.2,1) both, brillo 3s 1s ease-in-out infinite; animation-delay:var(--retraso, 0ms), 1s; }
-  .prog-cab small, .prog-cab h2, .prog-cab p { animation:entrar .8s cubic-bezier(.2,.7,.2,1) both; }
+  .prog-cab h2, .prog-cab p { animation:entrar .8s cubic-bezier(.2,.7,.2,1) both; }
   .prog-cab h2 { animation-delay:.12s; } .prog-cab p { animation-delay:.24s; }
   header > * { animation:entrar .8s cubic-bezier(.2,.7,.2,1) both; } header > *:nth-child(2) { animation-delay:.12s; } header > *:nth-child(3) { animation-delay:.24s; }
   .panel, .prog-dia, #informe .grupo, #informe .tj, #informe .paso, .lista li, #avisos > div { transition:transform .2s ease, box-shadow .2s ease; }
@@ -449,12 +489,41 @@
     .rev { opacity:1 !important; } *, *::before, *::after { animation:none !important; transition:none !important; }
     .panel h3::after, .invita h2::after { transform:none !important; }
   }
+  /* Encabezado: el pastor con sus ovejas (Hechos 20:28). Textos en el cielo, recordatorio abajo, y se desvanece sobre la imagen de Jesús */
+  header { --y:-9vw; position:relative; display:flex; flex-direction:column; min-height:min(89vw, 430px); color:var(--azul); padding:8px 16px 10px; text-align:center; }
+  header::before { content:""; position:absolute; z-index:-1; left:0; right:0; top:0; height:95vw; pointer-events:none; opacity:.9;
+    background:var(--cabecera) 50% var(--y) / 100% auto no-repeat;
+    -webkit-mask-image:linear-gradient(#000 72%, rgba(0,0,0,.6) 82%, transparent 97%); mask-image:linear-gradient(#000 72%, rgba(0,0,0,.6) 82%, transparent 97%); }
+  header .recordatorio { margin-top:auto; width:100%; color:#fff; }
+  /* Celular: el mismo diseño del computador, reducido (todo se mide según el ancho de la pantalla) */
+  @media (max-width:699px) {
+    header { font-size:clamp(13px, 4.27vw, 25px); justify-content:center; min-height:59vw; padding:10px 49% 8px 14px; }
+    header::before { left:auto; right:0; width:63vw; height:63vw; background:var(--cabecera) 0 -3vw / 63vw auto no-repeat;
+      -webkit-mask-image:linear-gradient(#000 72%, transparent 98%), linear-gradient(90deg, transparent, #000 26%); -webkit-mask-composite:source-in;
+      mask-image:linear-gradient(#000 72%, transparent 98%), linear-gradient(90deg, transparent, #000 26%); mask-composite:intersect; }
+    header::after { content:""; position:absolute; z-index:-2; left:0; right:0; top:0; bottom:-60px; pointer-events:none; background:linear-gradient(90deg, #fdf1de, #fbdcae 62%, #fbe9cf); -webkit-mask-image:linear-gradient(#000 50%, transparent); mask-image:linear-gradient(#000 50%, transparent); }
+    header h1 { font-size:1.36em; margin:0; white-space:nowrap; }
+    header p { margin:2px 0 0; font-size:.86em; line-height:1.3; }
+    .cita { margin:5px auto 0; font-size:.95em; }
+    header .recordatorio { margin-top:8px; font-size:.75em; line-height:1.3; padding:5px 8px; }
+    /* la escena de Jesús y sus discípulos se ve completa, de lado a lado, y las franjas empiezan donde termina */
+    #inicio, #instalar[style*="flex"] ~ #inicio, .estado:not(:empty) ~ #inicio { padding-top:calc(56vw - 18px); background:linear-gradient(transparent 38vw, rgba(226,208,140,.5) 58vw, rgba(226,214,160,.35) 80%, transparent); }
+    #inicio::before { background-size:100% auto; background-position:0 88px;
+      -webkit-mask-image:linear-gradient(transparent 88px, #000 122px, #000 calc(88px + 46vw), transparent calc(88px + 56vw)); mask-image:linear-gradient(transparent 88px, #000 122px, #000 calc(88px + 46vw), transparent calc(88px + 56vw)); }
+  }
+  /* En pantallas anchas: textos a la izquierda y el pastor con sus ovejas a la derecha, sobre un cielo suave */
+  @media (min-width:700px) { header { justify-content:center; min-height:290px; padding:18px 50% 18px max(16px, calc(50% - 470px)); }
+    header::before { left:50%; right:auto; width:640px; height:410px; background:var(--cabecera) 0 -105px / 640px auto no-repeat;
+      -webkit-mask-image:linear-gradient(#000 66%, transparent 97%), linear-gradient(90deg, transparent, #000 32%, #000 80%, transparent); -webkit-mask-composite:source-in;
+      mask-image:linear-gradient(#000 66%, transparent 97%), linear-gradient(90deg, transparent, #000 32%, #000 80%, transparent); mask-composite:intersect; }
+    header::after { content:""; position:absolute; z-index:-2; left:0; right:0; top:0; bottom:-60px; pointer-events:none; background:linear-gradient(90deg, #fdf1de, #fbdcae 62%, #fbe9cf); -webkit-mask-image:linear-gradient(#000 45%, transparent); mask-image:linear-gradient(#000 45%, transparent); }
+    header .recordatorio { margin-top:12px; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Bienvenido, querido capitán</h1>
-  <p>Si estás aquí es porque Jehová ha visto tu capacidad para ayudar a dirigir a su pueblo (Hechos 5:42).</p>
+  <h1>Querido capitán</h1>
+  <p>Jehová ve tu capacidad para dirigir a su pueblo<span class="cita">Hechos 20:28</span></p>
   <div class="recordatorio">
     <b>RECORDATORIO:</b> Con el fin de imitar el orden de Jehová, por favor <b>REPORTAR SIEMPRE</b> 🙏<br><b>[ #Tarjeta y Letra]</b>
   </div>
@@ -472,13 +541,14 @@
   <section id="inicio">
     <div class="invita">
       <h2>¿Listo para buscar tu territorio?</h2>
-      <p>Aquí lo tendrás. ¡Jehová te bendiga!</p>
     </div>
     <div id="quienSoy"></div>
     <div id="avisos"></div>
+    <div class="linea-buscar">
+      <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 27 o Ciudad Jardín">
+      <button class="ver-lista" id="verLista" onclick="alternarLista()" aria-label="Ver lista completa" title="Ver lista completa">☰ Ver lista</button>
+    </div>
     <div id="misTarjetas"></div>
-    <input id="buscar" type="search" inputmode="search" autocomplete="off" placeholder="Ej.: 27 o Ciudad Jardín">
-    <button class="ver-lista" id="verLista" onclick="alternarLista()">☰ Ver lista completa</button>
     <button class="ver-salidas" onclick="abrirSalidas()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM5 8h14V6H5v2Zm2 4h4v4H7v-4Z"/></svg>Salidas de esta semana</button>
     <ul class="lista" id="lista"></ul>
   </section>
@@ -493,7 +563,6 @@
       <button class="sec" onclick="volver()">‹ Volver</button>
     </div>
     <div id="salProg"></div>
-    <p class="ayuda">Toca «Hoy: tarjeta» para abrir el mapa de esa salida.</p>
   </section>
 
   <section id="visor">
@@ -568,7 +637,7 @@
         </div>
         <p class="aviso-guardar" id="avisoSalidas"></p>
         <details class="casas" id="panelEditar">
-          <summary>✏️ Editar las salidas de esta semana</summary>
+          <summary><i aria-hidden="true">✏️</i><span>Editar las salidas de esta semana</span></summary>
           <p class="sub">Cambia la tarjeta, la hora, el lugar o el encargado de cualquier día. Lo que cambies aquí se respeta y no se recalcula.</p>
           <div id="salEditor"></div>
           <div class="btns">
@@ -598,21 +667,21 @@
         <h3 style="margin-top:14px">Asignadas ahora</h3>
         <div id="asignadas"></div>
         <details class="casas" id="panelCasas">
-          <summary>🏠 Casas para las salidas (<span id="numCasas">0</span>)</summary>
+          <summary><i aria-hidden="true">🏠</i><span>Casas para las salidas</span><em id="numCasas">0</em></summary>
           <p class="sub">Marca a qué grupos les queda cerca cada casa (1 a 6) y si sirve para el domingo (Dom). Las casas de cada grupo se turnan semana a semana. El domingo se apoya a uno de los 3 grupos más atrasados, en una casa del domingo que le quede cerca.</p>
           <ul class="lista-casas" id="listaCasas"></ul>
           <div class="fila" style="margin-top:8px"><input id="casaNueva" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otra casa…"><button class="btn-guardar-sup" onclick="agregarCasa()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoCasas"></p>
         </details>
         <details class="casas" id="panelVarones">
-          <summary>👥 Varones que sacan el grupo (<span id="numVarones">0</span>)</summary>
+          <summary><i aria-hidden="true">👥</i><span>Varones que sacan el grupo</span><em id="numVarones">0</em></summary>
           <p class="sub">Desde enero, el sábado y el domingo los sacan estos hermanos por turnos (nadie repite hasta que pasen todos). De aquí también salen los superintendentes.</p>
           <ul class="lista-casas" id="listaVarones"></ul>
           <div class="fila" style="margin-top:8px"><input id="varonNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otro hermano…"><button class="btn-guardar-sup" onclick="agregarVaron()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoVarones"></p>
         </details>
         <details class="casas" id="panelSalGrupos" ontoggle="if(this.open)pintarSalGrupos()">
-          <summary>🗓️ Salidas de los grupos (<span id="numSalGrupos">0</span>)</summary>
+          <summary><i aria-hidden="true">🗓️</i><span>Salidas de los grupos</span><em id="numSalGrupos">0</em></summary>
           <p class="sub">Anota qué días y a qué hora sale cada grupo por su cuenta. Abajo se ve la semana completa junto a las salidas de la congregación, para que no choquen y no le falte apoyo a ninguna.</p>
           <div id="salGrupos"></div>
           <h4 class="sg-tit">La semana de un vistazo</h4>
@@ -620,13 +689,13 @@
           <p class="aviso-guardar" id="avisoSalGrupos"></p>
         </details>
         <details class="casas" id="panelEsfuerzo" ontoggle="if(this.open)pintarEsfuerzo()">
-          <summary>📊 Reportes por grupo (lo que predicó cada grupo)</summary>
+          <summary><i aria-hidden="true">📊</i><span>Reportes por grupo<small>Lo que predicó cada grupo</small></span></summary>
           <p class="sub">Solo cuenta lo que cada grupo reportó como «Salida de mi grupo» en sus tarjetas asignadas. Lo de las salidas generales sale aparte como ayuda de la congregación.</p>
           <div class="pubs-filtro" id="esfPeriodo"></div>
           <div id="esfuerzo"></div>
         </details>
         <details class="casas" id="panelPubs">
-          <summary>📋 Publicadores por grupo (<span id="numPubs">0</span>)</summary>
+          <summary><i aria-hidden="true">📋</i><span>Publicadores por grupo</span><em id="numPubs">0</em></summary>
           <p class="sub">Solo lo ve el administrador. Toca el número del grupo de cada publicador; tócalo otra vez para quitarlo. ⭐ = superintendente del grupo · 🔹 = auxiliar.</p>
           <div class="pubs-resumen" id="pubsResumen"></div>
           <div class="pubs-filtro" id="pubsFiltro"></div>
@@ -635,10 +704,8 @@
           <div class="fila" style="margin-top:8px"><input id="pubNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar un publicador…"><button class="btn-guardar-sup" onclick="agregarPub()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoPubs"></p>
         </details>
+        <button id="btnRegistro" class="fila-panel" onclick="descargarRegistroCircuito()"><i aria-hidden="true">📄</i><span>Registro para el superintendente de circuito</span></button>
         <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
-      </div>
-      <div class="btns solo">
-        <button id="btnRegistro" class="prim" onclick="descargarRegistroCircuito()">📄 Registro de servicio para el superintendente de circuito</button>
       </div>
       <div class="fila">
         <label class="ancho" for="filtroGrupo">Grupo:</label>
@@ -727,7 +794,9 @@ function alternarLista() {
 function pintarLista(filtro = "") {
   const f = limpiar(filtro);
   const fila = t => `<li><button onclick="abrir(${t.n})"><span class="num">${dos(t.n)}</span><span>${t.b}</span></button></li>`;
-  $("verLista").textContent = verTodas && !f ? "✕ Ocultar lista" : "☰ Ver lista completa";
+  const conLista = verTodas && !f, rotulo = conLista ? "Ocultar lista" : "Ver lista completa";
+  $("verLista").textContent = conLista ? "✕ Ocultar" : "☰ Ver lista";
+  $("verLista").setAttribute("aria-label", rotulo); $("verLista").title = rotulo;
   if (!f) {
     $("lista").innerHTML = verTodas ? BARRIOS.map(([a, z, nombre]) =>
       `<li class="cabeza">${nombre}</li>` + TARJETAS.filter(t => t.n >= a && t.n <= z).map(fila).join("")).join("") : "";
@@ -855,7 +924,7 @@ async function enviarWhatsApp(numero) {
 }
 function mover(d) { if (actual) abrir(actual + d); }
 function volver() { history.length > 1 && location.hash ? history.back() : mostrarInicio(); }
-function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("admin").style.display = "none"; $("salidas").style.display = "none"; $("inicio").style.display = "block"; setTimeout(ajustarEscena, 50); }
+function mostrarInicio() { actual = null; $("visor").style.display = "none"; $("admin").style.display = "none"; $("salidas").style.display = "none"; $("inicio").style.display = "flex"; setTimeout(ajustarEscena, 50); }
 
 // ===== Administrador =====
 let REPORTES = [], TODOS = [], editando = null, reportesCargados = false;
@@ -1164,14 +1233,14 @@ function pintarInforme() {
   $("informeHoja").parentElement.scrollTop = 0;
 }
 async function descargarRegistroCircuito() {   // abre la vista del informe con los reportes más recientes
-  const b = $("btnRegistro"), antes = b.textContent;
-  b.disabled = true; b.textContent = "Preparando…";
+  const b = $("btnRegistro"), rot = b.querySelector("span"), antes = rot.textContent;
+  b.disabled = true; rot.textContent = "Preparando…";
   try {
     await cargarAdmin();
     pintarInforme();
     $("informeAviso").textContent = "El PDF lleva este mismo informe, listo para enviarlo al superintendente.";
     $("informe").hidden = false;
-  } finally { b.disabled = false; b.textContent = antes; }
+  } finally { b.disabled = false; rot.textContent = antes; }
 }
 function cerrarInforme() { $("informe").hidden = true; }
 // El panel se actualiza solo: al volver a la app (por ejemplo, después de WhatsApp) trae los reportes nuevos
@@ -1471,6 +1540,7 @@ function estadoAsig(n, a) {
 const faltanTxt = e => e.av.letras[0] === "Todo" ? "sin terminar" : `faltan ${e.av.letras.length - e.av.listas.length} de ${e.av.letras.length} manzanas`;
 
 let elegidas = new Set();
+const TONO_GRUPO = { "Grupo 1": ["#2e6b3f", "#e4e7d7"], "Grupo 2": ["#25686e", "#e3e7dd"], "Grupo 3": ["#3b5ba5", "#e6e5e5"], "Grupo 4": ["#7a4e8c", "#eee4e1"], "Grupo 5": ["#96502c", "#f1e4d5"], "Grupo 6": ["#7d600f", "#eee6d1"] };   // número y fondo crema de las tarjetas de cada grupo (mismos tonos del informe)
 const gruposAbiertos = new Set();   // qué mazos dejó abiertos; al abrir la app todos están guardados
 function alternarGrupo(b) {
   const caja = b.closest(".grupo-asig"), g = caja.dataset.g, abre = !gruposAbiertos.has(g);
@@ -1532,8 +1602,8 @@ function pintarAsignacion() {
         <span class="gris">Desde el ${fechaCorta(a.desde)} · ${avance}</span>
         <div class="mini"><button onclick="devolver([${n}])">${e.av.terminada ? "Dar por devuelta" : "Devolver"}</button></div></li>`;
     }).join("");
-    return `<div class="grupo-asig${abierto ? " abierto repintado" : ""}" data-g="${esc(g)}">
-      <h4><button class="mazo" aria-expanded="${abierto}" onclick="alternarGrupo(this)"><span>${esc(g)}${enc ? ` · ${esc(enc)}` : ""}<small>${textoMazo(ns.length, abierto)}</small></span><span class="abanico" aria-hidden="true">${abanico}</span></button></h4>
+    return `<div class="grupo-asig${abierto ? " abierto repintado" : ""}" data-g="${esc(g)}"${TONO_GRUPO[g] ? ` style="--tinta:${TONO_GRUPO[g][0]};--crema:${TONO_GRUPO[g][1]}"` : ""}>
+      <h4><button class="mazo" aria-expanded="${abierto}" onclick="alternarGrupo(this)"><span>${esc(g)}${enc ? ` <span class="enc">· ${esc(enc)}</span>` : ""}<small>${textoMazo(ns.length, abierto)}</small></span><span class="abanico" aria-hidden="true">${abanico}</span></button></h4>
       <div class="cajon"><div><ul class="asig">${filas}</ul>
       <div class="mini"><button onclick="devolver([${ns}])">Devolver todas</button></div></div></div></div>`;
   }).join("") || `<p class="gris">Ningún grupo tiene tarjetas asignadas.</p>`;
@@ -1928,6 +1998,14 @@ async function devolver(ns, todas) {
   guardarAsig(cambio, ns.length === 1 ? `✓ Tarjeta ${dos(ns[0])} devuelta.` : `✓ ${ns.length} tarjetas devueltas.`);
 }
 // Para los hermanos: «Tu grupo tiene asignadas…» en el inicio (según el grupo con que reportan) y «Asignada a…» en la tarjeta
+let grupoDesplegado = "";   // en el inicio, las tarjetas del grupo salen guardadas hasta tocar el botón
+const textoVerGrupo = (n, abierto) => abierto ? "Guardar tarjetas" : n === 1 ? "Ver la tarjeta de mi grupo" : `Ver las ${n} tarjetas de mi grupo`;
+function verTarjetasGrupo(b) {
+  const caja = b.parentElement, abre = caja.classList.toggle("abierta");
+  grupoDesplegado = abre ? localStorage.getItem("grupo") : "";
+  b.setAttribute("aria-expanded", abre);
+  b.textContent = textoVerGrupo(caja.querySelectorAll(".chips button").length, abre);
+}
 function pintarMisTarjetas() {
   const g = localStorage.getItem("grupo");
   const mias = g ? numsAsig().filter(n => ASIG[n].grupo === g) : [];
@@ -1935,7 +2013,9 @@ function pintarMisTarjetas() {
   const desde = mias.map(n => ASIG[n].desde).sort()[0];
   let hechas = 0, total = 0; mias.forEach(n => { const x = avanceAsig(n, ASIG[n]); hechas += x.listas.length; total += x.letras.length; });
   const cuando = diasHasta(desde) > 0 ? `empiezan el ${fechaCorta(desde)}` : `llevan ${hechas} de ${total} manzanas`;
-  $("misTarjetas").innerHTML = `<div>📌 <b>Tarjetas del ${esc(g)}</b>${supDeAsig(ASIG[mias[0]]) ? ` · ${esc(supDeAsig(ASIG[mias[0]]))}` : ""} · ${cuando}
+  const abierta = grupoDesplegado === g;
+  $("misTarjetas").innerHTML = `<div${abierta ? ` class="abierta"` : ""}>📌 <b>Tarjetas del ${esc(g)}</b>${supDeAsig(ASIG[mias[0]]) ? ` · ${esc(supDeAsig(ASIG[mias[0]]))}` : ""} · ${cuando}
+    <button class="ver-grupo" aria-expanded="${abierta}" onclick="verTarjetasGrupo(this)">${textoVerGrupo(mias.length, abierta)}</button>
     <div class="chips">${mias.map(n => `<button onclick="abrir(${n})">${dos(n)} · ${esc(TARJETAS.find(t => t.n === n).b.split(" - ")[0])}</button>`).join("")}</div></div>`;
 }
 // ===== Avisos al abrir la app =====
@@ -2055,8 +2135,8 @@ const listaVarones = () => { const l = String((AJUSTES.varones || {}).lista || "
 const SEMANA_CERO = "2026-12-14";   // primera semana de la rotación (lunes)
 const HORA_FESTIVO = "9:30 a. m.";  // si el día es festivo, la salida de la mañana es a esta hora
 const CONGREGACION = "Congregación La Pradera";
-const NOTAS = ["Nota: si el día es festivo, la salida de la mañana será a las 9:30 a. m.",
-               "Algunas cosas pueden estar sujetas a cambio, por favor estar atentos."];
+const NOTAS = ["Nota: si es festivo, la salida de la mañana será a las 9:30 a. m.",
+               "El programa está sujeto a cambios. Por favor, estar atentos."];
 const TEXTO_SALIDAS = ["¡Aquí estoy yo! ¡Envíame a mí!", "Isaías 6:8"];
 
 const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
@@ -2206,10 +2286,12 @@ function fijarTarjetas(lunes) {
   if (nuevo) { fijarCambios(c); subirCambios(k, true); }
 }
 function textoSemana(lunes) {
+  const mes = m => MESES[m][0].toUpperCase() + MESES[m].slice(1);   // en el título, el mes va con mayúscula
   const dom = conDias(lunes, 6), y1 = lunes.getFullYear(), y2 = dom.getFullYear();
-  if (lunes.getMonth() === dom.getMonth()) return `Semana del ${lunes.getDate()} al ${dom.getDate()} de ${MESES[dom.getMonth()]} de ${y2}`;
-  return `Semana del ${lunes.getDate()} de ${MESES[lunes.getMonth()]}${y1 !== y2 ? " de " + y1 : ""} al ${dom.getDate()} de ${MESES[dom.getMonth()]} de ${y2}`;
+  if (lunes.getMonth() === dom.getMonth()) return `Semana del ${lunes.getDate()} al ${dom.getDate()} de ${mes(dom.getMonth())} de ${y2}`;
+  return `Semana del ${lunes.getDate()} de ${mes(lunes.getMonth())}${y1 !== y2 ? " de " + y1 : ""} al ${dom.getDate()} de ${mes(dom.getMonth())} de ${y2}`;
 }
+const DIAS_SEMANA = /\b\d{1,2}\b/g;   // el día en que empieza y el día en que termina la semana (van resaltados)
 const diaCorto = f => `${f.getDate()} ${MESES[f.getMonth()].slice(0, 3)}`;
 
 // El trigal del encabezado (el mismo dibujo en la app y en la imagen)
@@ -2235,13 +2317,13 @@ function dibujarTrigal(ctx, W, H, top) {
 function htmlPrograma(lunes, conBotones) {
   const hoyK = clave(hoy());
   return `<div class="prog"><div class="prog-cab"><div class="prog-tit">
-    <small>SALIDAS DE APOYO AL SERVICIO</small><h2>Programa de predicación</h2><p>${textoSemana(lunes)}</p></div></div>
+    <h2>Programa del servicio</h2><p>${textoSemana(lunes).replace(DIAS_SEMANA, "<b>$&</b>")}</p></div></div>
     <div class="prog-dias">${programa(lunes).map(d => `<div class="prog-dia${clave(d.f) === hoyK ? " hoy" : ""}">
       <div class="d"><b>${d.dia}</b><span>${diaCorto(d.f)}</span>${clave(d.f) === hoyK ? "<br><em>Hoy</em>" : ""}${d.festivo ? "<br><i>Festivo</i>" : ""}</div>
       <div class="c"><div class="l1"><button class="pill" ${conBotones ? `onclick="abrir(${d.tarjeta})"` : "disabled"}>Hoy: tarjeta ${d.tarjeta}${d.grupo ? ` · ${esc(d.grupo)}` : ""}</button>
         <span class="hora">${esc(d.hora)}</span></div>
         <span class="lugar">${esc(d.lugar)}</span><span class="enc"><span>Encargado:</span> ${esc(d.enc)}</span></div></div>`).join("")}</div>
-    <div class="prog-pie">${NOTAS.map(n => `<p>${n}</p>`).join("")}<q>${TEXTO_SALIDAS[0]}</q><span>${TEXTO_SALIDAS[1]}</span>
+    <div class="prog-pie">${NOTAS.map(n => `<p>${n.replace(/^Nota:/, "<b>$&</b>")}</p>`).join("")}<q>${TEXTO_SALIDAS[0]}</q><span>${TEXTO_SALIDAS[1]}</span>
       <div class="cong">${CONGREGACION.toUpperCase()}</div></div></div>`;
 }
 function abrirSalidas(empujar = true) {
@@ -2269,20 +2351,43 @@ function espaciado(ctx, texto, x, y, sep) {   // letras separadas, centradas en 
   for (const c of texto) { ctx.fillText(c, px, y); px += ctx.measureText(c).width + sep; }
 }
 const fotoPrograma = new Image();   // fondo del título del programa (también en la imagen de WhatsApp)
+// la letra del título también se usa en la imagen: al quedar lista, se vuelve a pintar
+if (document.fonts) Promise.all(['800 72px "Open Sans"', '600 33px "Open Sans"'].map(x => document.fonts.load(x))).then(() => { if ($("salImagen") && $("salImagen").getAttribute("src")) pintarSalidasAdmin(); }).catch(() => {});
 fotoPrograma.onload = () => { if ($("salImagen") && $("salImagen").getAttribute("src")) pintarSalidasAdmin(); };
-fotoPrograma.src = "programa.webp";
+fotoPrograma.src = "servicio.webp";
 function dibujarFondoPrograma(ctx, W, H) {
   ctx.fillStyle = "#f4f2ed"; ctx.fillRect(0, 0, W, H);
   if (!fotoPrograma.complete || !fotoPrograma.naturalWidth) return dibujarTrigal(ctx, W, H, 215);
   const iw = fotoPrograma.naturalWidth, ih = fotoPrograma.naturalHeight, e = Math.max(W / iw, H / ih);
   const sw = W / e, sh = H / e;
-  ctx.save(); ctx.globalAlpha = .7;
-  ctx.drawImage(fotoPrograma, (iw - sw) / 2, (ih - sh) * .6, sw, sh, 0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = .87;
+  ctx.drawImage(fotoPrograma, (iw - sw) / 2, (ih - sh) * .3, sw, sh, 0, 0, W, H);
   ctx.restore();
+  const g = ctx.createLinearGradient(0, H * .72, 0, H);   // la foto se desvanece hacia la lista
+  g.addColorStop(0, "rgba(244,242,237,0)"); g.addColorStop(1, "rgba(244,242,237,1)");
+  ctx.fillStyle = g; ctx.fillRect(0, H * .72, W, H * .28 + 1);
 }
 function conBrillo(ctx, dibujar) {   // texto con un halo blanco para que se lea sobre la foto
   ctx.save(); ctx.shadowColor = "rgba(255,255,255,.95)";
   for (const b of [44, 28, 16, 8, 2]) { ctx.shadowBlur = b; dibujar(); }
+  ctx.restore();
+}
+function semanaResaltada(ctx, texto, x, y) {   // la semana, con sus dos días más grandes y en dorado
+  const normal = `600 33px ${LETRA_TITULO}`, fuerte = `800 48px ${LETRA_TITULO}`, partes = texto.split(/\b(\d{1,2})\b/).map((t, i) => ({ t, dia: i % 2 === 1 }));
+  partes.forEach(p => { ctx.font = p.dia ? fuerte : normal; p.w = ctx.measureText(p.t).width; });
+  let px = Math.max(44, x - partes.reduce((s, p) => s + p.w, 0) / 2);   // la semana larga no se pega al borde
+  ctx.save(); ctx.textAlign = "left";
+  for (const p of partes) {
+    const x0 = px; px += p.w;
+    ctx.fillStyle = p.dia ? "#ffd45e" : "#fffdf5"; ctx.font = p.dia ? fuerte : normal;
+    conSombra(ctx, () => ctx.fillText(p.t, x0, y));
+  }
+  ctx.restore();
+}
+const LETRA_TITULO = '"Open Sans", system-ui, "Segoe UI", sans-serif';
+function conSombra(ctx, dibujar) {   // texto claro con sombra suave para que resalte sobre la foto
+  ctx.save(); ctx.shadowColor = "rgba(12,38,24,.8)";
+  for (const b of [30, 14, 4]) { ctx.shadowBlur = b; ctx.shadowOffsetY = b === 4 ? 2 : 3; dibujar(); }
   ctx.restore();
 }
 function imagenSalidas(lunes) {
@@ -2295,20 +2400,19 @@ function imagenSalidas(lunes) {
     return { lu, en, alto: Math.max(112, 44 + Math.max(lu.length * 30, en.length * 28, d.festivo ? 74 : 56)) };
   };
   ctx.font = `25px ${S}`; const filas = dias.map(medir);
-  const H = 400 + filas.reduce((s, f) => s + f.alto + 16, 0) + 230;
+  const H = 530 + filas.reduce((s, f) => s + f.alto + 16, 0) + 230;
   c.width = W; c.height = H;
   ctx.fillStyle = "#f4f2ed"; ctx.fillRect(0, 0, W, H);
-  dibujarFondoPrograma(ctx, W, 322);
+  dibujarFondoPrograma(ctx, W, 500);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#2a3644";
-  ctx.fillStyle = "#1f2a3a"; ctx.font = `700 25px ${S}`; conBrillo(ctx, () => espaciado(ctx, "SALIDAS DE APOYO AL SERVICIO", W / 2, 64, 7));
   ctx.textAlign = "center"; ctx.fillStyle = "#2c4a3a";
-  ctx.font = `400 72px ${S}`; conBrillo(ctx, () => ctx.fillText("Programa de predicación", W / 2, 136));
+  ctx.fillStyle = "#fffdf5"; ctx.font = `800 72px ${LETRA_TITULO}`; conSombra(ctx, () => ctx.fillText("Programa del servicio", W * .45, 104));
   ctx.fillStyle = "#1f2a3a";
-  ctx.font = `italic 31px ${S}`; conBrillo(ctx, () => ctx.fillText(textoSemana(lunes), W / 2, 182));
+  semanaResaltada(ctx, textoSemana(lunes), W * .45, 160);
   ctx.textAlign = "left"; ctx.fillStyle = "#8a6a2a"; ctx.font = `19px ${S}`;
-  const cab = (t, x) => { let px = x; for (const ch of t) { ctx.fillText(ch, px, 375); px += ctx.measureText(ch).width + 4; } };
+  const cab = (t, x) => { let px = x; for (const ch of t) { ctx.fillText(ch, px, 505); px += ctx.measureText(ch).width + 4; } };
   cab("DÍA", cols.dia); cab("TARJETA", cols.tar); cab("HORARIO", cols.hora); cab("LUGAR", cols.lugar); cab("ENCARGADO", cols.enc);
-  let y = 396;
+  let y = 526;
   dias.forEach((d, k) => {
     const { lu, en, alto } = filas[k], mid = y + alto / 2;
     ctx.fillStyle = "#fcfcf9"; ctx.strokeStyle = "#e1e8d8"; ctx.lineWidth = 1.5;
@@ -2328,8 +2432,11 @@ function imagenSalidas(lunes) {
     en.forEach((t, j) => ctx.fillText(t, cols.enc, mid + 8 - (en.length - 1) * 14 + j * 28));
     y += alto + 16;
   });
-  ctx.textAlign = "center"; ctx.fillStyle = "#4a4436"; ctx.font = `22px ${S}`;
-  ctx.fillText(NOTAS[0], W / 2, y + 40); ctx.fillText(NOTAS[1], W / 2, y + 76);
+  ctx.textAlign = "center"; ctx.fillStyle = "#1f2a3a"; ctx.font = `700 23px ${S}`;
+  
+  ctx.save(); ctx.textAlign = "left"; ctx.fillStyle = "#9a4f12"; const xNota = W / 2 - ctx.measureText(NOTAS[0]).width / 2;   // solo «Nota:» en naranja
+  ctx.fillText("Nota:", xNota, y + 40); ctx.fillStyle = "#1f2a3a"; ctx.fillText(NOTAS[0].slice(5), xNota + ctx.measureText("Nota:").width, y + 40); ctx.restore();
+  ctx.fillText(NOTAS[1], W / 2, y + 76);
   ctx.fillStyle = "#1f2a3a"; ctx.font = `italic 30px ${S}`;
   const q = `“${TEXTO_SALIDAS[0]}”`, qw = ctx.measureText(q).width; ctx.font = `21px ${S}`;
   const rw = ctx.measureText(" " + TEXTO_SALIDAS[1]).width, x0 = W / 2 - (qw + rw) / 2;
@@ -2387,7 +2494,7 @@ async function compartirSalidas() {
   const blob = await new Promise(r => imagenSalidas(semanaAdmin).toBlob(r, "image/png"));
   const archivo = new File([blob], nombre, { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
-    try { await navigator.share({ files: [archivo], title: "Programa de predicación" }); return; }
+    try { await navigator.share({ files: [archivo], title: "Programa del servicio" }); return; }
     catch (e) { if (e.name === "AbortError") return; }
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; a.click();
@@ -2414,7 +2521,7 @@ $("edTarjeta").innerHTML = TARJETAS.map(t => `<option value="${t.n}">${dos(t.n)}
 function ajustarEscena() {
   const ini = $("inicio"); if (!ini.offsetParent) return;
   const arriba = ini.getBoundingClientRect().top + scrollY;
-  ini.style.minHeight = Math.max(420, innerHeight - arriba - document.querySelector("footer").offsetHeight - document.querySelector(".zona-admin").offsetHeight) + "px";
+  ini.style.minHeight = Math.max(420, innerHeight - arriba - document.querySelector(".zona-admin").offsetHeight) + "px";
 }
 addEventListener("load", ajustarEscena); addEventListener("resize", ajustarEscena); setTimeout(ajustarEscena, 1500);
 window.addEventListener("online", enviarPendientes);
@@ -2433,9 +2540,11 @@ else if (location.hash === "#salidas") abrirSalidas(false);
 else if (inicial) abrir(inicial, false);
 
 // Aviso para instalar en el celular
-const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const abiertaComoApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+if (abiertaComoApp) localStorage.setItem("appInstalada", "1");   // queda recordado también para cuando la abra en el navegador
+const instalada = abiertaComoApp || !!localStorage.getItem("appInstalada");
 let avisoInstalar = null;
-function cerrarInstalar() { $("instalar").style.display = "none"; localStorage.setItem("sinAvisoInstalar", "1"); }
+function cerrarInstalar() { $("instalar").style.display = "none"; localStorage.setItem("sinAvisoInstalar", "1"); ajustarEscena(); }
 if (!instalada && !localStorage.getItem("sinAvisoInstalar")) {
   $("instalar").style.display = "flex";
   if (/iphone|ipad/i.test(navigator.userAgent)) $("instalarTexto").textContent = "En iPhone: toca Compartir y luego «Agregar a inicio».";
@@ -2443,13 +2552,15 @@ if (!instalada && !localStorage.getItem("sinAvisoInstalar")) {
 }
 window.addEventListener("beforeinstallprompt", e => {
   e.preventDefault(); avisoInstalar = e;
+  // El navegador solo ofrece instalarla si no está instalada: si la desinstalaron, el botón vuelve a salir
+  if (!abiertaComoApp) { localStorage.removeItem("appInstalada"); $("btnInstalar").style.display = ""; ajustarEscena(); }
   $("instalarTexto").textContent = "Instálala en tu celular como app.";
   $("instalarBtn").hidden = false;
 });
 // Apenas la instalan, se quitan el aviso de arriba y el enlace de abajo
 window.addEventListener("appinstalled", () => {
   $("instalar").style.display = "none"; $("btnInstalar").style.display = "none"; $("guiaInstalar").style.display = "none";
-  localStorage.setItem("sinAvisoInstalar", "1");
+  localStorage.setItem("sinAvisoInstalar", "1"); localStorage.setItem("appInstalada", "1"); ajustarEscena();
 });
 // Botón fijo para instalar (debajo del administrador): no se va aunque cierren el aviso de arriba
 if (instalada) $("btnInstalar").style.display = "none";
@@ -2513,7 +2624,7 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 <div id="informe" role="dialog" aria-modal="true" hidden>
-  <div class="barra"><b>Registro de servicio · superintendente de circuito</b><button onclick="cerrarInforme()" aria-label="Cerrar">✕</button></div>
+  <div class="barra"><b>Registro para el superintendente de circuito</b><button onclick="cerrarInforme()" aria-label="Cerrar">✕</button></div>
   <div class="pestanas" id="informePestanas"></div>
   <div class="hoja"><div class="doc" id="informeHoja"></div></div>
   <div class="pie"><button id="informeDescargar" onclick="descargarInforme()">⬇️ Descargar PDF</button><small id="informeAviso">El PDF lleva este mismo informe, listo para enviarlo al superintendente.</small></div>

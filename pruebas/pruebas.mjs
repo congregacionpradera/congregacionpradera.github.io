@@ -56,7 +56,7 @@ async function celular(registro, extra = {}) {
 // ---------------------------------------------------------------
 console.log("\nArchivos");
 const sw = readFileSync("sw.js", "utf8");
-const archivos = [...sw.matchAll(/"((?:tarjetas\/)?[\w.-]+\.(?:html|webmanifest|png|webp|jpg))"/g)].map(m => m[1]);
+const archivos = [...sw.matchAll(/"((?:tarjetas\/)?[\w.-]+\.(?:html|webmanifest|png|webp|jpg|woff2))"/g)].map(m => m[1]);
 ok(archivos.length >= 41, "el modo sin internet guarda la página y las 36 tarjetas", archivos.length + " archivos");
 const faltan = archivos.filter(f => !existsSync(f));
 ok(!faltan.length, "todos los archivos del modo sin internet existen", faltan.join(", "));
@@ -173,7 +173,7 @@ console.log("\nSalidas al servicio");
   ok(calc.sinUwe, "desde enero ya no sale Uwe Bunk");
   ok(calc.diciembre, "diciembre sigue con la lista de antes");
   ok(calc.sinSeguidos, "nadie saca el grupo dos días seguidos (sábado-domingo ni domingo-sábado)");
-  ok(calc.textoSemana === "Semana del 28 de diciembre de 2026 al 3 de enero de 2027", "semana que cruza el año bien escrita", calc.textoSemana);
+  ok(calc.textoSemana === "Semana del 28 de Diciembre de 2026 al 3 de Enero de 2027", "semana que cruza el año bien escrita", calc.textoSemana);
   await p.click("#salProg .pill >> nth=0"); await p.waitForTimeout(400);
   ok(await p.isVisible("#visor"), "tocar «Hoy: tarjeta» abre esa tarjeta");
   ok(!p.errores.length, "sin errores en las salidas", p.errores.join(" | "));
@@ -255,6 +255,9 @@ ok(!(await admin.locator("#asignadas .asig li").first().isVisible()), "al tocarl
   await cap.addInitScript(() => localStorage.setItem("grupo", "Grupo 1"));
   await cap.goto(URL); await cap.waitForTimeout(800);
   ok((await cap.locator("#misTarjetas .chips button").count()) === 5, "el hermano del Grupo 1 ve las 5 tarjetas de su grupo en el inicio");
+  ok(!(await cap.locator("#misTarjetas .chips").isVisible()), "en el inicio las tarjetas del grupo salen guardadas");
+  await cap.click("#misTarjetas .ver-grupo");
+  ok(await cap.locator("#misTarjetas .chips").isVisible(), "con el botón se despliegan las tarjetas del grupo");
   await cap.click("#misTarjetas .chips button >> nth=4"); await cap.waitForTimeout(400);
   ok((await cap.textContent("#asignada")).includes("Grupo 1 · Superintendente: Diego Orozco"), "en la tarjeta dice el grupo y su superintendente");
   ok((await cap.textContent("#misTarjetas")).includes("Diego Orozco"), "en el inicio sale el superintendente del grupo");
