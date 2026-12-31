@@ -160,6 +160,18 @@
   .grupos button { font-size:.95em; height:auto; min-height:42px; padding:6px 14px; line-height:1.2; }
   .grupos button small { display:block; font-weight:600; font-size:.78em; color:#1f6b3b; }
   .grupos button small.sin { color:var(--gris); font-weight:500; }
+  /* Elegir el grupo: seis cuadros iguales, con el color de cada grupo */
+  #asGrupos { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); grid-auto-rows:1fr; gap:10px; margin:0 0 14px; }
+  @media (min-width:700px) { #asGrupos { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  #asGrupos button { position:relative; width:100%; min-width:0; margin:0; padding:13px 8px 11px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; border:1.5px solid var(--borde); border-radius:14px; background:#fff; color:var(--tinta, var(--azul)); font-family:inherit; font-size:1em; font-weight:700; text-align:center; overflow:hidden; }
+  #asGrupos button::before { content:""; position:absolute; left:0; right:0; top:0; height:5px; margin:0; background:var(--tinta, var(--acento)); opacity:.55; }
+  #asGrupos button.on { border-color:var(--tinta, var(--acento)); background:var(--crema, var(--acento-claro)); box-shadow:0 0 0 1px var(--tinta, var(--acento)); }
+  #asGrupos button.on::before { opacity:1; }
+  #asGrupos button small { margin-top:4px; font-size:.8em; font-weight:600; line-height:1.25; color:var(--azul); text-wrap:balance; overflow-wrap:anywhere; }
+  #asGrupos button small.sin { font-weight:500; color:var(--gris); }
+  #asGrupos button small.cant { margin:0 0 2px; font-size:.74em; font-weight:500; color:var(--gris); }
+  #asGrupos button em { font-style:normal; font-weight:700; color:var(--tinta, var(--acento)); }
+  @media (max-width:699px) { #asGrupos button em { display:block; font-size:.92em; } }
   details.casas { border:1px solid var(--borde); border-radius:14px; padding:0 12px; margin:10px 0; background:#fff; transition:border-color .25s, box-shadow .25s; }
   details.casas[open] { border-color:var(--acento); box-shadow:0 4px 14px rgba(31,59,77,.1); padding-bottom:12px; }
   details.casas[open] > :not(summary) { animation:entrar .3s ease both; }
@@ -171,6 +183,11 @@
   .barra-esf { display:flex; height:10px; border-radius:6px; overflow:hidden; background:#eef2f4; }
   .barra-esf .g { background:var(--acento); } .barra-esf .a { background:#e0b45a; }
   .tipo-salida button { flex:1 1 45%; }
+  .btn-suave { display:block; margin:0 auto 4px; min-height:40px; padding:7px 18px; border:1px solid rgba(31,122,147,.35); border-radius:999px; background:rgba(31,122,147,.12); color:#1b6a80; font:inherit; font-weight:700; font-size:.86em; cursor:pointer; }
+  .btn-suave[hidden] { display:none; }
+  #volverAsig { margin:12px 0 8px; scroll-margin-top:14px; }
+  .btn-suave:focus-visible { outline:3px solid var(--acento); outline-offset:2px; }
+  #panelPubs .aviso-guardar:empty { display:none; }
   .pubs-resumen { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
   .pubs-resumen span { background:#eef4f6; border-radius:8px; padding:4px 8px; font-size:.82em; color:var(--azul); }
   .pubs-resumen span.falta { background:#fdf1e6; color:#9a5a12; }
@@ -625,7 +642,6 @@
     <div id="tablero" style="display:none">
       <div class="panel" id="panelSalidas">
         <h3>Salidas al servicio</h3>
-        <p class="sub">Este sistema tiene un motor de rotación entrelazado con varios programas, con el fin de automatizarse.</p>
         <div class="semana-nav">
           <button onclick="moverSemana(-1)" aria-label="Semana anterior">◀</button>
           <b id="salSemana"></b>
@@ -638,7 +654,7 @@
         <p class="aviso-guardar" id="avisoSalidas"></p>
         <details class="casas" id="panelEditar">
           <summary><i aria-hidden="true">✏️</i><span>Editar las salidas de esta semana</span></summary>
-          <p class="sub">Cambia la tarjeta, la hora, el lugar o el encargado de cualquier día. Lo que cambies aquí se respeta y no se recalcula.</p>
+          <p class="sub">Cambia lo que necesites de cualquier día.</p>
           <div id="salEditor"></div>
           <div class="btns">
             <button onclick="restablecerSemana()">Quitar mis cambios de esta semana</button>
@@ -647,7 +663,7 @@
       </div>
       <div class="panel" id="panelAsig">
         <h3>Asignación de tarjetas por grupo</h3>
-        <p class="sub">Asigna a cada grupo sus tarjetas con fecha de entrega. Los hermanos del grupo las verán al abrir la app, y aquí te avisa cuál grupo va más quedado.</p>
+        <p class="sub">Asigna a cada grupo sus tarjetas.</p>
         <ul class="seguir" id="avisosAsig"></ul>
         <p class="sub" style="margin-bottom:6px">1. Elige el grupo:</p>
         <div class="manzanas grupos" id="asGrupos"></div>
@@ -659,7 +675,7 @@
         <div class="fila" id="filaAuxOtro" style="display:none"><input id="asAux" type="text" autocomplete="off" placeholder="Escribe el nombre" spellcheck="false" autocapitalize="words">
           <button class="btn-guardar-sup" onclick="guardarAux($('asAux').value)">Guardar</button></div>
         <p class="aviso-guardar" id="avisoSup"></p>
-        <p class="sub">2. Toca las tarjetas que le tocan (en rojo, las que llevan más de 60 días sin trabajarse):</p>
+        <p class="sub">2. Toca sus tarjetas (en rojo, las más atrasadas):</p>
         <div class="manzanas elegir" id="asTarjetas"></div>
         <p class="sub" id="notaInicio"></p>
         <button class="guardar" id="btnAsignar" onclick="asignarTarjetas()">Asignar tarjetas</button>
@@ -668,21 +684,21 @@
         <div id="asignadas"></div>
         <details class="casas" id="panelCasas">
           <summary><i aria-hidden="true">🏠</i><span>Casas para las salidas</span><em id="numCasas">0</em></summary>
-          <p class="sub">Marca a qué grupos les queda cerca cada casa (1 a 6) y si sirve para el domingo (Dom). Las casas de cada grupo se turnan semana a semana. El domingo se apoya a uno de los 3 grupos más atrasados, en una casa del domingo que le quede cerca.</p>
+          <p class="sub">Marca los grupos cercanos a cada casa y si sirve para el domingo (Dom).</p>
           <ul class="lista-casas" id="listaCasas"></ul>
           <div class="fila" style="margin-top:8px"><input id="casaNueva" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otra casa…"><button class="btn-guardar-sup" onclick="agregarCasa()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoCasas"></p>
         </details>
         <details class="casas" id="panelVarones">
           <summary><i aria-hidden="true">👥</i><span>Varones que sacan el grupo</span><em id="numVarones">0</em></summary>
-          <p class="sub">Desde enero, el sábado y el domingo los sacan estos hermanos por turnos (nadie repite hasta que pasen todos). De aquí también salen los superintendentes.</p>
+          <p class="sub">Se turnan el sábado y el domingo.</p>
           <ul class="lista-casas" id="listaVarones"></ul>
           <div class="fila" style="margin-top:8px"><input id="varonNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar otro hermano…"><button class="btn-guardar-sup" onclick="agregarVaron()">Agregar</button></div>
           <p class="aviso-guardar" id="avisoVarones"></p>
         </details>
         <details class="casas" id="panelSalGrupos" ontoggle="if(this.open)pintarSalGrupos()">
           <summary><i aria-hidden="true">🗓️</i><span>Salidas de los grupos</span><em id="numSalGrupos">0</em></summary>
-          <p class="sub">Anota qué días y a qué hora sale cada grupo por su cuenta. Abajo se ve la semana completa junto a las salidas de la congregación, para que no choquen y no le falte apoyo a ninguna.</p>
+          <p class="sub">Anota el día y la hora en que sale cada grupo.</p>
           <div id="salGrupos"></div>
           <h4 class="sg-tit">La semana de un vistazo</h4>
           <div id="sgSemana"></div>
@@ -690,19 +706,22 @@
         </details>
         <details class="casas" id="panelEsfuerzo" ontoggle="if(this.open)pintarEsfuerzo()">
           <summary><i aria-hidden="true">📊</i><span>Reportes por grupo<small>Lo que predicó cada grupo</small></span></summary>
-          <p class="sub">Solo cuenta lo que cada grupo reportó como «Salida de mi grupo» en sus tarjetas asignadas. Lo de las salidas generales sale aparte como ayuda de la congregación.</p>
+          <p class="sub">Las salidas generales se cuentan aparte.</p>
           <div class="pubs-filtro" id="esfPeriodo"></div>
           <div id="esfuerzo"></div>
         </details>
         <details class="casas" id="panelPubs">
           <summary><i aria-hidden="true">📋</i><span>Publicadores por grupo</span><em id="numPubs">0</em></summary>
-          <p class="sub">Solo lo ve el administrador. Toca el número del grupo de cada publicador; tócalo otra vez para quitarlo. ⭐ = superintendente del grupo · 🔹 = auxiliar.</p>
+          <p class="sub">Toca el número de su grupo. ⭐ Superintendente · 🔹 Auxiliar</p>
+          <button class="btn-suave" id="btnPdfGrupos" onclick="pdfGrupos(this)">Compartir PDF</button>
+          <p class="aviso-guardar" id="avisoPubs"></p>
           <div class="pubs-resumen" id="pubsResumen"></div>
+          <button class="btn-suave" id="volverAsig" onclick="volverAAsignar()" hidden>← Volver a las tarjetas</button>
           <div class="pubs-filtro" id="pubsFiltro"></div>
           <input id="pubsBuscar" type="search" autocomplete="off" placeholder="Buscar un nombre…" oninput="pintarPubs()">
           <ul class="lista-casas" id="listaPubs"></ul>
           <div class="fila" style="margin-top:8px"><input id="pubNuevo" type="text" autocomplete="off" spellcheck="false" placeholder="Agregar un publicador…"><button class="btn-guardar-sup" onclick="agregarPub()">Agregar</button></div>
-          <p class="aviso-guardar" id="avisoPubs"></p>
+          <p class="aviso-guardar" id="avisoPubs2"></p>
         </details>
         <button id="btnRegistro" class="fila-panel" onclick="descargarRegistroCircuito()"><i aria-hidden="true">📄</i><span>Registro para el superintendente de circuito</span></button>
         <div class="mini" id="quitarTodas"><button onclick="devolver(numsAsig(), true)">Quitar todas las asignaciones</button></div>
@@ -718,13 +737,13 @@
       </div>
       <div class="panel">
         <h3>Registro por tarjeta</h3>
-        <p class="sub">La primera es donde hay que seguir. Luego las empezadas, las que nunca se han trabajado y las que llevan más tiempo sin hacerse, cada una con sus fechas.</p>
+        <p class="sub">La primera es donde hay que seguir.</p>
         <table class="tabla" id="porTarjeta"></table>
         <div class="btns solo"><button id="btnTodas" class="sec" onclick="verTodasTarjetas = !verTodasTarjetas; pintarAdmin()"></button></div>
       </div>
       <div class="panel">
         <h3>Reportes</h3>
-        <p class="sub">Si alguien se equivocó, toca «Corregir» en su reporte.</p>
+        <p class="sub">Para arreglar un error, toca «Corregir».</p>
         <div class="fila">
           <label class="ancho" for="filtroTarjeta">Tarjeta:</label>
           <select id="filtroTarjeta" onchange="pintarAdmin()"></select>
@@ -1563,7 +1582,7 @@ function pintarAsignacion() {
   elegidas = new Set([...elegidas].filter(n => !ASIG[n]));
   $("asTarjetas").innerHTML = libres.map(e => `<button data-n="${e.t.n}" class="${vieja(e) ? "vieja" : ""} ${elegidas.has(e.t.n) ? "on" : ""}"
     title="${esc(e.t.b)} · ${e.ultimo ? "hace " + diasDesde(e.ultimo) + " días" : "nunca trabajada"}" onclick="elegirTarjeta(${e.t.n})">${dos(e.t.n)}</button>`).join("")
-    || `<span class="gris">Todas las tarjetas están asignadas.</span>`;
+    || `<span class="gris">✓ Todas asignadas.</span>`;
   textoBotonAsignar();
   mostrarSuper();
 
@@ -1617,20 +1636,39 @@ function elegirTarjeta(n, ir) {
   if (ir) $("asTarjetas").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function textoBotonAsignar() {
-  $("notaInicio").textContent = `Cuentan desde el ${fechaCorta(inicioAsig())}.`;
+  $("notaInicio").textContent = `Desde el ${fechaCorta(inicioAsig())}`;
   const k = elegidas.size;
   $("btnAsignar").textContent = k ? `Asignar ${k} tarjeta${k === 1 ? "" : "s"} al ${$("asGrupo").value}` : "Asignar tarjetas";
+}
+// Nombre y primer apellido, para los cuadros de los grupos (en las listas sale completo). «José Daniel X» se conoce por el segundo nombre
+const SEGUNDOS = new Set("alberto alejandro alfonso andres antonio armando arturo augusto camilo carlos cesar daniel dario david eduardo eider emilio enrique ernesto esteban felipe fernando francisco gabriel guillermo gustavo hernan humberto ignacio ivan jaime javier jesus jose julian leonardo luis manuel mario mauricio miguel nicolas orlando pablo rafael ricardo roberto santiago sebastian steven".split(" "));
+function nombreCorto(n) {
+  const p = String(n || "").trim().split(/\s+/), llano = x => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (p.length < 3) return p.join(" ");
+  const dos = SEGUNDOS.has(llano(p[1])), ap = p[dos ? 2 : 1];
+  if (/^(de|del|la|las|los|san)$/i.test(ap)) return p.join(" ");
+  return (dos && llano(p[0]) === "jose" ? p[1] : p[0]) + " " + ap;
 }
 function pintarBotonesGrupo() {
   const sel = $("asGrupo").value, nums = numsAsig();
   $("asGrupos").innerHTML = [...$("asGrupo").options].map(o => {
     const k = nums.filter(n => ASIG[n].grupo === o.value).length;
     const sup = supDe(o.value);
-    return `<button class="${o.value === sel ? "on" : ""}" onclick="elegirGrupo('${esc(o.value)}')">${esc(o.value)}${k ? ` (${k})` : ""}
-      ${sup ? `<small>${esc(sup)}</small>` : `<small class="sin">Sin superintendente</small>`}${auxDe(o.value) ? `<small>Aux.: ${esc(auxDe(o.value))}</small>` : ""}</button>`;
+    const tono = TONO_GRUPO[o.value];
+    return `<button class="${o.value === sel ? "on" : ""}" aria-pressed="${o.value === sel}"${tono ? ` style="--tinta:${tono[0]};--crema:${tono[1]}"` : ""} onclick="elegirGrupo('${esc(o.value)}')">${esc(o.value)}<small class="cant">${k} tarjeta${k === 1 ? "" : "s"}</small>
+      ${sup ? `<small title="${esc(sup)}"><em>Super.:</em> ${esc(nombreCorto(sup))}</small>` : `<small class="sin">Sin superintendente</small>`}${auxDe(o.value) ? `<small title="${esc(auxDe(o.value))}"><em>Aux.:</em> ${esc(nombreCorto(auxDe(o.value)))}</small>` : ""}</button>`;
   }).join("");
 }
-function elegirGrupo(g) { $("asGrupo").value = g; pintarBotonesGrupo(); mostrarSuper(); avisoSup(""); }
+function elegirGrupo(g) { $("asGrupo").value = g; pintarBotonesGrupo(); mostrarSuper(); avisoSup(""); verPublicadores(g); }
+// Al tocar un grupo se va a sus publicadores; el grupo queda elegido y «Volver» regresa a sus tarjetas
+function verPublicadores(g) {
+  const k = GRUPOS.indexOf(g) + 1;
+  if (!k || !PUBS || !PUBS.lista.length) return;
+  filtroPubs = String(k); $("pubsBuscar").value = ""; $("panelPubs").open = true; $("volverAsig").hidden = false;
+  pintarPubs();
+  $("volverAsig").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function volverAAsignar() { $("volverAsig").hidden = true; filtroPubs = ""; pintarPubs(); $("panelPubs").open = false; $("panelAsig").scrollIntoView({ behavior: "smooth", block: "start" }); }
 const avisoSup = (t, cl) => { $("avisoSup").textContent = t; $("avisoSup").className = "aviso-guardar " + (cl || ""); };
 // Lista de hermanos para elegir al superintendente (o «Otro…» para escribirlo)
 function pintarEncargados() {
@@ -1906,9 +1944,9 @@ function pintarPubs() {
     return `<li><div class="nom"><span>${esc(n)}${k ? ` <span class="sup">⭐ Superintendente del Grupo ${k}</span>` : ""}${x ? ` <span class="sup">🔹 Auxiliar del Grupo ${x}</span>` : ""}</span><button title="Quitar" onclick="quitarPub(${i})">✕</button></div>
       <div class="marcas">${GRUPOS.map((g, j) => `<button class="${G[n] === String(j + 1) ? "on" : ""}" onclick="grupoPub(${i},'${j + 1}')">${j + 1}</button>`).join("")}</div></li>`;
   };
+  const rango = (n, k) => esElDelCargo(supDelGrupo(k), n) ? 0 : esElDelCargo(auxDelGrupo(k), n) ? 1 : 2;
   // Vista «Todos» sin buscar: primero los que faltan por asignar; al tocar el grupo, el nombre pasa a la lista de su grupo
   if (!filtroPubs && !q && L.length) {
-    const rango = (n, k) => esElDelCargo(supDelGrupo(k), n) ? 0 : esElDelCargo(auxDelGrupo(k), n) ? 1 : 2;
     const sinG = ver.filter(([n]) => !G[n]);
     let html = `<li class="cab-pubs falta">Por asignar (${sinG.length})</li>` + (sinG.map(fila).join("") || `<li class="gris">✓ Todos tienen grupo.</li>`);
     GRUPOS.forEach((g, j) => {
@@ -1919,9 +1957,11 @@ function pintarPubs() {
     $("listaPubs").innerHTML = html;
     return;
   }
-  $("listaPubs").innerHTML = ver.map(fila).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Agrégalos abajo, uno por uno."}</li>`;
+  const kG = Number(filtroPubs) || 0;   // un solo grupo: superintendente y auxiliar primero
+  if (kG) ver.sort((a, b) => rango(a[0], kG) - rango(b[0], kG));
+  $("listaPubs").innerHTML = (kG ? `<li class="cab-pubs">${esc(GRUPOS[kG - 1])} (${ver.length})</li>` : "") + (ver.map(fila).join("") || `<li class="gris">${L.length ? "Nadie con ese filtro." : "Todavía no hay publicadores. Agrégalos abajo, uno por uno."}</li>`);
 }
-const avisoPubs = (t, cl) => { $("avisoPubs").textContent = t; $("avisoPubs").className = "aviso-guardar " + (cl || ""); };
+const avisoPubs = (t, cl) => ["avisoPubs", "avisoPubs2"].forEach(id => { $(id).textContent = t; $(id).className = "aviso-guardar " + (cl || ""); });   // arriba (PDF) y abajo (agregar)
 async function guardarPubs(nuevo, listo) {
   avisoPubs("Guardando…");
   try {
@@ -1938,6 +1978,75 @@ function grupoPub(i, k) {
   const n = PUBS.lista[i], grupos = { ...PUBS.grupos };
   if (grupos[n] === k) delete grupos[n]; else grupos[n] = k;
   guardarPubs({ lista: PUBS.lista, grupos }, grupos[n] ? `✓ ${n} quedó en el Grupo ${k}.` : `✓ ${n} quedó sin grupo.`);
+}
+// ===== PDF de los grupos: una hoja con el superintendente, el auxiliar y los hermanos de cada grupo =====
+function gruposParaPdf() {
+  const L = PUBS.lista, G = PUBS.grupos;
+  return GRUPOS.map((g, j) => {
+    const k = j + 1, sup = supDelGrupo(k), aux = auxDelGrupo(k);
+    const hermanos = L.filter(n => G[n] === String(k) && !esElDelCargo(sup, n) && !esElDelCargo(aux, n)).sort((a, b) => a.localeCompare(b, "es"));
+    return { g, sup, aux, hermanos, total: hermanos.length + (sup ? 1 : 0) + (aux ? 1 : 0) };
+  });
+}
+function hojaGrupos() {
+  const W = 1240, H = 1754, M = 56, E = 2, c = document.createElement("canvas"); c.width = W * E; c.height = H * E;
+  const ctx = c.getContext("2d"); ctx.scale(E, E); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
+  const txt = (t, x, y, font, color, ancho) => { ctx.font = font; ctx.fillStyle = color; let s = String(t);
+    if (ancho) while (s.length > 2 && ctx.measureText(s).width > ancho) s = s.slice(0, -2) + "…"; ctx.fillText(s, x, y); };
+  // Encabezado, con la misma foto del programa
+  const CH = 300;
+  if (fotoPrograma.complete && fotoPrograma.naturalWidth) {
+    const iw = fotoPrograma.naturalWidth, ih = fotoPrograma.naturalHeight, e = Math.max(W / iw, CH / ih), sw = W / e, sh = CH / e;
+    ctx.drawImage(fotoPrograma, (iw - sw) / 2, (ih - sh) * .3, sw, sh, 0, 0, W, CH);
+  }
+  const velo = ctx.createLinearGradient(0, 0, W * .75, 0); velo.addColorStop(0, "rgba(16,44,30,.5)"); velo.addColorStop(1, "rgba(16,44,30,.12)");
+  ctx.fillStyle = velo; ctx.fillRect(0, 0, W, CH); ctx.fillStyle = "#d9b45a"; ctx.fillRect(0, CH - 6, W, 6);
+  ctx.textAlign = "left"; ctx.fillStyle = "#fffdf5"; ctx.font = `800 72px ${LETRA_TITULO}`; conSombra(ctx, () => ctx.fillText("Grupos de servicio", M, 140));
+  ctx.fillStyle = "#ffd45e"; ctx.font = `600 34px ${LETRA_TITULO}`; conSombra(ctx, () => ctx.fillText(CONGREGACION, M + 4, 194));
+  // Seis cuadros iguales: tres por fila. Si un grupo crece, la letra se acomoda sola para que todo quepa en una hoja
+  const D = gruposParaPdf(), col = 3, sep = 22, filas = Math.ceil(D.length / col), arriba = CH + 34, cw = (W - 2 * M - (col - 1) * sep) / col, ch = (H - 84 - arriba - (filas - 1) * sep) / filas;
+  const CAB = 176, maximo = Math.max(1, ...D.map(d => d.hermanos.length)), paso = Math.min(33, (ch - CAB - 22) / maximo), letra = Math.min(21, paso * .68);
+  D.forEach((d, i) => {
+    const x = M + (i % col) * (cw + sep), y = arriba + Math.floor(i / col) * (ch + sep), [tinta, crema] = TONO_GRUPO[d.g] || ["#1f3b4d", "#f4f2ed"], dentro = cw - 40;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 16); ctx.fillStyle = "#fff"; ctx.fill(); ctx.clip();
+    ctx.fillStyle = crema; ctx.fillRect(x, y, cw, CAB - 14); ctx.fillStyle = tinta; ctx.fillRect(x, y, cw, 7); ctx.restore();
+    ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 16); ctx.strokeStyle = "#cfd8dc"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = "right"; txt(`${d.total} hermano${d.total === 1 ? "" : "s"}`, x + cw - 20, y + 46, `17px ${SANS}`, "#5b6770");
+    ctx.textAlign = "left"; txt(d.g, x + 20, y + 48, `800 31px ${LETRA_TITULO}`, tinta);
+    txt("SUPERINTENDENTE", x + 20, y + 74, `700 12px ${SANS}`, "#5b6770"); txt(d.sup || "Por asignar", x + 20, y + 97, `700 21px ${SANS}`, "#1f2a3a", dentro);
+    txt("AUXILIAR", x + 20, y + 122, `700 12px ${SANS}`, "#5b6770"); txt(d.aux || "Por asignar", x + 20, y + 145, `700 21px ${SANS}`, "#1f2a3a", dentro);
+    d.hermanos.forEach((n, k) => { const yy = y + CAB + k * paso;
+      if (k % 2) { ctx.fillStyle = "#f7f5ef"; ctx.fillRect(x + 8, yy, cw - 16, paso); }
+      txt(n, x + 20, yy + paso * .5 + letra * .36, `${letra}px ${SANS}`, "#1f2a3a", dentro); });
+    if (!d.hermanos.length) txt("Sin hermanos asignados todavía", x + 20, y + CAB + 24, `italic 18px ${SANS}`, "#5b6770");
+  });
+  ctx.textAlign = "center"; const [a, m, dd] = clave(hoy()).split("-").map(Number);
+  txt(`Actualizado el ${dd} de ${MESES[m - 1]} de ${a}`, W / 2, H - 34, `18px ${SANS}`, "#5b6770");
+  return c;
+}
+async function pdfGrupos(b) {
+  if (!PUBS) return avisoPubs("Todavía no ha cargado la lista. Intenta de nuevo con internet.", "espera");
+  const antes = b.textContent, sin = PUBS.lista.filter(n => !PUBS.grupos[n]).length, falta = sin ? ` Ojo: ${sin} sin grupo no ${sin === 1 ? "sale" : "salen"} en la hoja.` : "";
+  b.disabled = true; b.textContent = "Preparando…";
+  try {
+    const c = hojaGrupos(), jpg = await new Promise(r => c.toBlob(r, "image/jpeg", .9));
+    const blob = pdfDeImagenes([{ datos: new Uint8Array(await jpg.arrayBuffer()), w: c.width, h: c.height }], 595.28, 841.89);
+    const r = await entregarPdf(blob, `Grupos de servicio - La Pradera - ${clave(hoy())}.pdf`, "Grupos de servicio · " + CONGREGACION);
+    if (r) avisoPubs((r === "compartido" ? "✓ El PDF se compartió." : "✓ El PDF quedó en Descargas. Ya lo puedes enviar por WhatsApp.") + falta, "ok");
+  } catch (e) { avisoPubs("No se pudo preparar el PDF. Intenta de nuevo.", "espera"); }
+  finally { b.disabled = false; b.textContent = antes; }
+}
+// Entrega un PDF: abre «Compartir» del celular o, si el equipo no puede compartir, lo deja en Descargas
+async function entregarPdf(blob, nombre, titulo) {
+  const archivo = new File([blob], nombre, { type: "application/pdf" });
+  if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo], title: titulo }); return "compartido"; }
+    catch (e) { if (e.name === "AbortError") return ""; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return "descargado";
 }
 const nombreLimpio = n => n.replace(/\|/g, " ").replace(/\s+/g, " ").trim();
 function agregarPub() {
